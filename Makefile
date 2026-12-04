@@ -3,7 +3,10 @@ PY ?= python
 CONFIG ?= configs/experiment.json
 DEV := configs/dev_fixtures.json
 
-.PHONY: setup data snapshot split audit baseline train evaluate lab api web openapi test lint dev-pipeline fixtures
+api-mock:         ## API with the development mock models only (no trained artifacts needed)
+	PHISHGUARD_ENABLE_MOCK=1 $(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+
+.PHONY: api-mock setup data snapshot split audit baseline train evaluate lab api web openapi test lint dev-pipeline fixtures
 
 setup:            ## install Python and Node dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -26,8 +29,11 @@ audit:            ## render the BE-01 audit tables (Markdown)
 baseline:         ## majority-class baseline on validation and test
 	$(PY) -m ml.baseline --config $(CONFIG)
 
-train evaluate lab:
-	@echo "'$@' arrives in a later milestone (M2-M4)."; exit 1
+train:            ## LR + RF with grouped CV, validation threshold -> artifacts/models (restart the API afterwards)
+	$(PY) -m ml.train --config $(CONFIG)
+
+evaluate lab:
+	@echo "'$@' arrives in a later milestone (M3-M4)."; exit 1
 
 api:              ## FastAPI on http://127.0.0.1:8000
 	$(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
@@ -56,3 +62,4 @@ dev-pipeline:     ## run the whole M1 pipeline on the synthetic fixtures (output
 	$(PY) -m ml.split --config $(DEV)
 	$(PY) -m ml.audit --config $(DEV)
 	$(PY) -m ml.baseline --config $(DEV)
+	$(PY) -m ml.train --config $(DEV)

@@ -4,4 +4,7 @@
 |---|---|---|---|
 | 2026-12-04 | Student B (AI-assisted) | M1 data pipeline: acquire, parse, prepare, grouped split, audit, majority baseline, synthetic fixtures, tests | PR "M1: repo scaffold, data pipeline, grouped split and baseline" |
 | 2026-12-04 | Student A (AI-assisted) | M1 app skeleton: FastAPI mock contract and Next.js Scanner states | same PR |
-| | Student A | Review the BE-01 audit and split; sign off the M1 gate | pending real data |
+| 2026-12-04 | Student B (AI-assisted) | M1 on real data: snapshots frozen, prefix-1 normalization, BE-01 audit, split, baseline | artifacts/audit, artifacts/splits, artifacts/runs |
+| 2026-12-04 | Student B (AI-assisted) | M2: feature schema fs-1, LR/RF training with grouped CV and validation thresholds | artifacts/models/*/manifest.json |
+| 2026-12-04 | Student A (AI-assisted) | M2: API loads hash-checked models, mock removed from the default path; Scanner shows real results | tests/test_api.py |
+| | Student A | Review the BE-01 audit and split; sign off the M1 gate | pending |

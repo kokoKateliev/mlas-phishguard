@@ -170,6 +170,17 @@ export function Scanner() {
           </Notice>
         )}
         {models.status === "error" && <Notice tone="error" title="Could not load models">{models.message}</Notice>}
+        {models.status === "ready" && models.models.length === 0 && (
+          <Notice tone="warn" title="No trained models">
+            The API is running but has no model artifacts. Train them with <code className="font-mono">make train</code>{" "}
+            and restart the API.
+          </Notice>
+        )}
+        {models.status === "ready" && models.models.length > 0 && !models.models.some((m) => m.available) && (
+          <Notice tone="warn" title="No model is available">
+            {models.models.map((m) => `${m.label}: ${m.unavailable_reason ?? "unavailable"}`).join(" ")}
+          </Notice>
+        )}
 
         {scan.status === "idle" && models.status === "ready" && (
           <p className="text-sm text-slate-400">Enter a full http(s) URL. It is analysed as text and never opened.</p>
@@ -252,7 +263,7 @@ function ResultCard({ scan, stale }: { scan: Extract<ScanState, { status: "succe
       <ScoreBar score={r.positive_score} threshold={r.threshold} />
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
-        <Fact term="Model" value={r.configuration_id} />
+        <Fact term="Configuration" value={r.configuration_id} />
         <Fact term="Model version" value={r.model_version} />
         <Fact term="Feature schema" value={r.feature_schema_version} />
         <Fact term="Threshold" value={r.threshold.toFixed(2)} />
@@ -261,6 +272,7 @@ function ResultCard({ scan, stale }: { scan: Extract<ScanState, { status: "succe
       {r.observations.length > 0 && (
         <div>
           <h3 className="mb-1 text-sm font-semibold">Observations</h3>
+          <p className="mb-1 text-xs text-slate-400">Notable properties of the URL. They describe it; they do not explain the score.</p>
           <ul className="list-inside list-disc text-sm text-slate-300">
             {r.observations.map((o) => (
               <li key={o.key}>{o.text}</li>
@@ -270,9 +282,11 @@ function ResultCard({ scan, stale }: { scan: Extract<ScanState, { status: "succe
       )}
 
       <details className="text-sm">
-        <summary className="cursor-pointer font-semibold">URL components</summary>
+        <summary className="cursor-pointer font-semibold">
+          Feature values ({Object.keys(r.features).length}, schema {r.feature_schema_version})
+        </summary>
         <table className="mt-2 w-full text-left">
-          <caption className="sr-only">Parsed URL components</caption>
+          <caption className="sr-only">Feature values passed to the model</caption>
           <tbody>
             {Object.entries(r.features).map(([k, v]) => (
               <tr key={k} className="border-t border-slate-800">

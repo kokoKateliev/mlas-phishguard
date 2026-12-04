@@ -13,6 +13,7 @@ import logging
 import os
 import time
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,6 +29,7 @@ from backend.app.schemas import (
     PredictRequest,
     PredictResponse,
 )
+from ml.features import FEATURE_SCHEMA_VERSION
 from ml.parse import REASON_MESSAGES, URLRejected, parse_url
 
 MAX_BODY_BYTES = 16 * 1024
@@ -44,7 +46,13 @@ ERRORS = {
     503: {"model": ErrorResponse, "description": "Model unavailable"},
 }
 
-app = FastAPI(title="PhishGuard API", version=API_VERSION,
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    models.registry.reload()  # load and hash-check trusted artifacts once, before the first request
+    yield
+
+
+app = FastAPI(title="PhishGuard API", version=API_VERSION, lifespan=lifespan,
               description="Lexical phishing URL scanner. URLs are analysed as strings and never visited.")
 app.add_middleware(CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_methods=["GET", "POST"],
                    allow_headers=["Content-Type"], expose_headers=["X-Request-ID"])
@@ -70,9 +78,10 @@ async def request_context(request: Request, call_next):
 
 @app.get("/api/v1/health", response_model=Health)
 def health() -> Health:
-    available = [m for m in models.list_models() if m.available]
+    infos = models.list_models()
+    available = [m for m in infos if m.available]
     return Health(status="ok", ready=bool(available), api_version=API_VERSION,
-                  models_available=len(available), mock_mode=True)
+                  models_available=len(available), mock_mode=any(m.mock for m in available))
 
 
 @app.get("/api/v1/models", response_model=ModelList)
@@ -88,24 +97,24 @@ def predict(body: PredictRequest, request: Request) -> PredictResponse:
     except URLRejected as exc:
         raise APIError(422, "invalid_url", "The URL is not valid.",
                        [FieldError(field="url", code=exc.reason, message=REASON_MESSAGES.get(exc.reason, exc.detail))]) from None
-    model, available = models.get_model(body.configuration_id)
+    model = models.registry.get(body.configuration_id)
     if model is None:
         raise APIError(404, "unknown_model", "Unknown model configuration.",
                        [FieldError(field="configuration_id", code="unknown", message="Choose a model from /api/v1/models.")])
-    if not available:
+    if models.unavailable_reason(model) is not None:
         raise APIError(503, "model_unavailable", "This model is not available right now. Choose another model or try later.")
-    score = model.score(parsed)
+    score, feats = model.score(parsed)
     return PredictResponse(
         request_id=request.state.request_id,
         predicted_class="phishing" if score >= model.threshold else "benign",
-        positive_score=score,
+        positive_score=round(score, 6),
         threshold=model.threshold,
         configuration_id=model.configuration_id,
-        model_version="mock",
-        feature_schema_version="none",
-        features=models.components(parsed),
-        observations=models.observations(parsed),
+        model_version=model.version,
+        feature_schema_version=FEATURE_SCHEMA_VERSION,
+        features=models.display_features(model, feats),
+        observations=models.observations(parsed, feats),
         processing_ms=round(1000 * (time.perf_counter() - start), 3),
-        mock=True,
+        mock=model.mock,
         limitation=models.LIMITATION,
     )

@@ -33,3 +33,32 @@ def pipeline(dev_cfg) -> dict:
     art = Path(dev_cfg["paths"]["artifacts_dir"])
     audit = json.loads((art / "audit" / f"{manifest['dataset_id']}.json").read_text())
     return {"manifest": manifest, "split": split, "run": run, "audit": audit, "cfg": dev_cfg}
+
+
+@pytest.fixture(scope="session")
+def trained(pipeline) -> dict:
+    """Train LR and RF (full features) on the synthetic fixtures into the temporary artifacts dir."""
+    from ml.data import load_split
+    from ml.train import feature_matrix, train_family
+
+    cfg = pipeline["cfg"]
+    ds, sid = pipeline["manifest"]["dataset_id"], pipeline["split"]["split_id"]
+    df = load_split(cfg, ds, sid)
+    X = feature_matrix(cfg, ds, df)
+    manifests = {fam: train_family(cfg, fam, "full", ds, sid, df, X, 0.02) for fam in ("lr", "rf")}
+    return {**pipeline, "models": manifests, "X": X, "df": df}
+
+
+@pytest.fixture()
+def api_client(trained, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from backend.app import models
+    from backend.app.main import app
+
+    monkeypatch.setenv("PHISHGUARD_ARTIFACTS_DIR", trained["cfg"]["paths"]["artifacts_dir"])
+    monkeypatch.delenv("PHISHGUARD_ENABLE_MOCK", raising=False)
+    models.registry.reload()
+    with TestClient(app) as client:
+        yield client
+    models.registry.reload()

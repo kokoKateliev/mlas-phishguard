@@ -185,7 +185,7 @@
           "mock_mode": {
             "type": "boolean",
             "title": "Mock Mode",
-            "description": "True while only mock models are served (before M2)."
+            "description": "True if any available model is a development mock."
           }
         },
         "type": "object",

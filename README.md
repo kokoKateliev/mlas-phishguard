@@ -4,9 +4,9 @@ Lexical phishing URL detection with a domain-grouped evaluation, a local scanner
 Academic project for AAS (University of Aveiro). This README becomes the project report in milestone M5; until
 then it documents setup and the commands that exist.
 
-> **Status: M1 done, pending Student A's audit sign-off.** The real snapshots are frozen, the BE-01 audit is in
-> `artifacts/audit/`, the grouped split in `artifacts/splits/` and the majority baseline in `artifacts/runs/`.
-> The Scanner still talks to a clearly labelled **mock** model until M2.
+> **Status: M2 (working vertical slice).** Real Logistic Regression and Random Forest models, trained on the frozen
+> grouped split, are served by FastAPI and shown in the Scanner. Validation numbers only: the test partition is
+> scored once in M3. M1 artifacts: audit in `artifacts/audit/`, split in `artifacts/splits/`, baseline in `artifacts/runs/`.
 
 Authors: Student A (app), Student B (data and ML).
 
@@ -54,9 +54,13 @@ python -m ml.prepare     # labels, parsing, duplicates, conflicts -> artifacts/d
 python -m ml.split       # grouped 70/15/15 split, zero-overlap checks -> artifacts/splits
 python -m ml.audit       # Markdown audit tables for the dataset card
 python -m ml.baseline    # majority-class baseline -> artifacts/runs
+python -m ml.train       # M2: LR + RF, grouped CV, validation thresholds -> artifacts/models
 ```
 
-With `make`: `make snapshot data split audit baseline`. To try everything on the synthetic fixtures
+Trained model files (`artifacts/models/*/model.joblib`, about 40 MB for RF) are not committed; their manifests are,
+with the SHA-256 the API checks before loading. `make train` rebuilds them (about 2 minutes on 4 cores).
+
+With `make`: `make snapshot data split audit baseline train`. To try everything on the synthetic fixtures
 (outputs go to `data/dev/`): `make dev-pipeline`.
 
 ### Protocol (fixed before any results)
@@ -76,6 +80,17 @@ With `make`: `make snapshot data split audit baseline`. To try everything on the
 - **Operating point for BE-03:** validation FPR target **1%** (2% only if validation has under 1,000 benign
   URLs), recorded in the split manifest before training.
 
+### Features and training (M2)
+
+- **Features (`ml/features.py`, schema fs-1):** 45 values from host, path and query: structure (lengths, labels,
+  subdomain depth, path depth, parameter count, IP host, port…), character composition (digits, letters, special
+  characters, ratios, uppercase, percent-encoding), Shannon entropy, and counts of generic account/sign-in keywords
+  (no brand names). No scheme feature and no leading `www.` (prefix-1). The API and training import the same code.
+- **Models:** LR (StandardScaler + L2 logistic regression, C ∈ {0.1, 1, 10}) and RF (200 trees, depth 10 or
+  unlimited, min leaf 1 or 5). 3-fold grouped CV on train, selected by mean F1 at 0.5, ties to the simpler model.
+  Refit on all of train; the threshold is the maximum validation F1 (ties to higher recall). The 1% validation
+  FPR operating point is stored alongside for BE-03.
+
 ## Run the app
 
 ```bash
@@ -83,8 +98,9 @@ uvicorn backend.app.main:app --host 127.0.0.1 --port 8000   # make api
 cd frontend && npm run dev                                   # make web, then open http://localhost:3000
 ```
 
-The API never fetches, resolves or logs submitted URLs. Set `PHISHGUARD_UNAVAILABLE_MODELS=mock-rf` to see the
-model-unavailable state. After changing `backend/app/schemas.py`, run `make openapi` to regenerate the frontend types.
+The API serves every model in `artifacts/models/` whose file matches its manifest hash; others are listed as
+unavailable with a reason, and no other model is substituted. It never fetches, resolves or logs submitted URLs.
+`make api-mock` serves only the development mock models. `PHISHGUARD_UNAVAILABLE_MODELS=rf-full` simulates an outage. After changing `backend/app/schemas.py`, run `make openapi` to regenerate the frontend types.
 
 ## Checks
 

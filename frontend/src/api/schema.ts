@@ -94,7 +94,7 @@ export interface components {
             models_available: number;
             /**
              * Mock Mode
-             * @description True while only mock models are served (before M2).
+             * @description True if any available model is a development mock.
              */
             mock_mode: boolean;
         };

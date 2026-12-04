@@ -28,7 +28,7 @@ class Health(BaseModel):
     ready: bool
     api_version: str
     models_available: int
-    mock_mode: bool = Field(description="True while only mock models are served (before M2).")
+    mock_mode: bool = Field(description="True if any available model is a development mock.")
 
 
 class ModelInfo(BaseModel):
