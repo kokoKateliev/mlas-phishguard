@@ -233,7 +233,8 @@ __marimo__/
 .env.*
 *.pem
 *.key
-kaggle.json
+/kaggle.json
+.kaggle/
 
 # Node / Next.js
 node_modules/
