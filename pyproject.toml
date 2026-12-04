@@ -1,0 +1,18 @@
+[project]
+name = "phishguard"
+version = "0.1.0"
+description = "Lexical phishing URL detection: grouped evaluation, scanner API and offline robustness lab"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]

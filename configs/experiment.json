@@ -1,0 +1,35 @@
+{
+  "_comment": "Frozen experiment settings. Change only before final evaluation and record every change in docs/experiment_log.md.",
+  "seed": 20261204,
+  "paths": {
+    "raw_dir": "data/raw",
+    "processed_dir": "data/processed",
+    "artifacts_dir": "artifacts"
+  },
+  "sources": {
+    "kaggle": {"file": "data/raw/kaggle/urldata.csv"},
+    "phishtank": {"file": "data/raw/phishtank/online-valid.csv"},
+    "openphish": {"file": "data/raw/openphish/feed.txt"}
+  },
+  "parse": {
+    "max_length": 4096,
+    "missing_scheme": "infer_http"
+  },
+  "split": {
+    "group_by": "registrable_domain",
+    "psl_private_domains": false,
+    "n_buckets": 20,
+    "train_buckets": 14,
+    "val_buckets": 3,
+    "test_buckets": 3,
+    "cv_folds": 3
+  },
+  "evaluation": {
+    "positive_class": 1,
+    "fpr_target": 0.01,
+    "fpr_target_fallback": 0.02,
+    "fpr_fallback_if_val_benign_below": 1000,
+    "threshold_rule": "max_val_f1_ties_to_higher_recall",
+    "cv_selection": "mean_f1_at_0.5_ties_to_simpler"
+  }
+}
