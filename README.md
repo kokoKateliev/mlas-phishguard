@@ -4,9 +4,9 @@ Lexical phishing URL detection with a domain-grouped evaluation, a local scanner
 Academic project for AAS (University of Aveiro). This README becomes the project report in milestone M5; until
 then it documents setup and the commands that exist.
 
-> **Status: M1 in progress.** The data pipeline, grouped split, audit and majority baseline run end to end on
-> synthetic fixtures. No measured results exist yet: they need the real Kaggle and PhishTank snapshots.
-> The Scanner currently talks to a clearly labelled **mock** model.
+> **Status: M1 done, pending Student A's audit sign-off.** The real snapshots are frozen, the BE-01 audit is in
+> `artifacts/audit/`, the grouped split in `artifacts/splits/` and the majority baseline in `artifacts/runs/`.
+> The Scanner still talks to a clearly labelled **mock** model until M2.
 
 Authors: Student A (app), Student B (data and ML).
 
@@ -39,7 +39,7 @@ cd frontend && npm ci && cd ..
 | Source | Role | How to get it |
 |---|---|---|
 | [Kaggle: Malicious And Benign URLs](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls) | Benign rows only (its "malicious" class mixes phishing, malware and defacement and is excluded) | Download `urldata.csv` while signed in to Kaggle and put it in `data/raw/kaggle/` |
-| [PhishTank verified online feed](https://phishtank.org/developer_info.php) | Verified phishing positives | `python -m ml.acquire fetch phishtank`, or download `online-valid.csv` into `data/raw/phishtank/` |
+| [PhishTank verified online feed](https://phishtank.org/developer_info.php) | Verified phishing positives | `python -m ml.acquire fetch phishtank`, or download the feed and save it as `data/raw/phishtank/verified_online.csv` |
 | [OpenPhish Community Feed](https://www.openphish.com/phishing_feeds.html) | External positive-only check of frozen models; never used for training | `python -m ml.acquire fetch openphish`. Its [terms](https://www.openphish.com/terms.html) forbid redistribution: never commit or package it |
 
 Raw rows are never committed. Each source file is frozen with its SHA-256, size and retrieval time, and preparation
@@ -66,7 +66,9 @@ With `make`: `make snapshot data split audit baseline`. To try everything on the
   (credentials, bad port, unsupported scheme, whitespace, invalid host, too long…). Rows stored without a scheme
   get `http://` with `scheme_inferred` recorded, so the audit can show if that is a source shortcut.
 - **Duplicates:** exact and conservative canonical duplicates (lowercase scheme/host, default port and fragment
-  removed, path and query untouched). A canonical URL carrying both labels is quarantined.
+  removed, path and query untouched), then prefix-normalized duplicates. A normalized URL carrying both labels is quarantined.
+- **Prefix normalization (prefix-1):** almost every Kaggle benign URL starts with `https://www.`, so the scheme
+  and one leading `www.` are ignored when finding duplicates and, from M2, by the features.
 - **Groups:** registrable domain from the PSL snapshot bundled with `tldextract` (no network), private
   suffixes off, IP literals by canonical address.
 - **Split:** whole groups dealt into 20 class-balanced buckets, 14/3/3 → train/validation/test, plus 3 grouped CV

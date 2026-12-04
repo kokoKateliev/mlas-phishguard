@@ -58,3 +58,14 @@ def test_snapshot_mismatch_is_refused(dev_cfg, tmp_path):
     f.write_text("url,label\nhttps://b.example/,benign\n")
     with pytest.raises(SystemExit):
         verify_snapshot(cfg, "kaggle")
+
+
+def test_prefix_only_duplicates_are_removed(pipeline):
+    rec = load_records(pipeline["cfg"], pipeline["manifest"]["dataset_id"])
+    assert rec["normalized_key"].is_unique
+    assert pipeline["audit"]["duplicates"]["prefix_only_duplicate_keys"] >= 1
+
+
+def test_www_prefix_is_measured_per_class(pipeline):
+    cov = pipeline["audit"]["coverage_after_preparation"]
+    assert "www_host" in cov["kaggle"]["benign"] and "www_host" in cov["phishtank"]["phishing"]

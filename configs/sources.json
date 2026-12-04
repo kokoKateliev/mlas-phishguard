@@ -12,7 +12,7 @@
     "name": "PhishTank verified online feed",
     "url": "http://data.phishtank.com/data/online-valid.csv",
     "info": "https://phishtank.org/developer_info.php",
-    "expected_file": "online-valid.csv",
+    "expected_file": "verified_online.csv",
     "acquisition": "python -m ml.acquire fetch phishtank (keyless; a few downloads per day) or download manually into data/raw/phishtank/",
     "role": "verified phishing positives for the grouped benchmark",
     "terms": "See https://phishtank.org/developer_info.php and record the terms in force at download time.",

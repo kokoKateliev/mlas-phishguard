@@ -44,7 +44,7 @@ RECORD_COLUMNS = [
     "record_id", "source", "source_record_id", "raw_url", "original_label", "label",
     "observed_at_utc", "verified_at_utc", "snapshot_at_utc",
     "scheme", "scheme_inferred", "host", "is_ip", "port", "path", "query", "has_fragment",
-    "canonical", "registrable_domain", "group_id",
+    "canonical", "normalized_key", "registrable_domain", "group_id",
 ]
 
 
@@ -136,20 +136,34 @@ def deduplicate(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     stats["canonical_duplicate_keys_cross_source"] = int((multi["sources"] > 1).sum())
     stats["canonical_only_duplicate_keys"] = int((multi["raws"] > 1).sum())
 
-    conflict_keys = set(canon.index[canon["labels"] > 1])
+    norm = df.groupby("normalized_key").agg(size=("source", "size"), sources=("source", "nunique"),
+                                            labels=("label", "nunique"), canons=("canonical", "nunique"))
+    nmulti = norm[norm["size"] > 1]
+    stats["normalized_duplicate_keys"] = int(len(nmulti))
+    stats["normalized_duplicate_keys_cross_source"] = int((nmulti["sources"] > 1).sum())
+    stats["prefix_only_duplicate_keys"] = int((nmulti["canons"] > 1).sum())
+
+    # Duplicates and conflicts are resolved on the prefix-normalized key, the strongest
+    # equivalence the features will see (scheme and leading "www." ignored).
+    conflict_keys = set(norm.index[norm["labels"] > 1])
     stats["label_conflict_keys"] = len(conflict_keys)
-    is_conflict = df["canonical"].isin(conflict_keys)
+    stats["label_conflict_keys_canonical"] = int((canon["labels"] > 1).sum())
+    is_conflict = df["normalized_key"].isin(conflict_keys)
     stats["label_conflict_rows"] = int(is_conflict.sum())
 
     conflicts = df[is_conflict].assign(reason="LABEL_CONFLICT", stage="dedup")
     rest = df[~is_conflict]
-    first = rest.drop_duplicates("canonical", keep="first")
+    first = rest.drop_duplicates("normalized_key", keep="first")
     dupes = rest[~rest.index.isin(first.index)]
-    kept_raw = first.set_index("canonical")["_raw_key"]
-    kept_src = first.set_index("canonical")["source"]
-    dup_reason = (dupes["_raw_key"] == dupes["canonical"].map(kept_raw)).map(
-        {True: "DUPLICATE_EXACT", False: "DUPLICATE_CANONICAL"})
-    cross = dupes["source"] != dupes["canonical"].map(kept_src)
+    kept = first.set_index("normalized_key")
+    kept_raw, kept_canon, kept_src = kept["_raw_key"], kept["canonical"], kept["source"]
+    same_raw = dupes["_raw_key"] == dupes["normalized_key"].map(kept_raw)
+    same_canon = dupes["canonical"] == dupes["normalized_key"].map(kept_canon)
+    dup_reason = pd.Series(
+        ["DUPLICATE_EXACT" if r else
+          "DUPLICATE_CANONICAL" if c else "DUPLICATE_PREFIX" for r, c in zip(same_raw, same_canon, strict=True)],
+        index=dupes.index, dtype=object)
+    cross = dupes["source"] != dupes["normalized_key"].map(kept_src)
     dupes = dupes.assign(reason=dup_reason.where(~cross, dup_reason + "_CROSS_SOURCE"), stage="dedup")
     dropped = pd.concat([conflicts, dupes])
     return first.drop(columns="_raw_key"), dropped.drop(columns="_raw_key"), stats
@@ -195,6 +209,7 @@ def prepare(cfg: dict) -> dict:
         "preparation_version": PREPARATION_VERSION,
         "sources": {s: snapshots[s]["sha256"] for s in LOADERS},
         "parse": cfg["parse"],
+        "normalization": cfg["normalization"],
         "group": {"by": cfg["split"]["group_by"], "private": private, "psl": psl_version()},
     }
     dataset_id = "ds-" + short_hash(repr(sorted(identity.items())))
@@ -218,6 +233,7 @@ def prepare(cfg: dict) -> dict:
                       "phishtank": "verified == 'yes' -> 1; other rows excluded",
                       "classes": {"0": "benign", "1": "phishing"}},
         "parse_policy": cfg["parse"],
+        "normalization": cfg["normalization"],
         "grouping": identity["group"],
         "counts": audit["totals"],
         "exclusions": audit["rejections_by_reason"],

@@ -69,3 +69,13 @@ def test_ip_literals_are_canonicalized(host, canonical):
 def test_idn_host_is_punycoded():
     u = parse_url("https://bücher.example/")
     assert u.host == "xn--bcher-kva.example"
+
+
+def test_prefix_normalization_ignores_scheme_and_leading_www():
+    a = parse_url("https://www.example.com/login?x=1")
+    b = parse_url("http://example.com/login?x=1")
+    assert a.canonical != b.canonical
+    assert a.normalized_key == b.normalized_key == "example.com/login?x=1"
+    assert parse_url("https://www2.example.com/").normalized_key == "www2.example.com/"
+    assert parse_url("https://www.com/").normalized_key == "www.com/"  # never strip down to a bare TLD
+    assert parse_url("https://example.com:8443").normalized_key == "example.com:8443/"

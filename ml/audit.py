@@ -20,10 +20,13 @@ import pandas as pd
 from ml.config import load_config, repo_path, short_hash
 
 SHORTCUT_GAP = 0.20  # flag a coverage gap of 20 percentage points or more between classes
+NORMALIZED_AWAY = {"explicit_scheme", "https", "www_host"}  # not visible to features after prefix-1
 
 _RAW_SCHEME = re.compile(r"^\s*[A-Za-z][A-Za-z0-9+.\-]*://")
 _RAW_HTTPS = re.compile(r"^\s*https://", re.I)
-_RAW_PATH = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9+.\-]*://)?[^/?#]+/[^?#]+")
+_RAW_PREFIX = re.compile(r"^\s*[A-Za-z][A-Za-z0-9+.\-]*://")
+_RAW_PATH = re.compile(r"^[^/?#]+/[^?#]+")
+_RAW_WWW = re.compile(r"^www\.", re.I)
 _RAW_QUERY = re.compile(r"\?.")
 
 
@@ -36,11 +39,13 @@ def raw_coverage(raw: pd.DataFrame) -> dict:
     out: dict = {}
     for (src, lab), g in raw.groupby(["source", "original_label"], dropna=False):
         u = g["raw_url"].fillna("")
+        rest = u.str.replace(_RAW_PREFIX, "", regex=True).str.strip()
         out.setdefault(src, {})[str(lab)] = {
             "rows": int(len(g)),
             "explicit_scheme": _share(u.str.contains(_RAW_SCHEME)),
             "https": _share(u.str.contains(_RAW_HTTPS)),
-            "nonempty_path": _share(u.str.contains(_RAW_PATH)),
+            "www_host": _share(rest.str.contains(_RAW_WWW)),
+            "nonempty_path": _share(rest.str.contains(_RAW_PATH)),
             "query": _share(u.str.contains(_RAW_QUERY)),
         }
     return out
@@ -59,6 +64,7 @@ def _coverage_block(g: pd.DataFrame) -> dict:
         "rows": int(len(g)),
         "explicit_scheme": _share(~g["scheme_inferred"].astype(bool)),
         "https": _share(g["scheme"] == "https"),
+        "www_host": _share(g["host"].str.startswith("www.")),
         "nonempty_path": _share(~g["path"].fillna("").isin(["", "/"])),
         "query": _share(g["query"].fillna("") != ""),
         "fragment": _share(g["has_fragment"].astype(bool)),
@@ -166,17 +172,21 @@ def render_markdown(audit: dict, split: dict | None) -> str:
               f"({d['exact_duplicate_keys_cross_source']:,} across sources), {d['exact_duplicate_extra_rows']:,} extra rows",
               f"- Canonical duplicates: {d['canonical_duplicate_keys']:,} keys "
               f"({d['canonical_duplicate_keys_cross_source']:,} across sources)",
-              f"- Label conflicts quarantined: {d['label_conflict_keys']:,} keys, {d['label_conflict_rows']:,} rows",
+              f"- Prefix-normalized duplicates (scheme and leading www. ignored): {d['normalized_duplicate_keys']:,} keys "
+              f"({d['normalized_duplicate_keys_cross_source']:,} across sources, "
+              f"{d['prefix_only_duplicate_keys']:,} differing only by prefix)",
+              f"- Label conflicts quarantined (normalized key): {d['label_conflict_keys']:,} keys, {d['label_conflict_rows']:,} rows",
               "", "## Coverage after preparation", "",
-              "| Source / class | Rows | Explicit scheme | HTTPS | Path | Query | IP host |",
-              "|---|---:|---:|---:|---:|---:|---:|"]
+              "| Source / class | Rows | Explicit scheme | HTTPS | www. host | Path | Query | IP host |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for src, by in audit["coverage_after_preparation"].items():
         for lab, c in by.items():
-            lines.append(f"| {src} / {lab} | {c['rows']:,} | {_pct(c['explicit_scheme'])} | {_pct(c['https'])} | "
+            lines.append(f"| {src} / {lab} | {c['rows']:,} | {_pct(c['explicit_scheme'])} | {_pct(c['https'])} | {_pct(c['www_host'])} | "
                          f"{_pct(c['nonempty_path'])} | {_pct(c['query'])} | {_pct(c['ip_host'])} |")
     flags = audit["source_shortcut_flags"]
     lines += ["", "## Source shortcut flags", ""]
     lines += [f"- **{f['property']}**: benign {_pct(f['benign_share'])} vs phishing {_pct(f['phishing_share'])}"
+              + (" (removed by prefix normalization)" if f["property"] in NORMALIZED_AWAY else "")
               for f in flags] or ["- None above the 20-point threshold."]
     if split:
         lines += ["", f"## Split {split['split_id']}", "",
@@ -186,7 +196,8 @@ def render_markdown(audit: dict, split: dict | None) -> str:
             lines.append(f"| {part} | {c['urls']:,} | {c['benign']:,} | {c['phishing']:,} | {c['unique_hosts']:,} | "
                          f"{c['unique_groups']:,} | {_pct(c['largest_group_share'])} |")
         o = split["overlap"]
-        lines += ["", f"Overlap across partitions: canonical URLs {o['canonical_url']}, hosts {o['host']}, "
+        lines += ["", f"Overlap across partitions: canonical URLs {o['canonical_url']}, normalized URLs {o.get('normalized_url', 'n/a')}, "
+                  f"hosts {o['host']}, "
                   f"groups {o['group']} (required: 0)."]
     return "\n".join(lines) + "\n"
 

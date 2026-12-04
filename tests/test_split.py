@@ -10,9 +10,10 @@ from ml.split import assign_partitions, check_isolation
 def test_zero_overlap_on_fixtures(pipeline):
     cfg, ds, sid = pipeline["cfg"], pipeline["manifest"]["dataset_id"], pipeline["split"]["split_id"]
     df = load_split(cfg, ds, sid)
-    assert check_isolation(df) == {"canonical_url": 0, "host": 0, "group": 0}
-    assert pipeline["split"]["overlap"] == {"canonical_url": 0, "host": 0, "group": 0}
-    for col in ("canonical", "host", "group_id"):
+    zero = {"canonical_url": 0, "normalized_url": 0, "host": 0, "group": 0}
+    assert check_isolation(df) == zero
+    assert pipeline["split"]["overlap"] == zero
+    for col in ("canonical", "normalized_key", "host", "group_id"):
         sets = [set(df.loc[df["partition"] == p, col]) for p in ("train", "val", "test")]
         assert not (sets[0] & sets[1]) and not (sets[0] & sets[2]) and not (sets[1] & sets[2])
 

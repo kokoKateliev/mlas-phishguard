@@ -89,7 +89,8 @@ def assign_partitions(df: pd.DataFrame, split_cfg: dict, seed: int) -> pd.DataFr
 def check_isolation(df: pd.DataFrame) -> dict[str, int]:
     """Number of canonical URLs, hosts and groups that occur in more than one partition."""
     result = {}
-    for name, col in (("canonical_url", "canonical"), ("host", "host"), ("group", "group_id")):
+    for name, col in (("canonical_url", "canonical"), ("normalized_url", "normalized_key"), ("host", "host"),
+                      ("group", "group_id")):
         result[name] = int((df.groupby(col)["partition"].nunique() > 1).sum())
     return result
 

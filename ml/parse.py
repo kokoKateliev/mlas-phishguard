@@ -68,7 +68,8 @@ class ParsedURL:
     path: str  # raw path, "" if absent (case and percent-encoding preserved)
     query: str  # raw query without "?", "" if absent
     has_fragment: bool  # fragments are dropped from features and the canonical key
-    canonical: str  # conservative canonical key used for duplicate detection
+    canonical: str  # conservative canonical key (scheme kept)
+    normalized_key: str  # prefix-normalized key: no scheme, no leading "www." (see normalize_prefix)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -204,6 +205,7 @@ def parse_url(url: str, *, missing_scheme: str = "reject", max_length: int = MAX
         canonical += f"?{query}"
 
     return ParsedURL(
+        normalized_key=normalized_key(host, is_ip, port, path, query),
         scheme=scheme,
         scheme_inferred=inferred,
         host=host,
@@ -214,6 +216,27 @@ def parse_url(url: str, *, missing_scheme: str = "reject", max_length: int = MAX
         has_fragment=has_fragment,
         canonical=canonical,
     )
+
+
+PREFIX_NORMALIZATION = "prefix-1"
+
+
+def strip_www(host: str, is_ip: bool = False) -> str:
+    """Drop one leading "www." label (never from IPs or from a bare "www.<tld>")."""
+    if not is_ip and host.startswith("www.") and host.count(".") >= 2:
+        return host[4:]
+    return host
+
+
+def normalized_key(host: str, is_ip: bool, port: int | None, path: str, query: str) -> str:
+    """Prefix normalization (decision of 2026-12-04, configs/experiment.json "normalization").
+
+    Almost every Kaggle benign URL carries an added "https://www." prefix, so the scheme and a
+    leading "www." would separate the classes by dataset construction. The key, and from M2
+    the feature extractor, ignore both. Two URLs that differ only in that prefix are duplicates.
+    """
+    key = strip_www(host, is_ip) + ("" if port is None else f":{port}") + (path or "/")
+    return key + (f"?{query}" if query else "")
 
 
 def try_parse(url: str, **kwargs) -> tuple[ParsedURL | None, str | None]:

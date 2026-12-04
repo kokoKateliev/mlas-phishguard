@@ -7,13 +7,25 @@
     "artifacts_dir": "artifacts"
   },
   "sources": {
-    "kaggle": {"file": "data/raw/kaggle/urldata.csv"},
-    "phishtank": {"file": "data/raw/phishtank/online-valid.csv"},
-    "openphish": {"file": "data/raw/openphish/feed.txt"}
+    "kaggle": {
+      "file": "data/raw/kaggle/urldata.csv"
+    },
+    "phishtank": {
+      "file": "data/raw/phishtank/verified_online.csv"
+    },
+    "openphish": {
+      "file": "data/raw/openphish/feed.txt"
+    }
   },
   "parse": {
     "max_length": 4096,
     "missing_scheme": "infer_http"
+  },
+  "normalization": {
+    "version": "prefix-1",
+    "drop_scheme": true,
+    "strip_leading_www": true,
+    "_why": "Kaggle benign URLs almost all carry an added https scheme and www. host prefix (decision 2026-12-04). Duplicate detection uses this key now; the M2 feature extractor must apply the same rule."
   },
   "split": {
     "group_by": "registrable_domain",
