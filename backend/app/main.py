@@ -36,7 +36,13 @@ FRONTEND_ORIGIN = os.environ.get("PHISHGUARD_FRONTEND_ORIGIN", "http://localhost
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("phishguard.api")
 
-ERRORS = {code: {"model": ErrorResponse} for code in (404, 422, 503)}
+# Explicit descriptions keep the OpenAPI file identical across Python versions
+# (3.12 and 3.13 word the default 422 reason phrase differently).
+ERRORS = {
+    404: {"model": ErrorResponse, "description": "Unknown model configuration"},
+    422: {"model": ErrorResponse, "description": "Invalid URL or request body"},
+    503: {"model": ErrorResponse, "description": "Model unavailable"},
+}
 
 app = FastAPI(title="PhishGuard API", version=API_VERSION,
               description="Lexical phishing URL scanner. URLs are analysed as strings and never visited.")

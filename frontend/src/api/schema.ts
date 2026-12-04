@@ -255,7 +255,7 @@ export interface operations {
                     "application/json": components["schemas"]["PredictResponse"];
                 };
             };
-            /** @description Not Found */
+            /** @description Unknown model configuration */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -264,7 +264,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Invalid URL or request body */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -273,7 +273,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Service Unavailable */
+            /** @description Model unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;
