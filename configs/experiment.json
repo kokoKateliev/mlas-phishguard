@@ -42,7 +42,21 @@
     "fpr_target_fallback": 0.02,
     "fpr_fallback_if_val_benign_below": 1000,
     "threshold_rule": "max_val_f1_ties_to_higher_recall",
-    "cv_selection": "mean_f1_at_0.5_ties_to_simpler"
+    "cv_selection": "mean_f1_at_0.5_ties_to_simpler",
+    "primary_feature_set": "full",
+    "feature_set_runs": [
+      "full",
+      "host_only",
+      "no_keywords",
+      "no_entropy",
+      "no_structure"
+    ],
+    "operating_points": [
+      "max_val_f1",
+      "val_fpr_target"
+    ],
+    "error_cases": "BE-04: among test records, prefer a phishing URL missed by both models (else by either) and a benign URL flagged by both (else by either); pick the one with the smallest sha256(record_id + seed), so the choice cannot be steered by looking at examples",
+    "openphish": "positive-only recall of the frozen full-feature models at both operating points, after removing normalized-URL and group overlap with the whole benchmark"
   },
   "models": {
     "lr": {

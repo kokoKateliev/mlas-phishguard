@@ -42,3 +42,10 @@ One entry per run or protocol decision: question, configuration, run ID, outcome
 - **RF:** CV F1 0.411 / 0.427 / 0.618 / 0.744 for (depth 10, leaf 5) / (10, 1) / (None, 5) / (None, 1); **unlimited depth, leaf 1** chosen. Validation at the F1 threshold 0.225: precision 0.654, recall 0.759, F1 0.703, FPR 3.6%, MCC 0.676, ROC-AUC 0.931, AP 0.666. At the 1% FPR point (threshold 0.600): recall 0.339, FPR 1.0%.
 - **Observation:** fold-to-fold spread is large (LR fold F1 0.61 / 0.21 / 0.81). The folds keep whole domain groups, and phishing is concentrated in a few large groups, so which groups land in a fold changes the difficulty a lot. This is reported as descriptive spread, not a confidence interval.
 - **Interpretation (provisional):** RF ranks better (ROC-AUC 0.93 vs 0.90) and finds more phishing at its F1 threshold, but at the 1% FPR target LR keeps more recall (0.43 vs 0.34). Both are far above the majority baseline (recall 0). Final claims wait for the single test evaluation in M3.
+
+## 2026-12-05 · M3 protocol, fixed before the test partition is scored
+
+- **Feature-set runs (E1/E2/BE-03), each for LR and RF with the same split, seed, candidate grid and threshold rule:** `full`, `host_only`, `no_keywords`, `no_entropy`, `no_structure` (10 configurations). The list is in `configs/experiment.json` → `evaluation.feature_set_runs` and is not changed after test results are seen.
+- **Operating points:** maximum validation F1 (primary) and the 1% validation FPR target (BE-03). Both thresholds come from validation only.
+- **BE-04 error cases:** chosen by a fixed rule (smallest `sha256(record_id + seed)` among the eligible errors), not by browsing examples.
+- **OpenPhish:** positive-only recall of the frozen full models after removing any normalized URL or domain group that also appears anywhere in the benchmark.
