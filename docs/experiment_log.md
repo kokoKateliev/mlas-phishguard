@@ -68,7 +68,7 @@ All 10 pre-registered configurations were scored once. Full tables: `artifacts/r
 - **Result (29 eligible):** RF detects 18 at the F1 threshold and 12 at the 1% FPR threshold. LR detects 13 and 11. With n = 29 this is a weak, noisy check.
 - **Diagnostic, separately labelled:** on the 269 group-overlapping URLs, RF detects 236 and LR 149 at the F1 threshold. Their hosting groups were seen in training, so this is not an unseen-domain result and must not be read as one.
 
-## 2026-12-05 · M4 protocol, fixed before the lab was run
+## 2026-12-05 · M4 protocol (set in `configs/experiment.json` → `lab` before the defenses were trained)
 
 - **Suites** (`make lab-fixtures`, seed 20261205): `lexical-structure-v1`, `keyword-dependence-v1`, `parser-normalization-v1` in `fixtures/lab/`. Only reserved `.example`/`.test` hosts; the brand token `zentrabank` is fictional. Template families are split into an **eval** partition (what the lab measures: 84 / 84 / 64 originals × 5 variants) and an **augment** partition (only the augmentation defense trains on it). No family is in both.
 - **Budget and deadline:** ≤100 originals × 5 variants, rejected before any model call; 30 s deadline checked per batch of 10 originals; an incomplete run is saved, marked, and excluded from comparisons.
