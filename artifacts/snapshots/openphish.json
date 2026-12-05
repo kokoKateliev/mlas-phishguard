@@ -1,0 +1,17 @@
+{
+  "source": "openphish",
+  "name": "OpenPhish Community Feed",
+  "provider_url": "https://openphish.com/feed.txt",
+  "file": "data/raw/openphish/feed.txt",
+  "file_name": "feed.txt",
+  "sha256": "be97d7d5f779657641805698607d4bbf2b680dcb01d1a108a681ae4975b564cd",
+  "bytes": 15364,
+  "lines": 300,
+  "retrieved_at_utc": "2026-12-05T16:05:15Z",
+  "retrieved_at_note": "given on the command line",
+  "snapshot_recorded_at_utc": "2026-12-05T16:05:37Z",
+  "acquisition_method": "manual download",
+  "terms": "Academic research use is allowed; sharing or redistributing the data is not.",
+  "redistribution": "Never commit or package. Leave it out of the submission ZIP.",
+  "role": "external positive-only check of the frozen models; never used for training, tuning or selection"
+}

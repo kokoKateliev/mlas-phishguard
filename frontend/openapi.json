@@ -1,0 +1,3153 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PhishGuard API",
+    "description": "Lexical phishing URL scanner. URLs are analysed as strings and never visited.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "summary": "List Models",
+        "operationId": "list_models_api_v1_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predict": {
+      "post": {
+        "summary": "Predict",
+        "operationId": "predict_api_v1_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid URL or request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluations": {
+      "get": {
+        "summary": "List Evaluations",
+        "operationId": "list_evaluations_api_v1_evaluations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluations/{run_id}": {
+      "get": {
+        "summary": "Get Evaluation",
+        "operationId": "get_evaluation_api_v1_evaluations__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evaluation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/suites": {
+      "get": {
+        "summary": "Lab Suites",
+        "operationId": "lab_suites_api_v1_lab_suites_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabSuiteList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/runs": {
+      "get": {
+        "summary": "Lab Runs",
+        "operationId": "lab_runs_api_v1_lab_runs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRunList"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Lab Run",
+        "operationId": "lab_run_api_v1_lab_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRun"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown suite or model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another lab run is in progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request or budget exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lab run failed (recorded)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Lab run passed its deadline (saved as incomplete)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/runs/{run_id}": {
+      "get": {
+        "summary": "Lab Get Run",
+        "operationId": "lab_get_run_api_v1_lab_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRun"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/summary": {
+      "get": {
+        "summary": "Lab Summary",
+        "operationId": "lab_summary_api_v1_lab_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No lab summary yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AblationRow": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "feature_set": {
+            "type": "string",
+            "title": "Feature Set"
+          },
+          "f1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F1"
+          },
+          "delta_f1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta F1"
+          },
+          "recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall"
+          },
+          "delta_recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Recall"
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision"
+          },
+          "delta_precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Precision"
+          },
+          "fpr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fpr"
+          },
+          "delta_fpr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Fpr"
+          },
+          "mcc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mcc"
+          },
+          "delta_mcc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Mcc"
+          },
+          "roc_auc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roc Auc"
+          },
+          "delta_roc_auc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Roc Auc"
+          },
+          "average_precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Precision"
+          },
+          "delta_average_precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Average Precision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id",
+          "family",
+          "feature_set"
+        ],
+        "title": "AblationRow"
+      },
+      "Baseline": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "majority_class": {
+            "type": "integer",
+            "title": "Majority Class"
+          },
+          "training_phishing_rate": {
+            "type": "number",
+            "title": "Training Phishing Rate"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Metrics"
+            },
+            "type": "object",
+            "title": "Metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "majority_class",
+          "training_phishing_rate",
+          "metrics"
+        ],
+        "title": "Baseline"
+      },
+      "Be03": {
+        "properties": {
+          "fpr_target": {
+            "type": "number",
+            "title": "Fpr Target"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Be03Row"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fpr_target",
+          "rows"
+        ],
+        "title": "Be03"
+      },
+      "Be03Row": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
+          },
+          "feature_set": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feature Set"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "val_fpr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Val Fpr"
+          },
+          "test_fpr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Fpr"
+          },
+          "test_recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Recall"
+          },
+          "test_precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Precision"
+          },
+          "confusion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Confusion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id"
+        ],
+        "title": "Be03Row"
+      },
+      "CVSummary": {
+        "properties": {
+          "mean_f1": {
+            "type": "number",
+            "title": "Mean F1"
+          },
+          "std_f1": {
+            "type": "number",
+            "title": "Std F1"
+          },
+          "fold_f1": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Fold F1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mean_f1",
+          "std_f1",
+          "fold_f1"
+        ],
+        "title": "CVSummary"
+      },
+      "CaseModelResult": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "predicted_class": {
+            "type": "string",
+            "enum": [
+              "phishing",
+              "benign"
+            ],
+            "title": "Predicted Class"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "threshold",
+          "predicted_class"
+        ],
+        "title": "CaseModelResult"
+      },
+      "Comparisons": {
+        "properties": {
+          "be03_host_vs_full": {
+            "$ref": "#/components/schemas/Be03"
+          },
+          "ablation": {
+            "items": {
+              "$ref": "#/components/schemas/AblationRow"
+            },
+            "type": "array",
+            "title": "Ablation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "be03_host_vs_full",
+          "ablation"
+        ],
+        "title": "Comparisons"
+      },
+      "Confusion": {
+        "properties": {
+          "tp": {
+            "type": "integer",
+            "title": "Tp"
+          },
+          "fp": {
+            "type": "integer",
+            "title": "Fp"
+          },
+          "tn": {
+            "type": "integer",
+            "title": "Tn"
+          },
+          "fn": {
+            "type": "integer",
+            "title": "Fn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tp",
+          "fp",
+          "tn",
+          "fn"
+        ],
+        "title": "Confusion"
+      },
+      "Curves": {
+        "properties": {
+          "pr": {
+            "items": {
+              "$ref": "#/components/schemas/PRPoint"
+            },
+            "type": "array",
+            "title": "Pr"
+          },
+          "roc": {
+            "items": {
+              "$ref": "#/components/schemas/ROCPoint"
+            },
+            "type": "array",
+            "title": "Roc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pr",
+          "roc"
+        ],
+        "title": "Curves"
+      },
+      "DatasetFacts": {
+        "properties": {
+          "sources": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SourceInfo"
+            },
+            "type": "object",
+            "title": "Sources"
+          },
+          "label_map": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Label Map"
+          },
+          "normalization": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalization"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "exclusions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Exclusions"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "group_definition": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Group Definition"
+          },
+          "partitions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PartitionCounts"
+            },
+            "type": "object",
+            "title": "Partitions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sources",
+          "label_map",
+          "counts",
+          "exclusions",
+          "fingerprint",
+          "group_definition",
+          "partitions"
+        ],
+        "title": "DatasetFacts"
+      },
+      "ErrorCase": {
+        "properties": {
+          "record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Split"
+          },
+          "selected_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected From"
+          },
+          "eligible_both": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Both"
+          },
+          "eligible_either": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Either"
+          },
+          "redacted_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redacted Url",
+            "description": "Defanged, non-clickable, query values hidden."
+          },
+          "models": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/CaseModelResult"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Models"
+          },
+          "totals": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ErrorTotals"
+            },
+            "type": "object",
+            "title": "Totals"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "totals"
+        ],
+        "title": "ErrorCase"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "field_errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldError"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Errors"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "request_id"
+        ],
+        "title": "ErrorResponse"
+      },
+      "ErrorTotals": {
+        "properties": {
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          },
+          "of": {
+            "type": "integer",
+            "title": "Of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "errors",
+          "of"
+        ],
+        "title": "ErrorTotals"
+      },
+      "EvaluatedModel": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "feature_set": {
+            "type": "string",
+            "title": "Feature Set"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "n_features": {
+            "type": "integer",
+            "title": "N Features"
+          },
+          "cv": {
+            "$ref": "#/components/schemas/CVSummary"
+          },
+          "operating_points": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/OperatingPoint"
+            },
+            "type": "object",
+            "title": "Operating Points"
+          },
+          "fpr_target": {
+            "type": "number",
+            "title": "Fpr Target"
+          },
+          "curves": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Curves"
+            },
+            "type": "object",
+            "title": "Curves"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id",
+          "family",
+          "feature_set",
+          "label",
+          "version",
+          "params",
+          "n_features",
+          "cv",
+          "operating_points",
+          "fpr_target",
+          "curves"
+        ],
+        "title": "EvaluatedModel"
+      },
+      "Evaluation": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "evaluation",
+            "title": "Kind"
+          },
+          "measured": {
+            "type": "boolean",
+            "title": "Measured"
+          },
+          "created_at_utc": {
+            "type": "string",
+            "title": "Created At Utc"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "split_id": {
+            "type": "string",
+            "title": "Split Id"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "config_hash": {
+            "type": "string",
+            "title": "Config Hash"
+          },
+          "feature_schema_version": {
+            "type": "string",
+            "title": "Feature Schema Version"
+          },
+          "protocol": {
+            "type": "string",
+            "title": "Protocol"
+          },
+          "positive_class": {
+            "$ref": "#/components/schemas/PositiveClass"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetFacts"
+          },
+          "operating_points": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Operating Points"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/Baseline"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluatedModel"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "comparisons": {
+            "$ref": "#/components/schemas/Comparisons"
+          },
+          "error_cases": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ErrorCase"
+            },
+            "type": "object",
+            "title": "Error Cases"
+          },
+          "openphish": {
+            "$ref": "#/components/schemas/OpenPhishResult"
+          },
+          "predictions_file": {
+            "type": "string",
+            "title": "Predictions File"
+          },
+          "predictions_sha256": {
+            "type": "string",
+            "title": "Predictions Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "kind",
+          "measured",
+          "created_at_utc",
+          "dataset_id",
+          "split_id",
+          "seed",
+          "config_hash",
+          "feature_schema_version",
+          "protocol",
+          "positive_class",
+          "dataset",
+          "operating_points",
+          "baseline",
+          "models",
+          "comparisons",
+          "error_cases",
+          "openphish",
+          "predictions_file",
+          "predictions_sha256"
+        ],
+        "title": "Evaluation"
+      },
+      "EvaluationList": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationSummary"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs"
+        ],
+        "title": "EvaluationList"
+      },
+      "EvaluationSummary": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "created_at_utc": {
+            "type": "string",
+            "title": "Created At Utc"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "split_id": {
+            "type": "string",
+            "title": "Split Id"
+          },
+          "n_models": {
+            "type": "integer",
+            "title": "N Models"
+          },
+          "measured": {
+            "type": "boolean",
+            "title": "Measured"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "created_at_utc",
+          "dataset_id",
+          "split_id",
+          "n_models",
+          "measured"
+        ],
+        "title": "EvaluationSummary"
+      },
+      "FieldError": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "code",
+          "message"
+        ],
+        "title": "FieldError"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          },
+          "models_available": {
+            "type": "integer",
+            "title": "Models Available"
+          },
+          "mock_mode": {
+            "type": "boolean",
+            "title": "Mock Mode",
+            "description": "True if any available model is a development mock."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "ready",
+          "api_version",
+          "models_available",
+          "mock_mode"
+        ],
+        "title": "Health"
+      },
+      "LabASR": {
+        "properties": {
+          "eligible": {
+            "type": "integer",
+            "title": "Eligible",
+            "description": "Scenario-phishing originals the model detected."
+          },
+          "evaded": {
+            "type": "integer",
+            "title": "Evaded",
+            "description": "Eligible originals with at least one valid variant scored below the threshold."
+          },
+          "value": {
+            "$ref": "#/components/schemas/Metric"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eligible",
+          "evaded",
+          "value"
+        ],
+        "title": "LabASR"
+      },
+      "LabCleanMetrics": {
+        "properties": {
+          "precision": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "recall": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "f1": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "mcc": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "fpr": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "roc_auc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Metric"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "average_precision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Metric"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "precision",
+          "recall",
+          "f1",
+          "mcc",
+          "fpr"
+        ],
+        "title": "LabCleanMetrics"
+      },
+      "LabCleanTest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "split_id": {
+            "type": "string",
+            "title": "Split Id"
+          },
+          "partition": {
+            "type": "string",
+            "const": "test",
+            "title": "Partition"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "operating_point": {
+            "type": "string",
+            "title": "Operating Point"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LabCleanMetrics"
+            },
+            "type": "object",
+            "title": "Metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "split_id",
+          "partition",
+          "rows",
+          "operating_point",
+          "metrics"
+        ],
+        "title": "LabCleanTest"
+      },
+      "LabControls": {
+        "properties": {
+          "variants": {
+            "type": "integer",
+            "title": "Variants"
+          },
+          "false_positives": {
+            "type": "integer",
+            "title": "False Positives"
+          },
+          "fp_rate": {
+            "$ref": "#/components/schemas/Metric"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variants",
+          "false_positives",
+          "fp_rate"
+        ],
+        "title": "LabControls"
+      },
+      "LabExample": {
+        "properties": {
+          "parent_id": {
+            "type": "string",
+            "title": "Parent Id"
+          },
+          "transform": {
+            "type": "string",
+            "title": "Transform"
+          },
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "variant": {
+            "type": "string",
+            "title": "Variant"
+          },
+          "original_score": {
+            "type": "number",
+            "title": "Original Score"
+          },
+          "variant_score": {
+            "type": "number",
+            "title": "Variant Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parent_id",
+          "transform",
+          "original",
+          "variant",
+          "original_score",
+          "variant_score"
+        ],
+        "title": "LabExample"
+      },
+      "LabInvariance": {
+        "properties": {
+          "checked": {
+            "type": "integer",
+            "title": "Checked"
+          },
+          "violations": {
+            "type": "integer",
+            "title": "Violations"
+          },
+          "violation_rate": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "decision_changes": {
+            "type": "integer",
+            "title": "Decision Changes"
+          },
+          "tolerance": {
+            "type": "number",
+            "title": "Tolerance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checked",
+          "violations",
+          "violation_rate",
+          "decision_changes",
+          "tolerance"
+        ],
+        "title": "LabInvariance"
+      },
+      "LabModelResult": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "normalization": {
+            "type": "string",
+            "title": "Normalization"
+          },
+          "defense": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Defense"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "query_count": {
+            "type": "integer",
+            "title": "Query Count"
+          },
+          "originals": {
+            "$ref": "#/components/schemas/LabOriginals"
+          },
+          "variants": {
+            "type": "integer",
+            "title": "Variants"
+          },
+          "flips": {
+            "type": "integer",
+            "title": "Flips"
+          },
+          "flip_rate": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "score_delta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabScoreDelta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asr": {
+            "$ref": "#/components/schemas/LabASR"
+          },
+          "invariance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabInvariance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "controls": {
+            "$ref": "#/components/schemas/LabControls"
+          },
+          "per_transform": {
+            "items": {
+              "$ref": "#/components/schemas/LabTransform"
+            },
+            "type": "array",
+            "title": "Per Transform"
+          },
+          "evasion_examples": {
+            "items": {
+              "$ref": "#/components/schemas/LabExample"
+            },
+            "type": "array",
+            "title": "Evasion Examples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id",
+          "label",
+          "normalization",
+          "defense",
+          "threshold",
+          "query_count",
+          "originals",
+          "variants",
+          "flips",
+          "flip_rate",
+          "asr",
+          "controls",
+          "per_transform",
+          "evasion_examples"
+        ],
+        "title": "LabModelResult"
+      },
+      "LabOriginals": {
+        "properties": {
+          "scenario_phishing": {
+            "type": "integer",
+            "title": "Scenario Phishing"
+          },
+          "detected": {
+            "type": "integer",
+            "title": "Detected"
+          },
+          "detection_rate": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "controls": {
+            "type": "integer",
+            "title": "Controls"
+          },
+          "control_false_positives": {
+            "type": "integer",
+            "title": "Control False Positives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario_phishing",
+          "detected",
+          "detection_rate",
+          "controls",
+          "control_false_positives"
+        ],
+        "title": "LabOriginals"
+      },
+      "LabRun": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cli",
+              "api"
+            ],
+            "title": "Kind"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Synthetic"
+          },
+          "banner": {
+            "type": "string",
+            "title": "Banner"
+          },
+          "suite": {
+            "$ref": "#/components/schemas/LabSuiteRef"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "incomplete",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "incomplete_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incomplete Reason"
+          },
+          "comparable": {
+            "type": "boolean",
+            "title": "Comparable",
+            "description": "False for incomplete or failed runs; they are excluded from comparisons."
+          },
+          "started_at_utc": {
+            "type": "string",
+            "title": "Started At Utc"
+          },
+          "elapsed_seconds": {
+            "type": "number",
+            "title": "Elapsed Seconds"
+          },
+          "deadline_seconds": {
+            "type": "number",
+            "title": "Deadline Seconds"
+          },
+          "budget": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Budget"
+          },
+          "originals_evaluated": {
+            "type": "integer",
+            "title": "Originals Evaluated"
+          },
+          "variants_valid": {
+            "type": "integer",
+            "title": "Variants Valid"
+          },
+          "variants_invalid": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Variants Invalid"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/LabModelResult"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "kind",
+          "synthetic",
+          "banner",
+          "suite",
+          "status",
+          "comparable",
+          "started_at_utc",
+          "elapsed_seconds",
+          "deadline_seconds",
+          "budget",
+          "originals_evaluated",
+          "variants_valid",
+          "variants_invalid",
+          "models"
+        ],
+        "title": "LabRun"
+      },
+      "LabRunList": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/LabRunSummary"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs"
+        ],
+        "title": "LabRunList"
+      },
+      "LabRunRequest": {
+        "properties": {
+          "suite_id": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Suite Id"
+          },
+          "configuration_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Configuration Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suite_id",
+          "configuration_ids"
+        ],
+        "title": "LabRunRequest"
+      },
+      "LabRunSummary": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cli",
+              "api"
+            ],
+            "title": "Kind"
+          },
+          "suite_id": {
+            "type": "string",
+            "title": "Suite Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "incomplete",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "started_at_utc": {
+            "type": "string",
+            "title": "Started At Utc"
+          },
+          "configuration_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Configuration Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "kind",
+          "suite_id",
+          "status",
+          "started_at_utc",
+          "configuration_ids"
+        ],
+        "title": "LabRunSummary"
+      },
+      "LabScoreDelta": {
+        "properties": {
+          "mean": {
+            "type": "number",
+            "title": "Mean"
+          },
+          "median": {
+            "type": "number",
+            "title": "Median"
+          },
+          "mean_abs": {
+            "type": "number",
+            "title": "Mean Abs"
+          },
+          "p95_abs": {
+            "type": "number",
+            "title": "P95 Abs"
+          },
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mean",
+          "median",
+          "mean_abs",
+          "p95_abs",
+          "min",
+          "max"
+        ],
+        "title": "LabScoreDelta"
+      },
+      "LabSuite": {
+        "properties": {
+          "suite_id": {
+            "type": "string",
+            "title": "Suite Id"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "originals": {
+            "type": "integer",
+            "title": "Originals",
+            "description": "Originals in the eval partition (what a run measures)."
+          },
+          "variants": {
+            "type": "integer",
+            "title": "Variants"
+          },
+          "scenario_phishing": {
+            "type": "integer",
+            "title": "Scenario Phishing"
+          },
+          "controls": {
+            "type": "integer",
+            "title": "Controls"
+          },
+          "max_originals": {
+            "type": "integer",
+            "title": "Max Originals"
+          },
+          "max_variants_per_original": {
+            "type": "integer",
+            "title": "Max Variants Per Original"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Synthetic",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "suite_id",
+          "version",
+          "description",
+          "originals",
+          "variants",
+          "scenario_phishing",
+          "controls",
+          "max_originals",
+          "max_variants_per_original",
+          "sha256"
+        ],
+        "title": "LabSuite"
+      },
+      "LabSuiteList": {
+        "properties": {
+          "suites": {
+            "items": {
+              "$ref": "#/components/schemas/LabSuite"
+            },
+            "type": "array",
+            "title": "Suites"
+          },
+          "banner": {
+            "type": "string",
+            "title": "Banner"
+          },
+          "deadline_seconds": {
+            "type": "number",
+            "title": "Deadline Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suites",
+          "banner",
+          "deadline_seconds"
+        ],
+        "title": "LabSuiteList"
+      },
+      "LabSuiteRef": {
+        "properties": {
+          "suite_id": {
+            "type": "string",
+            "title": "Suite Id"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "fictional_brand_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fictional Brand Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suite_id",
+          "version",
+          "description",
+          "sha256",
+          "seed"
+        ],
+        "title": "LabSuiteRef"
+      },
+      "LabSummary": {
+        "properties": {
+          "generated_at_utc": {
+            "type": "string",
+            "title": "Generated At Utc"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Synthetic"
+          },
+          "banner": {
+            "type": "string",
+            "title": "Banner"
+          },
+          "configuration_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Configuration Ids"
+          },
+          "models": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LabSummaryModelInfo"
+            },
+            "type": "object",
+            "title": "Models"
+          },
+          "clean_test": {
+            "$ref": "#/components/schemas/LabCleanTest"
+          },
+          "suites": {
+            "items": {
+              "$ref": "#/components/schemas/LabSummarySuite"
+            },
+            "type": "array",
+            "title": "Suites"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at_utc",
+          "synthetic",
+          "banner",
+          "configuration_ids",
+          "models",
+          "clean_test",
+          "suites"
+        ],
+        "title": "LabSummary"
+      },
+      "LabSummaryModel": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "detection_rate": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "flip_rate": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "asr": {
+            "$ref": "#/components/schemas/LabASR"
+          },
+          "invariance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabInvariance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "controls": {
+            "$ref": "#/components/schemas/LabControls"
+          },
+          "score_delta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabScoreDelta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "query_count": {
+            "type": "integer",
+            "title": "Query Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id",
+          "detection_rate",
+          "flip_rate",
+          "asr",
+          "controls",
+          "query_count"
+        ],
+        "title": "LabSummaryModel"
+      },
+      "LabSummaryModelInfo": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "normalization": {
+            "type": "string",
+            "title": "Normalization"
+          },
+          "defense": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Defense"
+          },
+          "feature_set": {
+            "type": "string",
+            "title": "Feature Set"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "normalization",
+          "defense",
+          "feature_set"
+        ],
+        "title": "LabSummaryModelInfo"
+      },
+      "LabSummarySuite": {
+        "properties": {
+          "suite_id": {
+            "type": "string",
+            "title": "Suite Id"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "incomplete",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "comparable": {
+            "type": "boolean",
+            "title": "Comparable"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/LabSummaryModel"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suite_id",
+          "run_id",
+          "status",
+          "comparable",
+          "models"
+        ],
+        "title": "LabSummarySuite"
+      },
+      "LabTransform": {
+        "properties": {
+          "transform": {
+            "type": "string",
+            "title": "Transform"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "flips": {
+            "type": "integer",
+            "title": "Flips"
+          },
+          "flip_rate": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "mean_delta": {
+            "type": "number",
+            "title": "Mean Delta"
+          },
+          "eligible": {
+            "type": "integer",
+            "title": "Eligible"
+          },
+          "evasions": {
+            "type": "integer",
+            "title": "Evasions"
+          },
+          "evasion_rate": {
+            "$ref": "#/components/schemas/Metric"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transform",
+          "n",
+          "flips",
+          "flip_rate",
+          "mean_delta",
+          "eligible",
+          "evasions",
+          "evasion_rate"
+        ],
+        "title": "LabTransform"
+      },
+      "Metric": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "None when undefined; see reason. Never silently 0."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "Metric"
+      },
+      "Metrics": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "confusion": {
+            "$ref": "#/components/schemas/Confusion"
+          },
+          "accuracy": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "precision": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "recall": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "f1": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "mcc": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "fpr": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "roc_auc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Metric"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "average_precision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Metric"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "confusion",
+          "accuracy",
+          "precision",
+          "recall",
+          "f1",
+          "mcc",
+          "fpr"
+        ],
+        "title": "Metrics"
+      },
+      "ModelInfo": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "logistic_regression",
+              "random_forest"
+            ],
+            "title": "Family"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "feature_schema_version": {
+            "type": "string",
+            "title": "Feature Schema Version"
+          },
+          "feature_set": {
+            "type": "string",
+            "title": "Feature Set",
+            "default": "full"
+          },
+          "normalization": {
+            "type": "string",
+            "title": "Normalization",
+            "description": "URL normalization applied before feature extraction.",
+            "default": "none"
+          },
+          "defense": {
+            "type": "string",
+            "enum": [
+              "none",
+              "normalization",
+              "augmentation"
+            ],
+            "title": "Defense",
+            "default": "none"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "calibrated": {
+            "type": "boolean",
+            "title": "Calibrated"
+          },
+          "mock": {
+            "type": "boolean",
+            "title": "Mock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id",
+          "family",
+          "label",
+          "version",
+          "threshold",
+          "feature_schema_version",
+          "available",
+          "calibrated",
+          "mock"
+        ],
+        "title": "ModelInfo"
+      },
+      "ModelList": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelInfo"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "models"
+        ],
+        "title": "ModelList"
+      },
+      "Observation": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "Observation"
+      },
+      "OpenPhishDetection": {
+        "properties": {
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "detected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "threshold",
+          "detected"
+        ],
+        "title": "OpenPhishDetection"
+      },
+      "OpenPhishDiagnostic": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "models": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/OpenPhishDetection"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "note",
+          "models"
+        ],
+        "title": "OpenPhishDiagnostic"
+      },
+      "OpenPhishResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "not_run"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "positive_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Only"
+          },
+          "snapshot_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Sha256"
+          },
+          "snapshot_retrieved_at_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Retrieved At Utc"
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lines"
+          },
+          "invalid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invalid"
+          },
+          "duplicates": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicates"
+          },
+          "removed_url_overlap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed Url Overlap"
+          },
+          "removed_group_overlap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed Group Overlap"
+          },
+          "eligible": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible"
+          },
+          "models": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/OpenPhishDetection"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Models"
+          },
+          "group_overlap_diagnostic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenPhishDiagnostic"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "OpenPhishResult"
+      },
+      "OperatingPoint": {
+        "properties": {
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "val": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Metrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Metrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "threshold"
+        ],
+        "title": "OperatingPoint"
+      },
+      "PRPoint": {
+        "properties": {
+          "recall": {
+            "type": "number",
+            "title": "Recall"
+          },
+          "precision": {
+            "type": "number",
+            "title": "Precision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recall",
+          "precision"
+        ],
+        "title": "PRPoint"
+      },
+      "PartitionCounts": {
+        "properties": {
+          "urls": {
+            "type": "integer",
+            "title": "Urls"
+          },
+          "benign": {
+            "type": "integer",
+            "title": "Benign"
+          },
+          "phishing": {
+            "type": "integer",
+            "title": "Phishing"
+          },
+          "unique_hosts": {
+            "type": "integer",
+            "title": "Unique Hosts"
+          },
+          "unique_groups": {
+            "type": "integer",
+            "title": "Unique Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "urls",
+          "benign",
+          "phishing",
+          "unique_hosts",
+          "unique_groups"
+        ],
+        "title": "PartitionCounts"
+      },
+      "PositiveClass": {
+        "properties": {
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "PositiveClass"
+      },
+      "PredictRequest": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 8192,
+            "title": "Url",
+            "description": "Full http(s) URL. Treated as inert text; never fetched."
+          },
+          "configuration_id": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Configuration Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "configuration_id"
+        ],
+        "title": "PredictRequest"
+      },
+      "PredictResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "predicted_class": {
+            "type": "string",
+            "enum": [
+              "phishing",
+              "benign"
+            ],
+            "title": "Predicted Class"
+          },
+          "positive_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Positive Score",
+            "description": "Model score for the phishing class (not a calibrated probability)."
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "feature_schema_version": {
+            "type": "string",
+            "title": "Feature Schema Version"
+          },
+          "features": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Features"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "array",
+            "title": "Observations"
+          },
+          "processing_ms": {
+            "type": "number",
+            "title": "Processing Ms"
+          },
+          "mock": {
+            "type": "boolean",
+            "title": "Mock",
+            "description": "True when the result comes from the mock model and is not a measurement."
+          },
+          "limitation": {
+            "type": "string",
+            "title": "Limitation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "predicted_class",
+          "positive_score",
+          "threshold",
+          "configuration_id",
+          "model_version",
+          "feature_schema_version",
+          "features",
+          "observations",
+          "processing_ms",
+          "mock",
+          "limitation"
+        ],
+        "title": "PredictResponse"
+      },
+      "ROCPoint": {
+        "properties": {
+          "fpr": {
+            "type": "number",
+            "title": "Fpr"
+          },
+          "tpr": {
+            "type": "number",
+            "title": "Tpr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fpr",
+          "tpr"
+        ],
+        "title": "ROCPoint"
+      },
+      "SourceInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "retrieved_at_utc": {
+            "type": "string",
+            "title": "Retrieved At Utc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "sha256",
+          "retrieved_at_utc"
+        ],
+        "title": "SourceInfo"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

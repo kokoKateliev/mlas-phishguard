@@ -218,3 +218,34 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# PhishGuard
+# ---------------------------------------------------------------
+# Raw and prepared datasets, including restricted feed rows (OpenPhish,
+# PhishTank, Kaggle). Never commit these; ship acquisition scripts instead.
+/data/
+*.csv.gz
+!/fixtures/**/*.csv
+!/artifacts/**/predictions.csv.gz
+
+# Secrets
+.env.*
+*.pem
+*.key
+/kaggle.json
+.kaggle/
+
+# Node / Next.js
+node_modules/
+/frontend/.next/
+/frontend/out/
+/frontend/next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# Models are rebuilt by `make train`; only manifests are committed
+/artifacts/models/**/*.joblib
+
+# Lab runs started from the API (M4); CLI runs and the summary are committed
+/artifacts/lab/api-runs/

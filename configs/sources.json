@@ -1,0 +1,31 @@
+{
+  "kaggle": {
+    "name": "Malicious And Benign URLs (Kaggle, siddharthkumar25)",
+    "url": "https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls",
+    "expected_file": "urldata.csv",
+    "acquisition": "manual: sign in to Kaggle, download the dataset, place urldata.csv in data/raw/kaggle/",
+    "role": "benign rows only; 'malicious' mixes phishing, malware and defacement and is excluded",
+    "terms": "Check and record the licence shown on the dataset's Kaggle page at download time.",
+    "redistribution": "Do not commit raw rows; ship the link and this acquisition note."
+  },
+  "phishtank": {
+    "name": "PhishTank verified online feed",
+    "url": "http://data.phishtank.com/data/online-valid.csv",
+    "info": "https://phishtank.org/developer_info.php",
+    "expected_file": "verified_online.csv",
+    "acquisition": "python -m ml.acquire fetch phishtank (keyless; a few downloads per day) or download manually into data/raw/phishtank/",
+    "role": "verified phishing positives for the grouped benchmark",
+    "terms": "See https://phishtank.org/developer_info.php and record the terms in force at download time.",
+    "redistribution": "Do not commit raw rows; ship the acquisition script."
+  },
+  "openphish": {
+    "name": "OpenPhish Community Feed",
+    "url": "https://openphish.com/feed.txt",
+    "info": "https://www.openphish.com/terms.html",
+    "expected_file": "feed.txt",
+    "acquisition": "python -m ml.acquire fetch openphish",
+    "role": "external positive-only check of the frozen models; never used for training, tuning or selection",
+    "terms": "Academic research use is allowed; sharing or redistributing the data is not.",
+    "redistribution": "Never commit or package. Leave it out of the submission ZIP."
+  }
+}

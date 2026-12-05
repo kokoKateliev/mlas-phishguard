@@ -1,0 +1,14 @@
+{
+  "_comment": "Same settings as experiment.json, but reads the synthetic development fixtures and writes everything under data/dev/ so nothing is mistaken for a measured result.",
+  "extends": "experiment.json",
+  "paths": {
+    "raw_dir": "data/dev/raw",
+    "processed_dir": "data/dev/processed",
+    "artifacts_dir": "data/dev/artifacts"
+  },
+  "sources": {
+    "kaggle": {"file": "fixtures/dev/urldata.csv"},
+    "phishtank": {"file": "fixtures/dev/online-valid.csv"},
+    "openphish": {"file": "fixtures/dev/openphish-feed.txt"}
+  }
+}
