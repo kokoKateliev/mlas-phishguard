@@ -18,11 +18,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app import errors, models
+from backend.app import errors, evaluations, models
 from backend.app.errors import APIError, error_response
 from backend.app.schemas import (
     API_VERSION,
     ErrorResponse,
+    Evaluation,
+    EvaluationList,
     FieldError,
     Health,
     ModelList,
@@ -118,3 +120,16 @@ def predict(body: PredictRequest, request: Request) -> PredictResponse:
         mock=model.mock,
         limitation=models.LIMITATION,
     )
+
+
+@app.get("/api/v1/evaluations", response_model=EvaluationList)
+def list_evaluations() -> EvaluationList:
+    return EvaluationList(runs=evaluations.list_runs())
+
+
+@app.get("/api/v1/evaluations/{run_id}", response_model=Evaluation, responses={404: {"model": ErrorResponse, "description": "Unknown run"}})
+def get_evaluation(run_id: str) -> Evaluation:
+    run = evaluations.get_run(run_id)
+    if run is None:
+        raise APIError(404, "unknown_run", "No saved evaluation run has that ID.")
+    return run

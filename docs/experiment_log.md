@@ -49,3 +49,13 @@ One entry per run or protocol decision: question, configuration, run ID, outcome
 - **Operating points:** maximum validation F1 (primary) and the 1% validation FPR target (BE-03). Both thresholds come from validation only.
 - **BE-04 error cases:** chosen by a fixed rule (smallest `sha256(record_id + seed)` among the eligible errors), not by browsing examples.
 - **OpenPhish:** positive-only recall of the frozen full models after removing any normalized URL or domain group that also appears anywhere in the benchmark.
+
+## 2026-12-05 · M3: frozen test evaluation `run-20261205T001120Z-eval-8d63a6`
+
+All 10 pre-registered configurations were scored once. Full tables: `artifacts/results/results_table.md`.
+
+- **E1 (test, max validation F1 threshold):** RF reaches precision 0.790, recall 0.771, F1 0.780, MCC 0.761, FPR 1.84%, ROC-AUC 0.952, AP 0.809. LR reaches 0.744 / 0.590 / 0.658 / 0.636, FPR 1.82%, ROC-AUC 0.907, AP 0.696. The majority baseline has recall 0 (AP 0.082 = prevalence). On test the thresholds give lower FPRs than on validation (1.8% vs 2.9 to 3.6%).
+- **BE-03 (1% validation FPR target):** the achieved test FPRs are 0.27 to 0.42%, well under target and within 0.5 points of each other, so the comparison is at a similar alert burden. Full URL beats host-only for both models: LR recall 0.372 vs 0.257, RF 0.402 vs 0.192. At this strict operating point RF keeps only 0.40 recall, so about 60% of phishing is missed at a 1-in-240 false-alert rate.
+- **E2 ablations (ΔF1 vs full):** host-only is the largest drop (LR −0.239, RF −0.265), so path and query carry real signal. Removing structure hurts RF most (−0.130); RF without entropy loses 0.061. Removing keywords costs little (LR −0.022, RF −0.012). The fixed list contained no brand names, so a keyword shortcut cannot be the main driver. LR barely changes when any single group is removed, which fits correlated features.
+- **BE-04 (fixed selection rule):** missed phishing `hxxps://www[.]formtools[.]com/f/info-1240` (PhishTank 6761829; LR 0.008, RF 0.035): a form-builder page on a legitimate domain, with nothing suspicious in the string. False alert on `hxxps://www[.]6[.]us[.]archive[.]org/stream/1913DesM…/1913cd_djvu.txt` (Kaggle 339900; LR 0.934, RF 0.385): a long, digit-heavy path with a file extension, the kind of structure phishing URLs often have. Totals: LR misses 1,901 / 4,638 and false-alarms 944 / 51,836; RF 1,061 / 4,638 and 952 / 51,836.
+- **OpenPhish:** not run. The feed could not be reached from the build environment; the external check needs a snapshot taken on a student machine (`python -m ml.acquire fetch openphish`).

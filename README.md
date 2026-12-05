@@ -4,9 +4,9 @@ Lexical phishing URL detection with a domain-grouped evaluation, a local scanner
 Academic project for AAS (University of Aveiro). This README becomes the project report in milestone M5; until
 then it documents setup and the commands that exist.
 
-> **Status: M2 (working vertical slice).** Real Logistic Regression and Random Forest models, trained on the frozen
-> grouped split, are served by FastAPI and shown in the Scanner. Validation numbers only: the test partition is
-> scored once in M3. M1 artifacts: audit in `artifacts/audit/`, split in `artifacts/splits/`, baseline in `artifacts/runs/`.
+> **Status: M3 (model comparison).** The 10 pre-registered configurations (LR and RF × full, host-only and three
+> ablations) were scored once on the grouped test partition: `artifacts/results/results_table.md`. The Analytics
+> page reads the saved run. The OpenPhish external check still needs a snapshot.
 
 Authors: Student A (app), Student B (data and ML).
 
@@ -55,6 +55,8 @@ python -m ml.split       # grouped 70/15/15 split, zero-overlap checks -> artifa
 python -m ml.audit       # Markdown audit tables for the dataset card
 python -m ml.baseline    # majority-class baseline -> artifacts/runs
 python -m ml.train       # M2: LR + RF, grouped CV, validation thresholds -> artifacts/models
+make train-all           # M3: the same for host-only and the three ablations
+python -m ml.evaluate    # M3: score the frozen models once -> artifacts/runs, artifacts/results/results_table.md
 ```
 
 Trained model files (`artifacts/models/*/model.joblib`, about 40 MB for RF) are not committed; their manifests are,

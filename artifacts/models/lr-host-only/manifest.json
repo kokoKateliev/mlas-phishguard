@@ -1,0 +1,206 @@
+{
+  "configuration_id": "lr-host-only",
+  "family": "logistic_regression",
+  "label": "Logistic Regression (host only features)",
+  "version": "lr-host-only@6ec9fa50ae",
+  "model_file": "model.joblib",
+  "model_sha256": "6ec9fa50ae882013b170c6bf5a8190c34823700a5af79d0eb84b7f5f123020ae",
+  "trained_at_utc": "2026-12-05T00:03:16Z",
+  "sklearn_version": "1.9.1",
+  "feature_schema_version": "fs-1",
+  "feature_set": "host_only",
+  "feature_order": [
+    "host_len",
+    "host_labels",
+    "host_subdomain_depth",
+    "host_max_label_len",
+    "host_hyphens",
+    "host_is_ip",
+    "host_explicit_port",
+    "host_punycode",
+    "host_digits",
+    "host_letters",
+    "host_special",
+    "host_digit_ratio",
+    "host_special_ratio",
+    "host_upper",
+    "host_pct_encoded",
+    "host_entropy",
+    "host_keywords"
+  ],
+  "class_order": [
+    0,
+    1
+  ],
+  "positive_class": 1,
+  "threshold": 0.38536232151618144,
+  "threshold_rule": "max_val_f1_ties_to_higher_recall",
+  "operating_points": {
+    "max_val_f1": {
+      "threshold": 0.38536232151618144,
+      "validation": {
+        "n": 56472,
+        "confusion": {
+          "tp": 1946,
+          "fp": 1732,
+          "tn": 50102,
+          "fn": 2692
+        },
+        "accuracy": {
+          "value": 0.92166,
+          "reason": null
+        },
+        "precision": {
+          "value": 0.529092,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.419577,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.468013,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.42968,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.033414,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.803662,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.487341,
+          "reason": null
+        }
+      }
+    },
+    "val_fpr_target": {
+      "target": 0.01,
+      "threshold": 0.7479014979695466,
+      "validation": {
+        "n": 56472,
+        "confusion": {
+          "tp": 1317,
+          "fp": 227,
+          "tn": 51607,
+          "fn": 3321
+        },
+        "accuracy": {
+          "value": 0.937172,
+          "reason": null
+        },
+        "precision": {
+          "value": 0.852979,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.283959,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.426076,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.470714,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.004379,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.803662,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.487341,
+          "reason": null
+        }
+      }
+    }
+  },
+  "calibrated": false,
+  "dataset_id": "ds-b7710492a262",
+  "split_id": "split-4b075a1d1ab5",
+  "seed": 20261204,
+  "config_hash": "1fa8487190b7",
+  "params": {
+    "C": 1
+  },
+  "class_weight": null,
+  "selection": {
+    "rule": "mean_f1_at_0.5_ties_to_simpler",
+    "chosen_index": 1,
+    "candidates": [
+      {
+        "params": {
+          "C": 0.1
+        },
+        "fold_f1": [
+          0.168611,
+          0.145807,
+          0.750677
+        ],
+        "mean_f1": 0.3550317397070555,
+        "std_f1": 0.2799185711263764,
+        "fit_seconds": [
+          1.14,
+          0.73,
+          0.77
+        ],
+        "convergence_warnings": []
+      },
+      {
+        "params": {
+          "C": 1
+        },
+        "fold_f1": [
+          0.169854,
+          0.1464,
+          0.750266
+        ],
+        "mean_f1": 0.3555066340321229,
+        "std_f1": 0.27930143625278664,
+        "fit_seconds": [
+          0.72,
+          0.6,
+          0.73
+        ],
+        "convergence_warnings": []
+      },
+      {
+        "params": {
+          "C": 10
+        },
+        "fold_f1": [
+          0.17012,
+          0.146283,
+          0.741641
+        ],
+        "mean_f1": 0.3526815590466623,
+        "std_f1": 0.2752080196852399,
+        "fit_seconds": [
+          0.73,
+          0.75,
+          0.66
+        ],
+        "convergence_warnings": []
+      }
+    ]
+  },
+  "training": {
+    "rows": 274316,
+    "phishing": 32413,
+    "fit_seconds": 0.92,
+    "convergence_warnings": []
+  },
+  "test_partition_used": false,
+  "mock": false
+}

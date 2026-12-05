@@ -6,6 +6,11 @@ export type ModelInfo = components["schemas"]["ModelInfo"];
 export type PredictResponse = components["schemas"]["PredictResponse"];
 export type ErrorResponse = components["schemas"]["ErrorResponse"];
 export type Health = components["schemas"]["Health"];
+export type Evaluation = components["schemas"]["Evaluation"];
+export type EvaluationSummary = components["schemas"]["EvaluationSummary"];
+export type Metrics = components["schemas"]["Metrics"];
+export type Metric = components["schemas"]["Metric"];
+export type EvaluatedModel = components["schemas"]["EvaluatedModel"];
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
@@ -44,6 +49,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T
 export const api = {
   health: () => request<Health>("/health"),
   models: () => request<{ models: ModelInfo[] }>("/models"),
+  evaluations: () => request<{ runs: EvaluationSummary[] }>("/evaluations"),
+  evaluation: (runId: string) => request<Evaluation>(`/evaluations/${encodeURIComponent(runId)}`),
   predict: (url: string, configuration_id: string) =>
     request<PredictResponse>("/predict", { method: "POST", body: JSON.stringify({ url, configuration_id }) }),
 };

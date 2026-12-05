@@ -10,7 +10,7 @@ pythonpath = ["."]
 addopts = "-q"
 
 [tool.ruff]
-line-length = 140
+line-length = 160
 target-version = "py312"
 extend-exclude = ["frontend"]
 

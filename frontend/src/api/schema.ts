@@ -55,10 +55,235 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Evaluations */
+        get: operations["list_evaluations_api_v1_evaluations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluations/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Evaluation */
+        get: operations["get_evaluation_api_v1_evaluations__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AblationRow */
+        AblationRow: {
+            /** Configuration Id */
+            configuration_id: string;
+            /** Family */
+            family: string;
+            /** Feature Set */
+            feature_set: string;
+            /** F1 */
+            f1?: number | null;
+            /** Delta F1 */
+            delta_f1?: number | null;
+            /** Recall */
+            recall?: number | null;
+            /** Delta Recall */
+            delta_recall?: number | null;
+            /** Precision */
+            precision?: number | null;
+            /** Delta Precision */
+            delta_precision?: number | null;
+            /** Fpr */
+            fpr?: number | null;
+            /** Delta Fpr */
+            delta_fpr?: number | null;
+            /** Mcc */
+            mcc?: number | null;
+            /** Delta Mcc */
+            delta_mcc?: number | null;
+            /** Roc Auc */
+            roc_auc?: number | null;
+            /** Delta Roc Auc */
+            delta_roc_auc?: number | null;
+            /** Average Precision */
+            average_precision?: number | null;
+            /** Delta Average Precision */
+            delta_average_precision?: number | null;
+        };
+        /** Baseline */
+        Baseline: {
+            /** Model */
+            model: string;
+            /** Majority Class */
+            majority_class: number;
+            /** Training Phishing Rate */
+            training_phishing_rate: number;
+            /** Metrics */
+            metrics: {
+                [key: string]: components["schemas"]["Metrics"];
+            };
+        };
+        /** Be03 */
+        Be03: {
+            /** Fpr Target */
+            fpr_target: number;
+            /** Rows */
+            rows: components["schemas"]["Be03Row"][];
+            /** Note */
+            note?: string | null;
+        };
+        /** Be03Row */
+        Be03Row: {
+            /** Configuration Id */
+            configuration_id: string;
+            /** Family */
+            family?: string | null;
+            /** Feature Set */
+            feature_set?: string | null;
+            /** Threshold */
+            threshold?: number | null;
+            /** Val Fpr */
+            val_fpr?: number | null;
+            /** Test Fpr */
+            test_fpr?: number | null;
+            /** Test Recall */
+            test_recall?: number | null;
+            /** Test Precision */
+            test_precision?: number | null;
+            confusion?: components["schemas"]["Confusion"] | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** CVSummary */
+        CVSummary: {
+            /** Mean F1 */
+            mean_f1: number;
+            /** Std F1 */
+            std_f1: number;
+            /** Fold F1 */
+            fold_f1: number[];
+        };
+        /** CaseModelResult */
+        CaseModelResult: {
+            /** Score */
+            score: number;
+            /** Threshold */
+            threshold: number;
+            /**
+             * Predicted Class
+             * @enum {string}
+             */
+            predicted_class: "phishing" | "benign";
+        };
+        /** Comparisons */
+        Comparisons: {
+            be03_host_vs_full: components["schemas"]["Be03"];
+            /** Ablation */
+            ablation: components["schemas"]["AblationRow"][];
+        };
+        /** Confusion */
+        Confusion: {
+            /** Tp */
+            tp: number;
+            /** Fp */
+            fp: number;
+            /** Tn */
+            tn: number;
+            /** Fn */
+            fn: number;
+        };
+        /** Curves */
+        Curves: {
+            /** Pr */
+            pr: components["schemas"]["PRPoint"][];
+            /** Roc */
+            roc: components["schemas"]["ROCPoint"][];
+        };
+        /** DatasetFacts */
+        DatasetFacts: {
+            /** Sources */
+            sources: {
+                [key: string]: components["schemas"]["SourceInfo"];
+            };
+            /** Label Map */
+            label_map: {
+                [key: string]: string | {
+                    [key: string]: string;
+                };
+            };
+            /** Normalization */
+            normalization?: {
+                [key: string]: string | boolean;
+            } | null;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Exclusions */
+            exclusions: {
+                [key: string]: number;
+            };
+            /** Fingerprint */
+            fingerprint: string;
+            /** Group Definition */
+            group_definition: {
+                [key: string]: string | boolean;
+            };
+            /** Partitions */
+            partitions: {
+                [key: string]: components["schemas"]["PartitionCounts"];
+            };
+        };
+        /** ErrorCase */
+        ErrorCase: {
+            /** Record Id */
+            record_id: string | null;
+            /** Source */
+            source?: string | null;
+            /** Split */
+            split?: string | null;
+            /** Selected From */
+            selected_from?: string | null;
+            /** Eligible Both */
+            eligible_both?: number | null;
+            /** Eligible Either */
+            eligible_either?: number | null;
+            /**
+             * Redacted Url
+             * @description Defanged, non-clickable, query values hidden.
+             */
+            redacted_url?: string | null;
+            /** Models */
+            models?: {
+                [key: string]: components["schemas"]["CaseModelResult"];
+            } | null;
+            /** Totals */
+            totals: {
+                [key: string]: components["schemas"]["ErrorTotals"];
+            };
+            /** Note */
+            note?: string | null;
+        };
         /** ErrorResponse */
         ErrorResponse: {
             /** Code */
@@ -70,6 +295,108 @@ export interface components {
             /** Request Id */
             request_id: string;
         };
+        /** ErrorTotals */
+        ErrorTotals: {
+            /** Errors */
+            errors: number;
+            /** Of */
+            of: number;
+        };
+        /** EvaluatedModel */
+        EvaluatedModel: {
+            /** Configuration Id */
+            configuration_id: string;
+            /** Family */
+            family: string;
+            /** Feature Set */
+            feature_set: string;
+            /** Label */
+            label: string;
+            /** Version */
+            version: string;
+            /** Params */
+            params: {
+                [key: string]: number | string | null;
+            };
+            /** N Features */
+            n_features: number;
+            cv: components["schemas"]["CVSummary"];
+            /** Operating Points */
+            operating_points: {
+                [key: string]: components["schemas"]["OperatingPoint"];
+            };
+            /** Fpr Target */
+            fpr_target: number;
+            /** Curves */
+            curves: {
+                [key: string]: components["schemas"]["Curves"];
+            };
+        };
+        /** Evaluation */
+        Evaluation: {
+            /** Run Id */
+            run_id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "evaluation";
+            /** Measured */
+            measured: boolean;
+            /** Created At Utc */
+            created_at_utc: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Split Id */
+            split_id: string;
+            /** Seed */
+            seed: number;
+            /** Config Hash */
+            config_hash: string;
+            /** Feature Schema Version */
+            feature_schema_version: string;
+            /** Protocol */
+            protocol: string;
+            positive_class: components["schemas"]["PositiveClass"];
+            dataset: components["schemas"]["DatasetFacts"];
+            /** Operating Points */
+            operating_points: {
+                [key: string]: string;
+            };
+            baseline: components["schemas"]["Baseline"];
+            /** Models */
+            models: components["schemas"]["EvaluatedModel"][];
+            comparisons: components["schemas"]["Comparisons"];
+            /** Error Cases */
+            error_cases: {
+                [key: string]: components["schemas"]["ErrorCase"];
+            };
+            openphish: components["schemas"]["OpenPhishResult"];
+            /** Predictions File */
+            predictions_file: string;
+            /** Predictions Sha256 */
+            predictions_sha256: string;
+        };
+        /** EvaluationList */
+        EvaluationList: {
+            /** Runs */
+            runs: components["schemas"]["EvaluationSummary"][];
+        };
+        /** EvaluationSummary */
+        EvaluationSummary: {
+            /** Run Id */
+            run_id: string;
+            /** Created At Utc */
+            created_at_utc: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Split Id */
+            split_id: string;
+            /** N Models */
+            n_models: number;
+            /** Measured */
+            measured: boolean;
+        };
         /** FieldError */
         FieldError: {
             /** Field */
@@ -78,6 +405,11 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
         };
         /** Health */
         Health: {
@@ -97,6 +429,30 @@ export interface components {
              * @description True if any available model is a development mock.
              */
             mock_mode: boolean;
+        };
+        /** Metric */
+        Metric: {
+            /**
+             * Value
+             * @description None when undefined; see reason. Never silently 0.
+             */
+            value: number | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** Metrics */
+        Metrics: {
+            /** N */
+            n: number;
+            confusion: components["schemas"]["Confusion"];
+            accuracy: components["schemas"]["Metric"];
+            precision: components["schemas"]["Metric"];
+            recall: components["schemas"]["Metric"];
+            f1: components["schemas"]["Metric"];
+            mcc: components["schemas"]["Metric"];
+            fpr: components["schemas"]["Metric"];
+            roc_auc?: components["schemas"]["Metric"] | null;
+            average_precision?: components["schemas"]["Metric"] | null;
         };
         /** ModelInfo */
         ModelInfo: {
@@ -135,6 +491,83 @@ export interface components {
             key: string;
             /** Text */
             text: string;
+        };
+        /** OpenPhishDetection */
+        OpenPhishDetection: {
+            /** Threshold */
+            threshold: number | null;
+            /** Detected */
+            detected: number | null;
+        };
+        /** OpenPhishResult */
+        OpenPhishResult: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "measured" | "not_run";
+            /** Reason */
+            reason?: string | null;
+            /** Positive Only */
+            positive_only?: boolean | null;
+            /** Snapshot Sha256 */
+            snapshot_sha256?: string | null;
+            /** Snapshot Retrieved At Utc */
+            snapshot_retrieved_at_utc?: string | null;
+            /** Lines */
+            lines?: number | null;
+            /** Invalid */
+            invalid?: number | null;
+            /** Duplicates */
+            duplicates?: number | null;
+            /** Removed Url Overlap */
+            removed_url_overlap?: number | null;
+            /** Removed Group Overlap */
+            removed_group_overlap?: number | null;
+            /** Eligible */
+            eligible?: number | null;
+            /** Models */
+            models?: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["OpenPhishDetection"];
+                };
+            } | null;
+        };
+        /** OperatingPoint */
+        OperatingPoint: {
+            /** Threshold */
+            threshold: number | null;
+            /** Note */
+            note?: string | null;
+            val?: components["schemas"]["Metrics"] | null;
+            test?: components["schemas"]["Metrics"] | null;
+        };
+        /** PRPoint */
+        PRPoint: {
+            /** Recall */
+            recall: number;
+            /** Precision */
+            precision: number;
+        };
+        /** PartitionCounts */
+        PartitionCounts: {
+            /** Urls */
+            urls: number;
+            /** Benign */
+            benign: number;
+            /** Phishing */
+            phishing: number;
+            /** Unique Hosts */
+            unique_hosts: number;
+            /** Unique Groups */
+            unique_groups: number;
+        };
+        /** PositiveClass */
+        PositiveClass: {
+            /** Value */
+            value: number;
+            /** Label */
+            label: string;
         };
         /** PredictRequest */
         PredictRequest: {
@@ -183,6 +616,35 @@ export interface components {
             mock: boolean;
             /** Limitation */
             limitation: string;
+        };
+        /** ROCPoint */
+        ROCPoint: {
+            /** Fpr */
+            fpr: number;
+            /** Tpr */
+            tpr: number;
+        };
+        /** SourceInfo */
+        SourceInfo: {
+            /** Name */
+            name: string;
+            /** Sha256 */
+            sha256: string;
+            /** Retrieved At Utc */
+            retrieved_at_utc: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -280,6 +742,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_evaluations_api_v1_evaluations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationList"];
+                };
+            };
+        };
+    };
+    get_evaluation_api_v1_evaluations__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evaluation"];
+                };
+            };
+            /** @description Unknown run */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

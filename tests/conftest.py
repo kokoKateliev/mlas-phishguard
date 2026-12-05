@@ -62,3 +62,18 @@ def api_client(trained, monkeypatch):
     with TestClient(app) as client:
         yield client
     models.registry.reload()
+
+
+@pytest.fixture(scope="session")
+def evaluated(trained) -> dict:
+    """Train the remaining pre-registered feature sets on the fixtures and run the frozen evaluation."""
+    from ml.evaluate import evaluate
+    from ml.train import train_family
+
+    cfg = trained["cfg"]
+    ds, sid = trained["manifest"]["dataset_id"], trained["split"]["split_id"]
+    for fs in cfg["evaluation"]["feature_set_runs"]:
+        if fs != "full":
+            for fam in ("lr", "rf"):
+                train_family(cfg, fam, fs, ds, sid, trained["df"], trained["X"], 0.02)
+    return {**trained, "run": evaluate(cfg, ds, sid)}

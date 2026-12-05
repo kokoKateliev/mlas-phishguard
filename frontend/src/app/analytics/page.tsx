@@ -1,16 +1,18 @@
+import { Analytics } from "@/components/Analytics";
+
 export const metadata = { title: "Analytics · PhishGuard" };
 
 export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
-      <section className="rounded-xl border border-dashed border-slate-700 p-8 text-center">
-        <h2 className="text-lg font-semibold">No measured evaluation runs yet</h2>
-        <p className="mx-auto mt-2 max-w-prose text-sm text-slate-400">
-          Model comparisons appear here once saved evaluation runs exist (milestone M3). Placeholder numbers are never
-          shown in their place.
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
+        <p className="mt-1 text-sm text-slate-400">
+          Saved, measured evaluation runs. Every number here comes from a run file and can be rebuilt from its saved
+          predictions.
         </p>
-      </section>
+      </div>
+      <Analytics />
     </div>
   );
 }

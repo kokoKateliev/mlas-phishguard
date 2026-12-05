@@ -15,14 +15,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <header className="border-b border-slate-800 bg-slate-900/80">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <span className="text-lg font-semibold tracking-tight">
               <span aria-hidden="true" className="mr-1 text-cyan-400">◆</span>PhishGuard
             </span>
             <Nav />
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           {children}
         </main>
         <footer className="border-t border-slate-800 px-4 py-4 text-center text-xs text-slate-400">

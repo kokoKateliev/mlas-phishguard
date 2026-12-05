@@ -6,7 +6,7 @@ DEV := configs/dev_fixtures.json
 api-mock:         ## API with the development mock models only (no trained artifacts needed)
 	PHISHGUARD_ENABLE_MOCK=1 $(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
-.PHONY: api-mock setup data snapshot split audit baseline train evaluate lab api web openapi test lint dev-pipeline fixtures
+.PHONY: train-all api-mock setup data snapshot split audit baseline train evaluate lab api web openapi test lint dev-pipeline fixtures
 
 setup:            ## install Python and Node dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -32,8 +32,14 @@ baseline:         ## majority-class baseline on validation and test
 train:            ## LR + RF with grouped CV, validation threshold -> artifacts/models (restart the API afterwards)
 	$(PY) -m ml.train --config $(CONFIG)
 
-evaluate lab:
-	@echo "'$@' arrives in a later milestone (M3-M4)."; exit 1
+train-all:        ## every pre-registered feature set (full, host-only, ablations) for LR and RF
+	for fs in full host_only no_keywords no_entropy no_structure; do $(PY) -m ml.train --config $(CONFIG) --feature-set $$fs || exit 1; done
+
+evaluate:         ## score the frozen models once on validation + test -> artifacts/runs, artifacts/results
+	$(PY) -m ml.evaluate --config $(CONFIG)
+
+lab:
+	@echo "'$@' arrives in milestone M4."; exit 1
 
 api:              ## FastAPI on http://127.0.0.1:8000
 	$(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
