@@ -391,6 +391,24 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
                 </li>
               ))}
             </ul>
+            {run.openphish.group_overlap_diagnostic && (
+              <div className="rounded-lg border border-slate-800 p-3">
+                <p className="text-slate-300">
+                  <strong>Diagnostic, not part of the primary check:</strong> the {run.openphish.group_overlap_diagnostic.n} URLs
+                  removed because their domain group also appears in the benchmark ({run.openphish.group_overlap_diagnostic.note}).
+                </p>
+                <ul className="font-mono text-xs">
+                  {Object.entries(run.openphish.group_overlap_diagnostic.models).map(([cid, ops]) => (
+                    <li key={cid}>
+                      {cid}:{" "}
+                      {Object.entries(ops)
+                        .map(([k, v]) => `${OP_LABEL[k]} detected ${v.detected ?? "N/A"} of ${run.openphish.group_overlap_diagnostic?.n}`)
+                        .join("; ")}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </Section>

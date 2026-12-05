@@ -1469,6 +1469,35 @@
         ],
         "title": "OpenPhishDetection"
       },
+      "OpenPhishDiagnostic": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "models": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/OpenPhishDetection"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "note",
+          "models"
+        ],
+        "title": "OpenPhishDiagnostic"
+      },
       "OpenPhishResult": {
         "properties": {
           "status": {
@@ -1605,6 +1634,16 @@
               }
             ],
             "title": "Models"
+          },
+          "group_overlap_diagnostic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenPhishDiagnostic"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

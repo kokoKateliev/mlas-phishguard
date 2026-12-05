@@ -222,6 +222,12 @@ class OpenPhishDetection(BaseModel):
     detected: int | None
 
 
+class OpenPhishDiagnostic(BaseModel):
+    n: int
+    note: str
+    models: dict[str, dict[str, OpenPhishDetection]]
+
+
 class OpenPhishResult(BaseModel):
     status: Literal["measured", "not_run"]
     reason: str | None = None
@@ -235,6 +241,7 @@ class OpenPhishResult(BaseModel):
     removed_group_overlap: int | None = None
     eligible: int | None = None
     models: dict[str, dict[str, OpenPhishDetection]] | None = None
+    group_overlap_diagnostic: OpenPhishDiagnostic | None = None
 
 
 class SourceInfo(BaseModel):

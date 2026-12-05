@@ -289,17 +289,26 @@ def evaluate_openphish(cfg: dict, df: pd.DataFrame, loaded: dict) -> dict:
               "snapshot_retrieved_at_utc": snap["retrieved_at_utc"], "lines": len(lines), "invalid": invalid,
               "duplicates": len(parsed) - len(uniq), "removed_url_overlap": len(url_overlap),
               "removed_group_overlap": len(group_overlap), "eligible": len(eligible), "models": {}}
-    if not eligible:
-        return result
-    X = np.array([[extract(p)[n] for n in FEATURE_NAMES] for p in eligible])
-    for fam in FAMILIES:
-        cid = config_id(fam, "full")
-        man, est, cols = loaded[cid]
-        s = est.predict_proba(X[:, cols])[:, list(est.classes_).index(1)]
-        result["models"][cid] = {op: {"threshold": man["operating_points"][op]["threshold"],
-                                      "detected": int((s >= man["operating_points"][op]["threshold"]).sum())
-                                      if man["operating_points"][op]["threshold"] is not None else None}
-                                 for op in OPS}
+    def detect(urls):
+        X = np.array([[extract(p)[n] for n in FEATURE_NAMES] for p in urls])
+        out = {}
+        for fam in FAMILIES:
+            cid = config_id(fam, "full")
+            man, est, cols = loaded[cid]
+            s = est.predict_proba(X[:, cols])[:, list(est.classes_).index(1)]
+            out[cid] = {op: {"threshold": man["operating_points"][op]["threshold"],
+                             "detected": int((s >= man["operating_points"][op]["threshold"]).sum())
+                             if man["operating_points"][op]["threshold"] is not None else None}
+                        for op in OPS}
+        return out
+
+    if eligible:
+        result["models"] = detect(eligible)
+    # Secondary, separately labelled: URLs not in the benchmark but whose domain group is (mostly shared hosts
+    # such as *.vercel.app, which form one group because PSL private suffixes are off). Their hosts were seen in training.
+    if group_overlap:
+        result["group_overlap_diagnostic"] = {"n": len(group_overlap), "models": detect(group_overlap),
+                                              "note": "domain group also present in the benchmark; not an unseen-domain test"}
     return result
 
 
@@ -379,6 +388,11 @@ def results_markdown(run: dict) -> str:
                  f"{op['eligible']} eligible phishing URLs.")
         for cid, ops in op["models"].items():
             L.append(f"- {cid}: " + "; ".join(f"{OP_LABELS[k]} detected {v['detected']} of {op['eligible']}" for k, v in ops.items()))
+        diag = op.get("group_overlap_diagnostic")
+        if diag:
+            L += ["", f"Diagnostic, separately labelled: the {diag['n']} URLs removed for group overlap ({diag['note']}):"]
+            for cid, ops in diag["models"].items():
+                L.append(f"- {cid}: " + "; ".join(f"{OP_LABELS[k]} detected {v['detected']} of {diag['n']}" for k, v in ops.items()))
     return "\n".join(L) + "\n"
 
 

@@ -499,6 +499,19 @@ export interface components {
             /** Detected */
             detected: number | null;
         };
+        /** OpenPhishDiagnostic */
+        OpenPhishDiagnostic: {
+            /** N */
+            n: number;
+            /** Note */
+            note: string;
+            /** Models */
+            models: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["OpenPhishDetection"];
+                };
+            };
+        };
         /** OpenPhishResult */
         OpenPhishResult: {
             /**
@@ -532,6 +545,7 @@ export interface components {
                     [key: string]: components["schemas"]["OpenPhishDetection"];
                 };
             } | null;
+            group_overlap_diagnostic?: components["schemas"]["OpenPhishDiagnostic"] | null;
         };
         /** OperatingPoint */
         OperatingPoint: {

@@ -1,8 +1,8 @@
 {
-  "run_id": "run-20261205T001120Z-eval-8d63a6",
+  "run_id": "run-20261205T160639Z-eval-8d63a6",
   "kind": "evaluation",
   "measured": true,
-  "created_at_utc": "2026-12-05T00:11:20Z",
+  "created_at_utc": "2026-12-05T16:06:39Z",
   "dataset_id": "ds-b7710492a262",
   "split_id": "split-4b075a1d1ab5",
   "seed": 20261204,
@@ -34600,10 +34600,66 @@
     }
   },
   "openphish": {
-    "status": "not_run",
-    "reason": "No OpenPhish snapshot. Run `python -m ml.acquire fetch openphish`."
+    "status": "measured",
+    "positive_only": true,
+    "snapshot_sha256": "be97d7d5f779657641805698607d4bbf2b680dcb01d1a108a681ae4975b564cd",
+    "snapshot_retrieved_at_utc": "2026-12-05T16:05:15Z",
+    "lines": 300,
+    "invalid": 0,
+    "duplicates": 2,
+    "removed_url_overlap": 0,
+    "removed_group_overlap": 269,
+    "eligible": 29,
+    "models": {
+      "lr-full": {
+        "max_val_f1": {
+          "threshold": 0.3412577269033678,
+          "detected": 13
+        },
+        "val_fpr_target": {
+          "threshold": 0.663712189657999,
+          "detected": 11
+        }
+      },
+      "rf-full": {
+        "max_val_f1": {
+          "threshold": 0.225,
+          "detected": 18
+        },
+        "val_fpr_target": {
+          "threshold": 0.60025,
+          "detected": 12
+        }
+      }
+    },
+    "group_overlap_diagnostic": {
+      "n": 269,
+      "models": {
+        "lr-full": {
+          "max_val_f1": {
+            "threshold": 0.3412577269033678,
+            "detected": 149
+          },
+          "val_fpr_target": {
+            "threshold": 0.663712189657999,
+            "detected": 132
+          }
+        },
+        "rf-full": {
+          "max_val_f1": {
+            "threshold": 0.225,
+            "detected": 236
+          },
+          "val_fpr_target": {
+            "threshold": 0.60025,
+            "detected": 168
+          }
+        }
+      },
+      "note": "domain group also present in the benchmark; not an unseen-domain test"
+    }
   },
   "predictions_file": "predictions.csv.gz",
-  "predictions_sha256": "f23f616f8a5283e17789b350bddfe094dc94f298dd1bd2ea0a531ac7885d45af",
-  "elapsed_seconds": 12.9
+  "predictions_sha256": "ddf409e2bf1bf578475d7406d58fa5f918e69b5995041ccb8afdae8374799a10",
+  "elapsed_seconds": 17.9
 }

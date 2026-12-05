@@ -1,4 +1,4 @@
-# Results: run-20261205T001120Z-eval-8d63a6
+# Results: run-20261205T160639Z-eval-8d63a6
 
 Dataset `ds-b7710492a262`, split `split-4b075a1d1ab5`, seed 20261204, features fs-1. Test partition, thresholds fixed on validation.
 
@@ -43,4 +43,10 @@ Dataset `ds-b7710492a262`, split `split-4b075a1d1ab5`, seed 20261204, features f
 
 ## External check: OpenPhish (positive-only)
 
-Not run: No OpenPhish snapshot. Run `python -m ml.acquire fetch openphish`.
+Snapshot 2026-12-05T16:05:15Z: 300 lines, 0 invalid, 2 duplicates, 0 removed for URL overlap and 269 for group overlap → 29 eligible phishing URLs.
+- lr-full: max validation F1 detected 13 of 29; validation FPR target detected 11 of 29
+- rf-full: max validation F1 detected 18 of 29; validation FPR target detected 12 of 29
+
+Diagnostic, separately labelled: the 269 URLs removed for group overlap (domain group also present in the benchmark; not an unseen-domain test):
+- lr-full: max validation F1 detected 149 of 269; validation FPR target detected 132 of 269
+- rf-full: max validation F1 detected 236 of 269; validation FPR target detected 168 of 269
