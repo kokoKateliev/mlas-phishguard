@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app import errors, evaluations, models
+from backend.app import errors, evaluations, lab, models
 from backend.app.errors import APIError, error_response
 from backend.app.schemas import (
     API_VERSION,
@@ -27,6 +27,11 @@ from backend.app.schemas import (
     EvaluationList,
     FieldError,
     Health,
+    LabRun,
+    LabRunList,
+    LabRunRequest,
+    LabSuiteList,
+    LabSummary,
     ModelList,
     PredictRequest,
     PredictResponse,
@@ -133,3 +138,47 @@ def get_evaluation(run_id: str) -> Evaluation:
     if run is None:
         raise APIError(404, "unknown_run", "No saved evaluation run has that ID.")
     return run
+
+
+# ---------------------------------------------------------------- lab (M4)
+
+LAB_ERRORS = {
+    404: {"model": ErrorResponse, "description": "Unknown suite or model configuration"},
+    409: {"model": ErrorResponse, "description": "Another lab run is in progress"},
+    422: {"model": ErrorResponse, "description": "Invalid request or budget exceeded"},
+    500: {"model": ErrorResponse, "description": "Lab run failed (recorded)"},
+    503: {"model": ErrorResponse, "description": "Model unavailable"},
+    504: {"model": ErrorResponse, "description": "Lab run passed its deadline (saved as incomplete)"},
+}
+
+
+@app.get("/api/v1/lab/suites", response_model=LabSuiteList)
+def lab_suites() -> LabSuiteList:
+    return lab.list_suites()
+
+
+@app.post("/api/v1/lab/runs", response_model=LabRun, responses=LAB_ERRORS)
+def lab_run(body: LabRunRequest) -> LabRun:
+    return lab.run(body.suite_id, body.configuration_ids)
+
+
+@app.get("/api/v1/lab/runs", response_model=LabRunList)
+def lab_runs() -> LabRunList:
+    return lab.list_runs()
+
+
+@app.get("/api/v1/lab/runs/{run_id}", response_model=LabRun, responses={404: {"model": ErrorResponse, "description": "Unknown run"}})
+def lab_get_run(run_id: str) -> LabRun:
+    r = lab.get_run(run_id)
+    if r is None:
+        raise APIError(404, "unknown_run", "No saved lab run has that ID.")
+    return r
+
+
+@app.get("/api/v1/lab/summary", response_model=LabSummary,
+         responses={404: {"model": ErrorResponse, "description": "No lab summary yet"}})
+def lab_summary() -> LabSummary:
+    s = lab.get_summary()
+    if s is None:
+        raise APIError(404, "no_summary", "No lab summary yet. Run `make lab`.")
+    return s

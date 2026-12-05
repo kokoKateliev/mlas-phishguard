@@ -44,6 +44,7 @@ from ml.config import config_hash, load_config, repo_path, sha256_file, write_js
 from ml.data import dataset_dir, load_split, resolve_split_id
 from ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, FEATURE_SETS, matrix
 from ml.metrics import binary_metrics
+from ml.normalize import normalize
 from ml.parse import parse_url
 from ml.prepare import resolve_dataset_id
 
@@ -52,9 +53,10 @@ FAMILY_LABELS = {"lr": ("logistic_regression", "Logistic Regression"), "rf": ("r
 
 # ------------------------------------------------------------------ features
 
-def feature_matrix(cfg: dict, dataset_id: str, df: pd.DataFrame) -> np.ndarray:
-    """Full fs-1 matrix for df's records, cached per dataset and schema version."""
-    cache = dataset_dir(cfg, dataset_id) / f"features-{FEATURE_SCHEMA_VERSION}.npz"
+def feature_matrix(cfg: dict, dataset_id: str, df: pd.DataFrame, normalization: str = "none") -> np.ndarray:
+    """Full fs-1 matrix for df's records, cached per dataset, schema and normalization version."""
+    suffix = "" if normalization == "none" else f"-{normalization}"
+    cache = dataset_dir(cfg, dataset_id) / f"features-{FEATURE_SCHEMA_VERSION}{suffix}.npz"
     if cache.exists():
         z = np.load(cache, allow_pickle=False)
         ids, X = z["record_id"], z["X"]
@@ -62,7 +64,8 @@ def feature_matrix(cfg: dict, dataset_id: str, df: pd.DataFrame) -> np.ndarray:
             pos = pd.Series(np.arange(len(ids)), index=ids)
             return X[pos.loc[df["record_id"].to_numpy()].to_numpy()]
     policy = cfg["parse"]["missing_scheme"]
-    X = matrix(parse_url(u, missing_scheme=policy, max_length=cfg["parse"]["max_length"]) for u in df["raw_url"])
+    X = matrix(normalize(parse_url(u, missing_scheme=policy, max_length=cfg["parse"]["max_length"]), normalization)
+               for u in df["raw_url"])
     np.savez_compressed(cache, record_id=df["record_id"].to_numpy(dtype=str), X=X, names=np.array(FEATURE_NAMES))
     return X
 
@@ -162,12 +165,24 @@ def train_family(cfg: dict, family: str, feature_set: str, dataset_id: str, spli
     params, est = candidates(family, cfg)[best_i]
     fit_secs, fit_warns = _fit(est, X[tr], y[tr])
 
-    s_val = est.predict_proba(X[va])[:, 1]
-    t_f1 = choose_threshold_f1(y[va], s_val)
-    t_fpr = choose_threshold_fpr(y[va], s_val, fpr_target)
-
-    fam_id, fam_label = FAMILY_LABELS[family]
+    fam_label = FAMILY_LABELS[family][1]
     config_id = f"{family}-{feature_set.replace('_', '-')}"
+    return save_model(cfg, est, family, config_id, f"{fam_label} ({feature_set.replace('_', ' ')} features)", feature_set,
+                      y[va], est.predict_proba(X[va])[:, 1], fpr_target, dataset_id, split_id, params,
+                      {"rule": cfg["evaluation"]["cv_selection"], "chosen_index": best_i, "candidates": results},
+                      {"rows": int(tr.sum()), "phishing": int(y[tr].sum()), "fit_seconds": round(fit_secs, 2),
+                       "convergence_warnings": fit_warns})
+
+
+def save_model(cfg: dict, est, family: str, config_id: str, label: str, feature_set: str, y_val, s_val, fpr_target: float,
+               dataset_id: str, split_id: str, params: dict, selection: dict, training: dict,
+               normalization: str = "none", defense: dict | None = None) -> dict:
+    """Choose thresholds on validation, write model.joblib and manifest.json."""
+    y_val = np.asarray(y_val)
+    t_f1 = choose_threshold_f1(y_val, s_val)
+    t_fpr = choose_threshold_fpr(y_val, s_val, fpr_target)
+    fam_id = FAMILY_LABELS[family][0]
+    names = FEATURE_SETS[feature_set]
     out = repo_path(cfg["paths"]["artifacts_dir"]) / "models" / config_id
     out.mkdir(parents=True, exist_ok=True)
     model_path = out / "model.joblib"
@@ -177,7 +192,7 @@ def train_family(cfg: dict, family: str, feature_set: str, dataset_id: str, spli
     manifest = {
         "configuration_id": config_id,
         "family": fam_id,
-        "label": f"{fam_label} ({feature_set.replace('_', ' ')} features)",
+        "label": label,
         "version": f"{config_id}@{digest[:10]}",
         "model_file": model_path.name,
         "model_sha256": digest,
@@ -185,17 +200,19 @@ def train_family(cfg: dict, family: str, feature_set: str, dataset_id: str, spli
         "sklearn_version": sklearn.__version__,
         "feature_schema_version": FEATURE_SCHEMA_VERSION,
         "feature_set": feature_set,
+        "normalization": normalization,
+        "defense": defense or {"kind": "none"},
         "feature_order": list(names),
         "class_order": [int(c) for c in est.classes_],
         "positive_class": 1,
         "threshold": t_f1,
         "threshold_rule": cfg["evaluation"]["threshold_rule"],
         "operating_points": {
-            "max_val_f1": {"threshold": t_f1, "validation": binary_metrics(y[va], (s_val >= t_f1).astype(int), s_val)},
+            "max_val_f1": {"threshold": t_f1, "validation": binary_metrics(y_val, (s_val >= t_f1).astype(int), s_val)},
             "val_fpr_target": {
                 "target": fpr_target,
                 "threshold": t_fpr,
-                "validation": None if t_fpr is None else binary_metrics(y[va], (s_val >= t_fpr).astype(int), s_val),
+                "validation": None if t_fpr is None else binary_metrics(y_val, (s_val >= t_fpr).astype(int), s_val),
             },
         },
         "calibrated": False,
@@ -205,9 +222,8 @@ def train_family(cfg: dict, family: str, feature_set: str, dataset_id: str, spli
         "config_hash": config_hash(cfg),
         "params": params,
         "class_weight": None,
-        "selection": {"rule": cfg["evaluation"]["cv_selection"], "chosen_index": best_i, "candidates": results},
-        "training": {"rows": int(tr.sum()), "phishing": int(y[tr].sum()), "fit_seconds": round(fit_secs, 2),
-                     "convergence_warnings": fit_warns},
+        "selection": selection,
+        "training": training,
         "test_partition_used": False,
         "mock": False,
     }

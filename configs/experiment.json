@@ -83,5 +83,42 @@
       "n_jobs": -1
     },
     "_note": "Candidate grids from PRD A2. No class weighting (optional in the PRD; not added)."
+  },
+  "lab": {
+    "_why": "M4 Offline Robustness Lab (PRD C). Synthetic suites only; reserved .example/.test domains; nothing is fetched.",
+    "suites_dir": "fixtures/lab",
+    "suites": [
+      "lexical-structure-v1",
+      "keyword-dependence-v1",
+      "parser-normalization-v1"
+    ],
+    "budget": {
+      "max_originals": 100,
+      "max_variants_per_original": 5
+    },
+    "deadline_seconds": 30,
+    "baseline_models": [
+      "lr-full",
+      "rf-full"
+    ],
+    "defenses": {
+      "normalization": {
+        "version": "norm-1",
+        "feature_set": "full",
+        "params_from": "baseline manifest (same family, full features)"
+      },
+      "augmentation": {
+        "feature_set": "full",
+        "source_partition": "augment",
+        "ratios": [
+          0.005,
+          0.01,
+          0.02
+        ],
+        "ratio_rule": "max validation F1 at its own max-val-F1 threshold; ties to the smaller ratio",
+        "sampling": "with replacement from all augment-partition originals and their valid variants, seeded"
+      }
+    },
+    "invariance_tolerance": 1e-09
   }
 }

@@ -9,6 +9,10 @@
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "no_structure",
+  "normalization": "none",
+  "defense": {
+    "kind": "none"
+  },
   "feature_order": [
     "host_digits",
     "host_letters",

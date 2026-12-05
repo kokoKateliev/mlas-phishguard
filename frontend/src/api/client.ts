@@ -11,6 +11,12 @@ export type EvaluationSummary = components["schemas"]["EvaluationSummary"];
 export type Metrics = components["schemas"]["Metrics"];
 export type Metric = components["schemas"]["Metric"];
 export type EvaluatedModel = components["schemas"]["EvaluatedModel"];
+export type LabSuiteList = components["schemas"]["LabSuiteList"];
+export type LabSuite = components["schemas"]["LabSuite"];
+export type LabRun = components["schemas"]["LabRun"];
+export type LabRunSummary = components["schemas"]["LabRunSummary"];
+export type LabModelResult = components["schemas"]["LabModelResult"];
+export type LabSummary = components["schemas"]["LabSummary"];
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
@@ -42,7 +48,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T
   }
   if (res.status === 422 && error) return { ok: false, kind: "invalid", error };
   if (res.status === 503 && error) return { ok: false, kind: "model_unavailable", error };
-  if (res.status === 502 || res.status === 504) return { ok: false, kind: "backend_unavailable" };
+  if ((res.status === 502 || res.status === 504) && !error?.code) return { ok: false, kind: "backend_unavailable" };
   return { ok: false, kind: "error", error, status: res.status };
 }
 
@@ -51,6 +57,25 @@ export const api = {
   models: () => request<{ models: ModelInfo[] }>("/models"),
   evaluations: () => request<{ runs: EvaluationSummary[] }>("/evaluations"),
   evaluation: (runId: string) => request<Evaluation>(`/evaluations/${encodeURIComponent(runId)}`),
+  labSuites: () => request<LabSuiteList>("/lab/suites"),
+  labSummary: () => request<LabSummary>("/lab/summary"),
+  labRuns: () => request<{ runs: LabRunSummary[] }>("/lab/runs"),
+  labRun: (runId: string) => request<LabRun>(`/lab/runs/${encodeURIComponent(runId)}`),
+  startLabRun: (suite_id: string, configuration_ids: string[]) =>
+    request<LabRun>("/lab/runs", { method: "POST", body: JSON.stringify({ suite_id, configuration_ids }) }),
   predict: (url: string, configuration_id: string) =>
     request<PredictResponse>("/predict", { method: "POST", body: JSON.stringify({ url, configuration_id }) }),
 };
+
+// Model picker groups: the main models first, then the M4 defenses, then the
+// feature-set comparisons, then development mocks.
+const GROUPS: { label: string; test: (m: ModelInfo) => boolean }[] = [
+  { label: "Main models (full features)", test: (m) => !m.mock && m.defense === "none" && m.feature_set === "full" },
+  { label: "Defended models (Offline Lab)", test: (m) => !m.mock && m.defense !== "none" },
+  { label: "Feature-set comparisons", test: (m) => !m.mock && m.defense === "none" && m.feature_set !== "full" },
+  { label: "Development mocks", test: (m) => m.mock },
+];
+
+export function groupModels(models: ModelInfo[]): { label: string; models: ModelInfo[] }[] {
+  return GROUPS.map((g) => ({ label: g.label, models: models.filter(g.test) })).filter((g) => g.models.length > 0);
+}

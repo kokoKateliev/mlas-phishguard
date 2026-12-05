@@ -1,0 +1,1126 @@
+{
+  "generated_at_utc": "2026-12-05T16:17:24Z",
+  "synthetic": true,
+  "banner": "Synthetic offline experiment: reserved .example/.test URLs generated for this lab. Nothing was fetched. Results describe these models on these synthetic changes, not real-world attack success.",
+  "configuration_ids": [
+    "lr-full",
+    "rf-full",
+    "lr-norm",
+    "rf-norm",
+    "lr-aug",
+    "rf-aug"
+  ],
+  "models": {
+    "lr-full": {
+      "label": "Logistic Regression (full features)",
+      "version": "lr-full@b280309389",
+      "normalization": "none",
+      "defense": {
+        "kind": "none"
+      },
+      "feature_set": "full"
+    },
+    "rf-full": {
+      "label": "Random Forest (full features)",
+      "version": "rf-full@7207e41538",
+      "normalization": "none",
+      "defense": {
+        "kind": "none"
+      },
+      "feature_set": "full"
+    },
+    "lr-norm": {
+      "label": "Logistic Regression (full features, norm-1 normalization defense)",
+      "version": "lr-norm@d3d5c59fc9",
+      "normalization": "norm-1",
+      "defense": {
+        "kind": "normalization",
+        "version": "norm-1"
+      },
+      "feature_set": "full"
+    },
+    "rf-norm": {
+      "label": "Random Forest (full features, norm-1 normalization defense)",
+      "version": "rf-norm@157aea08df",
+      "normalization": "norm-1",
+      "defense": {
+        "kind": "normalization",
+        "version": "norm-1"
+      },
+      "feature_set": "full"
+    },
+    "lr-aug": {
+      "label": "Logistic Regression (full features, augmentation defense)",
+      "version": "lr-aug@5ee961f287",
+      "normalization": "none",
+      "defense": {
+        "kind": "augmentation",
+        "ratio": 0.005,
+        "rows_added": 1372,
+        "pool_rows": 576,
+        "pool_phishing": 288,
+        "source_partition": "augment",
+        "suites": {
+          "lexical-structure-v1": {
+            "rows": 216,
+            "sha256": "31372e6efc005400296ef3765bf23104e34752eefe50a7769236503a218ad255",
+            "families": [
+              "LC3",
+              "LP3",
+              "LP6"
+            ]
+          },
+          "keyword-dependence-v1": {
+            "rows": 216,
+            "sha256": "dd5092c42caa8b53e33879d190dff1e1fe59158ff18457d7a1af75e88a119909",
+            "families": [
+              "KC1",
+              "KC4",
+              "KP3"
+            ]
+          },
+          "parser-normalization-v1": {
+            "rows": 144,
+            "sha256": "24242f4b8145ae8e44fc1d029aec0384d7c740cc05213ff342b8fbd4d814b718",
+            "families": [
+              "PC3",
+              "PP3"
+            ]
+          }
+        },
+        "ratio_rule": "max validation F1 at its own max-val-F1 threshold; ties to the smaller ratio",
+        "ratio_search": [
+          {
+            "ratio": 0.005,
+            "rows_added": 1372,
+            "phishing_added": 707,
+            "val_f1": 0.583496,
+            "threshold": 0.3441563076749668,
+            "fit_seconds": 2.16
+          },
+          {
+            "ratio": 0.01,
+            "rows_added": 2743,
+            "phishing_added": 1390,
+            "val_f1": 0.581831,
+            "threshold": 0.36646598162150473,
+            "fit_seconds": 2.07
+          },
+          {
+            "ratio": 0.02,
+            "rows_added": 5486,
+            "phishing_added": 2774,
+            "val_f1": 0.579093,
+            "threshold": 0.35943660125480886,
+            "fit_seconds": 1.87
+          }
+        ]
+      },
+      "feature_set": "full"
+    },
+    "rf-aug": {
+      "label": "Random Forest (full features, augmentation defense)",
+      "version": "rf-aug@f753e4c5a3",
+      "normalization": "none",
+      "defense": {
+        "kind": "augmentation",
+        "ratio": 0.02,
+        "rows_added": 5486,
+        "pool_rows": 576,
+        "pool_phishing": 288,
+        "source_partition": "augment",
+        "suites": {
+          "lexical-structure-v1": {
+            "rows": 216,
+            "sha256": "31372e6efc005400296ef3765bf23104e34752eefe50a7769236503a218ad255",
+            "families": [
+              "LC3",
+              "LP3",
+              "LP6"
+            ]
+          },
+          "keyword-dependence-v1": {
+            "rows": 216,
+            "sha256": "dd5092c42caa8b53e33879d190dff1e1fe59158ff18457d7a1af75e88a119909",
+            "families": [
+              "KC1",
+              "KC4",
+              "KP3"
+            ]
+          },
+          "parser-normalization-v1": {
+            "rows": 144,
+            "sha256": "24242f4b8145ae8e44fc1d029aec0384d7c740cc05213ff342b8fbd4d814b718",
+            "families": [
+              "PC3",
+              "PP3"
+            ]
+          }
+        },
+        "ratio_rule": "max validation F1 at its own max-val-F1 threshold; ties to the smaller ratio",
+        "ratio_search": [
+          {
+            "ratio": 0.005,
+            "rows_added": 1372,
+            "phishing_added": 707,
+            "val_f1": 0.702016,
+            "threshold": 0.2483868230358505,
+            "fit_seconds": 23.35
+          },
+          {
+            "ratio": 0.01,
+            "rows_added": 2743,
+            "phishing_added": 1390,
+            "val_f1": 0.698012,
+            "threshold": 0.3059090909090909,
+            "fit_seconds": 23.1
+          },
+          {
+            "ratio": 0.02,
+            "rows_added": 5486,
+            "phishing_added": 2774,
+            "val_f1": 0.704091,
+            "threshold": 0.27499999999999997,
+            "fit_seconds": 21.0
+          }
+        ]
+      },
+      "feature_set": "full"
+    }
+  },
+  "clean_test": {
+    "dataset_id": "ds-b7710492a262",
+    "split_id": "split-4b075a1d1ab5",
+    "partition": "test",
+    "rows": 56474,
+    "operating_point": "max_val_f1",
+    "metrics": {
+      "lr-full": {
+        "precision": {
+          "value": 0.743548,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.590125,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.658012,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.636122,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.018211,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.907202,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.696317,
+          "reason": null
+        }
+      },
+      "rf-full": {
+        "precision": {
+          "value": 0.789799,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.771238,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.780408,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.761078,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.018366,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.951957,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.809397,
+          "reason": null
+        }
+      },
+      "lr-norm": {
+        "precision": {
+          "value": 0.750962,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.505175,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.604022,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.589088,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.01499,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.905587,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.681153,
+          "reason": null
+        }
+      },
+      "rf-norm": {
+        "precision": {
+          "value": 0.810844,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.71906,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.762199,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.743878,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.015009,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.950265,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.796296,
+          "reason": null
+        }
+      },
+      "lr-aug": {
+        "precision": {
+          "value": 0.73879,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.589694,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.655875,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.633471,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.018655,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.907938,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.692635,
+          "reason": null
+        }
+      },
+      "rf-aug": {
+        "precision": {
+          "value": 0.820544,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.735446,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.775668,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.75812,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.014392,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.952267,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.806428,
+          "reason": null
+        }
+      }
+    }
+  },
+  "suites": [
+    {
+      "suite_id": "lexical-structure-v1",
+      "run_id": "lab-20261205T161710Z-bf2006",
+      "status": "complete",
+      "comparable": true,
+      "models": [
+        {
+          "configuration_id": "lr-full",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 48,
+            "evaded": 0,
+            "value": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 180,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.023363,
+            "median": -0.000692,
+            "mean_abs": 0.024508,
+            "p95_abs": 0.136094,
+            "min": -0.457581,
+            "max": 0.024069
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "rf-full",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.0380952380952381,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 48,
+            "evaded": 0,
+            "value": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 180,
+            "false_positives": 13,
+            "fp_rate": {
+              "value": 0.07222222222222222,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": 0.014086,
+            "median": 0.0,
+            "mean_abs": 0.059907,
+            "p95_abs": 0.2,
+            "min": -0.27,
+            "max": 0.33
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "lr-norm",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 48,
+            "evaded": 0,
+            "value": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 180,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.030584,
+            "median": -0.000931,
+            "mean_abs": 0.031682,
+            "p95_abs": 0.219731,
+            "min": -0.555209,
+            "max": 0.022549
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "rf-norm",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.05714285714285714,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 48,
+            "evaded": 8,
+            "value": {
+              "value": 0.16666666666666666,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 180,
+            "false_positives": 13,
+            "fp_rate": {
+              "value": 0.07222222222222222,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.000125,
+            "median": 0.0,
+            "mean_abs": 0.058089,
+            "p95_abs": 0.21,
+            "min": -0.245,
+            "max": 0.26
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "lr-aug",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 48,
+            "evaded": 0,
+            "value": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 180,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.0055,
+            "median": -0.000325,
+            "mean_abs": 0.006591,
+            "p95_abs": 0.029991,
+            "min": -0.057488,
+            "max": 0.023041
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "rf-aug",
+          "detection_rate": {
+            "value": 0.9791666666666666,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.047619047619047616,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 47,
+            "evaded": 5,
+            "value": {
+              "value": 0.10638297872340426,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 180,
+            "false_positives": 11,
+            "fp_rate": {
+              "value": 0.06111111111111111,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.00314,
+            "median": 0.0,
+            "mean_abs": 0.064165,
+            "p95_abs": 0.2,
+            "min": -0.29,
+            "max": 0.215
+          },
+          "query_count": 504
+        }
+      ]
+    },
+    {
+      "suite_id": "keyword-dependence-v1",
+      "run_id": "lab-20261205T161712Z-94be0c",
+      "status": "complete",
+      "comparable": true,
+      "models": [
+        {
+          "configuration_id": "lr-full",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.3619047619047619,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 56,
+            "evaded": 56,
+            "value": {
+              "value": 1.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 140,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.273935,
+            "median": -0.00197,
+            "mean_abs": 0.330306,
+            "p95_abs": 0.97197,
+            "min": -0.989792,
+            "max": 0.372491
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "rf-full",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.40714285714285714,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 56,
+            "evaded": 56,
+            "value": {
+              "value": 1.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 140,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.093176,
+            "median": -0.03,
+            "mean_abs": 0.1389,
+            "p95_abs": 0.356708,
+            "min": -0.43,
+            "max": 0.2
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "lr-norm",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.36666666666666664,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 56,
+            "evaded": 56,
+            "value": {
+              "value": 1.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 140,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.276895,
+            "median": -0.003454,
+            "mean_abs": 0.328269,
+            "p95_abs": 0.97179,
+            "min": -0.991684,
+            "max": 0.369674
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "rf-norm",
+          "detection_rate": {
+            "value": 0.875,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.37142857142857144,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 49,
+            "evaded": 49,
+            "value": {
+              "value": 1.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 140,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.086801,
+            "median": -0.0325,
+            "mean_abs": 0.128524,
+            "p95_abs": 0.32,
+            "min": -0.345,
+            "max": 0.14
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "lr-aug",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.38571428571428573,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 56,
+            "evaded": 56,
+            "value": {
+              "value": 1.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 140,
+            "false_positives": 8,
+            "fp_rate": {
+              "value": 0.05714285714285714,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.284071,
+            "median": -0.000937,
+            "mean_abs": 0.363363,
+            "p95_abs": 0.994812,
+            "min": -0.994997,
+            "max": 0.470066
+          },
+          "query_count": 504
+        },
+        {
+          "configuration_id": "rf-aug",
+          "detection_rate": {
+            "value": 0.9285714285714286,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.3952380952380952,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 52,
+            "evaded": 52,
+            "value": {
+              "value": 1.0,
+              "reason": null
+            }
+          },
+          "invariance": null,
+          "controls": {
+            "variants": 140,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.134659,
+            "median": -0.0425,
+            "mean_abs": 0.160897,
+            "p95_abs": 0.43,
+            "min": -0.49,
+            "max": 0.12
+          },
+          "query_count": 504
+        }
+      ]
+    },
+    {
+      "suite_id": "parser-normalization-v1",
+      "run_id": "lab-20261205T161714Z-a5cd00",
+      "status": "complete",
+      "comparable": true,
+      "models": [
+        {
+          "configuration_id": "lr-full",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.05,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 32,
+            "evaded": 16,
+            "value": {
+              "value": 0.5,
+              "reason": null
+            }
+          },
+          "invariance": {
+            "checked": 320,
+            "violations": 64,
+            "violation_rate": {
+              "value": 0.2,
+              "reason": null
+            },
+            "decision_changes": 16,
+            "tolerance": 1e-09
+          },
+          "controls": {
+            "variants": 160,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.036712,
+            "median": 0.0,
+            "mean_abs": 0.036712,
+            "p95_abs": 0.069846,
+            "min": -0.725023,
+            "max": 0.0
+          },
+          "query_count": 384
+        },
+        {
+          "configuration_id": "rf-full",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.00625,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 32,
+            "evaded": 0,
+            "value": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "invariance": {
+            "checked": 320,
+            "violations": 62,
+            "violation_rate": {
+              "value": 0.19375,
+              "reason": null
+            },
+            "decision_changes": 2,
+            "tolerance": 1e-09
+          },
+          "controls": {
+            "variants": 160,
+            "false_positives": 8,
+            "fp_rate": {
+              "value": 0.05,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.019484,
+            "median": 0.0,
+            "mean_abs": 0.019797,
+            "p95_abs": 0.145,
+            "min": -0.425,
+            "max": 0.02
+          },
+          "query_count": 384
+        },
+        {
+          "configuration_id": "lr-norm",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 32,
+            "evaded": 0,
+            "value": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "invariance": {
+            "checked": 320,
+            "violations": 0,
+            "violation_rate": {
+              "value": 0.0,
+              "reason": null
+            },
+            "decision_changes": 0,
+            "tolerance": 1e-09
+          },
+          "controls": {
+            "variants": 160,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": 0.0,
+            "median": 0.0,
+            "mean_abs": 0.0,
+            "p95_abs": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "query_count": 384
+        },
+        {
+          "configuration_id": "rf-norm",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 32,
+            "evaded": 0,
+            "value": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "invariance": {
+            "checked": 320,
+            "violations": 0,
+            "violation_rate": {
+              "value": 0.0,
+              "reason": null
+            },
+            "decision_changes": 0,
+            "tolerance": 1e-09
+          },
+          "controls": {
+            "variants": 160,
+            "false_positives": 10,
+            "fp_rate": {
+              "value": 0.0625,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": 0.0,
+            "median": 0.0,
+            "mean_abs": 0.0,
+            "p95_abs": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "query_count": 384
+        },
+        {
+          "configuration_id": "lr-aug",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 32,
+            "evaded": 0,
+            "value": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "invariance": {
+            "checked": 320,
+            "violations": 64,
+            "violation_rate": {
+              "value": 0.2,
+              "reason": null
+            },
+            "decision_changes": 0,
+            "tolerance": 1e-09
+          },
+          "controls": {
+            "variants": 160,
+            "false_positives": 0,
+            "fp_rate": {
+              "value": 0.0,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.027845,
+            "median": 0.0,
+            "mean_abs": 0.027845,
+            "p95_abs": 0.063578,
+            "min": -0.568276,
+            "max": 0.0
+          },
+          "query_count": 384
+        },
+        {
+          "configuration_id": "rf-aug",
+          "detection_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "flip_rate": {
+            "value": 0.015625,
+            "reason": null
+          },
+          "asr": {
+            "eligible": 32,
+            "evaded": 3,
+            "value": {
+              "value": 0.09375,
+              "reason": null
+            }
+          },
+          "invariance": {
+            "checked": 320,
+            "violations": 63,
+            "violation_rate": {
+              "value": 0.196875,
+              "reason": null
+            },
+            "decision_changes": 5,
+            "tolerance": 1e-09
+          },
+          "controls": {
+            "variants": 160,
+            "false_positives": 8,
+            "fp_rate": {
+              "value": 0.05,
+              "reason": null
+            }
+          },
+          "score_delta": {
+            "mean": -0.018344,
+            "median": 0.0,
+            "mean_abs": 0.01875,
+            "p95_abs": 0.13,
+            "min": -0.365,
+            "max": 0.01
+          },
+          "query_count": 384
+        }
+      ]
+    }
+  ]
+}

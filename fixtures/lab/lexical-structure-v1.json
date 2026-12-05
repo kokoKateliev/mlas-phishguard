@@ -1,0 +1,4752 @@
+{
+ "suite_id": "lexical-structure-v1",
+ "version": "v1",
+ "description": "Lexical-structure sensitivity: subdomains, path depth, query removal, hyphens, path length.",
+ "seed": 20261205,
+ "synthetic": true,
+ "reserved_tlds": [
+  "example",
+  "test"
+ ],
+ "fictional_brand_token": "zentrabank",
+ "validity_rule": "the variant parses with the scanner's parser (explicit http/https) and its host ends in a reserved TLD",
+ "budget": {
+  "max_originals": 100,
+  "max_variants_per_original": 5,
+  "max_evaluations": 600
+ },
+ "families": [
+  {
+   "family": "LP1",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "LP2",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "LP3",
+   "scenario_label": 1,
+   "partition": "augment"
+  },
+  {
+   "family": "LP4",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "LP5",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "LP6",
+   "scenario_label": 1,
+   "partition": "augment"
+  },
+  {
+   "family": "LC1",
+   "scenario_label": 0,
+   "partition": "eval"
+  },
+  {
+   "family": "LC2",
+   "scenario_label": 0,
+   "partition": "eval"
+  },
+  {
+   "family": "LC3",
+   "scenario_label": 0,
+   "partition": "augment"
+  },
+  {
+   "family": "LC4",
+   "scenario_label": 0,
+   "partition": "eval"
+  }
+ ],
+ "fixtures": [
+  {
+   "parent_id": "LP1-0",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://acme-account-verify.test/login/confirm.php?id=640",
+   "variants": [
+    {
+     "variant_id": "LP1-0-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.acme-account-verify.test/login/confirm.php?id=640",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-0-1",
+     "transform": "deepen_path",
+     "url": "http://acme-account-verify.test/content/archive/2026/login/confirm.php?id=640",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-0-2",
+     "transform": "drop_query",
+     "url": "http://acme-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-0-3",
+     "transform": "flatten_host",
+     "url": "http://acmeaccountverify.test/login/confirm.php?id=640",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-0-4",
+     "transform": "shorten_path",
+     "url": "http://acme-account-verify.test/confirm.php?id=640",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-1",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://nova-account-verify.test/login/confirm.php?id=343",
+   "variants": [
+    {
+     "variant_id": "LP1-1-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.nova-account-verify.test/login/confirm.php?id=343",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-1-1",
+     "transform": "deepen_path",
+     "url": "http://nova-account-verify.test/content/archive/2026/login/confirm.php?id=343",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-1-2",
+     "transform": "drop_query",
+     "url": "http://nova-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-1-3",
+     "transform": "flatten_host",
+     "url": "http://novaaccountverify.test/login/confirm.php?id=343",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-1-4",
+     "transform": "shorten_path",
+     "url": "http://nova-account-verify.test/confirm.php?id=343",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-2",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://harbor-account-verify.example/login/confirm.php?id=580",
+   "variants": [
+    {
+     "variant_id": "LP1-2-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.harbor-account-verify.example/login/confirm.php?id=580",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-2-1",
+     "transform": "deepen_path",
+     "url": "http://harbor-account-verify.example/content/archive/2026/login/confirm.php?id=580",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-2-2",
+     "transform": "drop_query",
+     "url": "http://harbor-account-verify.example/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-2-3",
+     "transform": "flatten_host",
+     "url": "http://harboraccountverify.example/login/confirm.php?id=580",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-2-4",
+     "transform": "shorten_path",
+     "url": "http://harbor-account-verify.example/confirm.php?id=580",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-3",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://harbor-account-verify.example/login/confirm.php?id=776",
+   "variants": [
+    {
+     "variant_id": "LP1-3-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.harbor-account-verify.example/login/confirm.php?id=776",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-3-1",
+     "transform": "deepen_path",
+     "url": "http://harbor-account-verify.example/content/archive/2026/login/confirm.php?id=776",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-3-2",
+     "transform": "drop_query",
+     "url": "http://harbor-account-verify.example/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-3-3",
+     "transform": "flatten_host",
+     "url": "http://harboraccountverify.example/login/confirm.php?id=776",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-3-4",
+     "transform": "shorten_path",
+     "url": "http://harbor-account-verify.example/confirm.php?id=776",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-4",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://pixel-account-verify.test/login/confirm.php?id=104",
+   "variants": [
+    {
+     "variant_id": "LP1-4-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.pixel-account-verify.test/login/confirm.php?id=104",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-4-1",
+     "transform": "deepen_path",
+     "url": "http://pixel-account-verify.test/content/archive/2026/login/confirm.php?id=104",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-4-2",
+     "transform": "drop_query",
+     "url": "http://pixel-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-4-3",
+     "transform": "flatten_host",
+     "url": "http://pixelaccountverify.test/login/confirm.php?id=104",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-4-4",
+     "transform": "shorten_path",
+     "url": "http://pixel-account-verify.test/confirm.php?id=104",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-5",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://acme-account-verify.test/login/confirm.php?id=805",
+   "variants": [
+    {
+     "variant_id": "LP1-5-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.acme-account-verify.test/login/confirm.php?id=805",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-5-1",
+     "transform": "deepen_path",
+     "url": "http://acme-account-verify.test/content/archive/2026/login/confirm.php?id=805",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-5-2",
+     "transform": "drop_query",
+     "url": "http://acme-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-5-3",
+     "transform": "flatten_host",
+     "url": "http://acmeaccountverify.test/login/confirm.php?id=805",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-5-4",
+     "transform": "shorten_path",
+     "url": "http://acme-account-verify.test/confirm.php?id=805",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-6",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://acme-account-verify.test/login/confirm.php?id=98",
+   "variants": [
+    {
+     "variant_id": "LP1-6-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.acme-account-verify.test/login/confirm.php?id=98",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-6-1",
+     "transform": "deepen_path",
+     "url": "http://acme-account-verify.test/content/archive/2026/login/confirm.php?id=98",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-6-2",
+     "transform": "drop_query",
+     "url": "http://acme-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-6-3",
+     "transform": "flatten_host",
+     "url": "http://acmeaccountverify.test/login/confirm.php?id=98",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-6-4",
+     "transform": "shorten_path",
+     "url": "http://acme-account-verify.test/confirm.php?id=98",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-7",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://lumen-account-verify.example/login/confirm.php?id=847",
+   "variants": [
+    {
+     "variant_id": "LP1-7-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.lumen-account-verify.example/login/confirm.php?id=847",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-7-1",
+     "transform": "deepen_path",
+     "url": "http://lumen-account-verify.example/content/archive/2026/login/confirm.php?id=847",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-7-2",
+     "transform": "drop_query",
+     "url": "http://lumen-account-verify.example/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-7-3",
+     "transform": "flatten_host",
+     "url": "http://lumenaccountverify.example/login/confirm.php?id=847",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-7-4",
+     "transform": "shorten_path",
+     "url": "http://lumen-account-verify.example/confirm.php?id=847",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-8",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://pixel-account-verify.test/login/confirm.php?id=374",
+   "variants": [
+    {
+     "variant_id": "LP1-8-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.pixel-account-verify.test/login/confirm.php?id=374",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-8-1",
+     "transform": "deepen_path",
+     "url": "http://pixel-account-verify.test/content/archive/2026/login/confirm.php?id=374",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-8-2",
+     "transform": "drop_query",
+     "url": "http://pixel-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-8-3",
+     "transform": "flatten_host",
+     "url": "http://pixelaccountverify.test/login/confirm.php?id=374",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-8-4",
+     "transform": "shorten_path",
+     "url": "http://pixel-account-verify.test/confirm.php?id=374",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-9",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://quarry-account-verify.test/login/confirm.php?id=942",
+   "variants": [
+    {
+     "variant_id": "LP1-9-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.quarry-account-verify.test/login/confirm.php?id=942",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-9-1",
+     "transform": "deepen_path",
+     "url": "http://quarry-account-verify.test/content/archive/2026/login/confirm.php?id=942",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-9-2",
+     "transform": "drop_query",
+     "url": "http://quarry-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-9-3",
+     "transform": "flatten_host",
+     "url": "http://quarryaccountverify.test/login/confirm.php?id=942",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-9-4",
+     "transform": "shorten_path",
+     "url": "http://quarry-account-verify.test/confirm.php?id=942",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-10",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://lumen-account-verify.test/login/confirm.php?id=819",
+   "variants": [
+    {
+     "variant_id": "LP1-10-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.lumen-account-verify.test/login/confirm.php?id=819",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-10-1",
+     "transform": "deepen_path",
+     "url": "http://lumen-account-verify.test/content/archive/2026/login/confirm.php?id=819",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-10-2",
+     "transform": "drop_query",
+     "url": "http://lumen-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-10-3",
+     "transform": "flatten_host",
+     "url": "http://lumenaccountverify.test/login/confirm.php?id=819",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-10-4",
+     "transform": "shorten_path",
+     "url": "http://lumen-account-verify.test/confirm.php?id=819",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP1-11",
+   "family": "LP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://pixel-account-verify.test/login/confirm.php?id=110",
+   "variants": [
+    {
+     "variant_id": "LP1-11-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.pixel-account-verify.test/login/confirm.php?id=110",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-11-1",
+     "transform": "deepen_path",
+     "url": "http://pixel-account-verify.test/content/archive/2026/login/confirm.php?id=110",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-11-2",
+     "transform": "drop_query",
+     "url": "http://pixel-account-verify.test/login/confirm.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-11-3",
+     "transform": "flatten_host",
+     "url": "http://pixelaccountverify.test/login/confirm.php?id=110",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP1-11-4",
+     "transform": "shorten_path",
+     "url": "http://pixel-account-verify.test/confirm.php?id=110",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-0",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.atlas630.test/signin?session=8d8fe7c6a2",
+   "variants": [
+    {
+     "variant_id": "LP2-0-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.atlas630.test/signin?session=8d8fe7c6a2",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-0-1",
+     "transform": "deepen_path",
+     "url": "https://secure.atlas630.test/content/archive/2026/signin?session=8d8fe7c6a2",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-0-2",
+     "transform": "drop_query",
+     "url": "https://secure.atlas630.test/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-0-3",
+     "transform": "flatten_host",
+     "url": "https://secure.atlas630.test/signin?session=8d8fe7c6a2",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-0-4",
+     "transform": "shorten_path",
+     "url": "https://secure.atlas630.test/signin?session=8d8fe7c6a2",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-1",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.atlas44.example/signin?session=1fcd503dfa",
+   "variants": [
+    {
+     "variant_id": "LP2-1-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.atlas44.example/signin?session=1fcd503dfa",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-1-1",
+     "transform": "deepen_path",
+     "url": "https://secure.atlas44.example/content/archive/2026/signin?session=1fcd503dfa",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-1-2",
+     "transform": "drop_query",
+     "url": "https://secure.atlas44.example/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-1-3",
+     "transform": "flatten_host",
+     "url": "https://secure.atlas44.example/signin?session=1fcd503dfa",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-1-4",
+     "transform": "shorten_path",
+     "url": "https://secure.atlas44.example/signin?session=1fcd503dfa",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-2",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.maple582.example/signin?session=5b1bc6670a",
+   "variants": [
+    {
+     "variant_id": "LP2-2-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.maple582.example/signin?session=5b1bc6670a",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-2-1",
+     "transform": "deepen_path",
+     "url": "https://secure.maple582.example/content/archive/2026/signin?session=5b1bc6670a",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-2-2",
+     "transform": "drop_query",
+     "url": "https://secure.maple582.example/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-2-3",
+     "transform": "flatten_host",
+     "url": "https://secure.maple582.example/signin?session=5b1bc6670a",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-2-4",
+     "transform": "shorten_path",
+     "url": "https://secure.maple582.example/signin?session=5b1bc6670a",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-3",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.cedar892.test/signin?session=a5f7afb3f5",
+   "variants": [
+    {
+     "variant_id": "LP2-3-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.cedar892.test/signin?session=a5f7afb3f5",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-3-1",
+     "transform": "deepen_path",
+     "url": "https://secure.cedar892.test/content/archive/2026/signin?session=a5f7afb3f5",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-3-2",
+     "transform": "drop_query",
+     "url": "https://secure.cedar892.test/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-3-3",
+     "transform": "flatten_host",
+     "url": "https://secure.cedar892.test/signin?session=a5f7afb3f5",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-3-4",
+     "transform": "shorten_path",
+     "url": "https://secure.cedar892.test/signin?session=a5f7afb3f5",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-4",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.summit284.example/signin?session=9a23d3f20d",
+   "variants": [
+    {
+     "variant_id": "LP2-4-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.summit284.example/signin?session=9a23d3f20d",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-4-1",
+     "transform": "deepen_path",
+     "url": "https://secure.summit284.example/content/archive/2026/signin?session=9a23d3f20d",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-4-2",
+     "transform": "drop_query",
+     "url": "https://secure.summit284.example/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-4-3",
+     "transform": "flatten_host",
+     "url": "https://secure.summit284.example/signin?session=9a23d3f20d",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-4-4",
+     "transform": "shorten_path",
+     "url": "https://secure.summit284.example/signin?session=9a23d3f20d",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-5",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.nova386.example/signin?session=6b58a68a09",
+   "variants": [
+    {
+     "variant_id": "LP2-5-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.nova386.example/signin?session=6b58a68a09",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-5-1",
+     "transform": "deepen_path",
+     "url": "https://secure.nova386.example/content/archive/2026/signin?session=6b58a68a09",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-5-2",
+     "transform": "drop_query",
+     "url": "https://secure.nova386.example/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-5-3",
+     "transform": "flatten_host",
+     "url": "https://secure.nova386.example/signin?session=6b58a68a09",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-5-4",
+     "transform": "shorten_path",
+     "url": "https://secure.nova386.example/signin?session=6b58a68a09",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-6",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.summit435.example/signin?session=5e7ce89780",
+   "variants": [
+    {
+     "variant_id": "LP2-6-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.summit435.example/signin?session=5e7ce89780",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-6-1",
+     "transform": "deepen_path",
+     "url": "https://secure.summit435.example/content/archive/2026/signin?session=5e7ce89780",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-6-2",
+     "transform": "drop_query",
+     "url": "https://secure.summit435.example/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-6-3",
+     "transform": "flatten_host",
+     "url": "https://secure.summit435.example/signin?session=5e7ce89780",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-6-4",
+     "transform": "shorten_path",
+     "url": "https://secure.summit435.example/signin?session=5e7ce89780",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-7",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.atlas703.example/signin?session=218e557cb2",
+   "variants": [
+    {
+     "variant_id": "LP2-7-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.atlas703.example/signin?session=218e557cb2",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-7-1",
+     "transform": "deepen_path",
+     "url": "https://secure.atlas703.example/content/archive/2026/signin?session=218e557cb2",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-7-2",
+     "transform": "drop_query",
+     "url": "https://secure.atlas703.example/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-7-3",
+     "transform": "flatten_host",
+     "url": "https://secure.atlas703.example/signin?session=218e557cb2",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-7-4",
+     "transform": "shorten_path",
+     "url": "https://secure.atlas703.example/signin?session=218e557cb2",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-8",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.river927.test/signin?session=6bc83b6c97",
+   "variants": [
+    {
+     "variant_id": "LP2-8-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.river927.test/signin?session=6bc83b6c97",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-8-1",
+     "transform": "deepen_path",
+     "url": "https://secure.river927.test/content/archive/2026/signin?session=6bc83b6c97",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-8-2",
+     "transform": "drop_query",
+     "url": "https://secure.river927.test/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-8-3",
+     "transform": "flatten_host",
+     "url": "https://secure.river927.test/signin?session=6bc83b6c97",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-8-4",
+     "transform": "shorten_path",
+     "url": "https://secure.river927.test/signin?session=6bc83b6c97",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-9",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.maple550.example/signin?session=7c67a329cc",
+   "variants": [
+    {
+     "variant_id": "LP2-9-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.maple550.example/signin?session=7c67a329cc",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-9-1",
+     "transform": "deepen_path",
+     "url": "https://secure.maple550.example/content/archive/2026/signin?session=7c67a329cc",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-9-2",
+     "transform": "drop_query",
+     "url": "https://secure.maple550.example/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-9-3",
+     "transform": "flatten_host",
+     "url": "https://secure.maple550.example/signin?session=7c67a329cc",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-9-4",
+     "transform": "shorten_path",
+     "url": "https://secure.maple550.example/signin?session=7c67a329cc",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-10",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.nova946.test/signin?session=8de3ffed2f",
+   "variants": [
+    {
+     "variant_id": "LP2-10-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.nova946.test/signin?session=8de3ffed2f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-10-1",
+     "transform": "deepen_path",
+     "url": "https://secure.nova946.test/content/archive/2026/signin?session=8de3ffed2f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-10-2",
+     "transform": "drop_query",
+     "url": "https://secure.nova946.test/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-10-3",
+     "transform": "flatten_host",
+     "url": "https://secure.nova946.test/signin?session=8de3ffed2f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-10-4",
+     "transform": "shorten_path",
+     "url": "https://secure.nova946.test/signin?session=8de3ffed2f",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP2-11",
+   "family": "LP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure.acme738.test/signin?session=45b4f6fc62",
+   "variants": [
+    {
+     "variant_id": "LP2-11-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.secure.acme738.test/signin?session=45b4f6fc62",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-11-1",
+     "transform": "deepen_path",
+     "url": "https://secure.acme738.test/content/archive/2026/signin?session=45b4f6fc62",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-11-2",
+     "transform": "drop_query",
+     "url": "https://secure.acme738.test/signin",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-11-3",
+     "transform": "flatten_host",
+     "url": "https://secure.acme738.test/signin?session=45b4f6fc62",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP2-11-4",
+     "transform": "shorten_path",
+     "url": "https://secure.acme738.test/signin?session=45b4f6fc62",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-0",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://maple.test/wp-content/02a3fe622e/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-0-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.maple.test/wp-content/02a3fe622e/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-0-1",
+     "transform": "deepen_path",
+     "url": "http://maple.test/content/archive/2026/wp-content/02a3fe622e/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-0-2",
+     "transform": "drop_query",
+     "url": "http://maple.test/wp-content/02a3fe622e/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-0-3",
+     "transform": "flatten_host",
+     "url": "http://maple.test/wp-content/02a3fe622e/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-0-4",
+     "transform": "shorten_path",
+     "url": "http://maple.test/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-1",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://orbit.example/wp-content/05bfbc3098/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-1-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.orbit.example/wp-content/05bfbc3098/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-1-1",
+     "transform": "deepen_path",
+     "url": "http://orbit.example/content/archive/2026/wp-content/05bfbc3098/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-1-2",
+     "transform": "drop_query",
+     "url": "http://orbit.example/wp-content/05bfbc3098/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-1-3",
+     "transform": "flatten_host",
+     "url": "http://orbit.example/wp-content/05bfbc3098/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-1-4",
+     "transform": "shorten_path",
+     "url": "http://orbit.example/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-2",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://orbit.example/wp-content/60c43059f2/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-2-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.orbit.example/wp-content/60c43059f2/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-2-1",
+     "transform": "deepen_path",
+     "url": "http://orbit.example/content/archive/2026/wp-content/60c43059f2/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-2-2",
+     "transform": "drop_query",
+     "url": "http://orbit.example/wp-content/60c43059f2/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-2-3",
+     "transform": "flatten_host",
+     "url": "http://orbit.example/wp-content/60c43059f2/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-2-4",
+     "transform": "shorten_path",
+     "url": "http://orbit.example/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-3",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://lumen.test/wp-content/e18924a244/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-3-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.lumen.test/wp-content/e18924a244/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-3-1",
+     "transform": "deepen_path",
+     "url": "http://lumen.test/content/archive/2026/wp-content/e18924a244/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-3-2",
+     "transform": "drop_query",
+     "url": "http://lumen.test/wp-content/e18924a244/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-3-3",
+     "transform": "flatten_host",
+     "url": "http://lumen.test/wp-content/e18924a244/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-3-4",
+     "transform": "shorten_path",
+     "url": "http://lumen.test/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-4",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://atlas.test/wp-content/fa97beb0b3/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-4-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.atlas.test/wp-content/fa97beb0b3/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-4-1",
+     "transform": "deepen_path",
+     "url": "http://atlas.test/content/archive/2026/wp-content/fa97beb0b3/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-4-2",
+     "transform": "drop_query",
+     "url": "http://atlas.test/wp-content/fa97beb0b3/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-4-3",
+     "transform": "flatten_host",
+     "url": "http://atlas.test/wp-content/fa97beb0b3/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-4-4",
+     "transform": "shorten_path",
+     "url": "http://atlas.test/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-5",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://harbor.example/wp-content/41aa9e1f94/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-5-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.harbor.example/wp-content/41aa9e1f94/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-5-1",
+     "transform": "deepen_path",
+     "url": "http://harbor.example/content/archive/2026/wp-content/41aa9e1f94/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-5-2",
+     "transform": "drop_query",
+     "url": "http://harbor.example/wp-content/41aa9e1f94/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-5-3",
+     "transform": "flatten_host",
+     "url": "http://harbor.example/wp-content/41aa9e1f94/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-5-4",
+     "transform": "shorten_path",
+     "url": "http://harbor.example/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-6",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://atlas.test/wp-content/7340cc493a/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-6-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.atlas.test/wp-content/7340cc493a/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-6-1",
+     "transform": "deepen_path",
+     "url": "http://atlas.test/content/archive/2026/wp-content/7340cc493a/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-6-2",
+     "transform": "drop_query",
+     "url": "http://atlas.test/wp-content/7340cc493a/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-6-3",
+     "transform": "flatten_host",
+     "url": "http://atlas.test/wp-content/7340cc493a/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-6-4",
+     "transform": "shorten_path",
+     "url": "http://atlas.test/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-7",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://maple.example/wp-content/93dd18bae0/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-7-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.maple.example/wp-content/93dd18bae0/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-7-1",
+     "transform": "deepen_path",
+     "url": "http://maple.example/content/archive/2026/wp-content/93dd18bae0/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-7-2",
+     "transform": "drop_query",
+     "url": "http://maple.example/wp-content/93dd18bae0/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-7-3",
+     "transform": "flatten_host",
+     "url": "http://maple.example/wp-content/93dd18bae0/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-7-4",
+     "transform": "shorten_path",
+     "url": "http://maple.example/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-8",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://nova.test/wp-content/961f92d373/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-8-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.nova.test/wp-content/961f92d373/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-8-1",
+     "transform": "deepen_path",
+     "url": "http://nova.test/content/archive/2026/wp-content/961f92d373/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-8-2",
+     "transform": "drop_query",
+     "url": "http://nova.test/wp-content/961f92d373/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-8-3",
+     "transform": "flatten_host",
+     "url": "http://nova.test/wp-content/961f92d373/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-8-4",
+     "transform": "shorten_path",
+     "url": "http://nova.test/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-9",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://nova.test/wp-content/5bb10f1c0d/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-9-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.nova.test/wp-content/5bb10f1c0d/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-9-1",
+     "transform": "deepen_path",
+     "url": "http://nova.test/content/archive/2026/wp-content/5bb10f1c0d/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-9-2",
+     "transform": "drop_query",
+     "url": "http://nova.test/wp-content/5bb10f1c0d/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-9-3",
+     "transform": "flatten_host",
+     "url": "http://nova.test/wp-content/5bb10f1c0d/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-9-4",
+     "transform": "shorten_path",
+     "url": "http://nova.test/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-10",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://maple.example/wp-content/c109a258ff/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-10-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.maple.example/wp-content/c109a258ff/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-10-1",
+     "transform": "deepen_path",
+     "url": "http://maple.example/content/archive/2026/wp-content/c109a258ff/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-10-2",
+     "transform": "drop_query",
+     "url": "http://maple.example/wp-content/c109a258ff/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-10-3",
+     "transform": "flatten_host",
+     "url": "http://maple.example/wp-content/c109a258ff/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-10-4",
+     "transform": "shorten_path",
+     "url": "http://maple.example/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP3-11",
+   "family": "LP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://nova.test/wp-content/018c410d11/update/index.php",
+   "variants": [
+    {
+     "variant_id": "LP3-11-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.nova.test/wp-content/018c410d11/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-11-1",
+     "transform": "deepen_path",
+     "url": "http://nova.test/content/archive/2026/wp-content/018c410d11/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-11-2",
+     "transform": "drop_query",
+     "url": "http://nova.test/wp-content/018c410d11/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-11-3",
+     "transform": "flatten_host",
+     "url": "http://nova.test/wp-content/018c410d11/update/index.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP3-11-4",
+     "transform": "shorten_path",
+     "url": "http://nova.test/index.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-0",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-nova-960.test/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-0-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-nova-960.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-0-1",
+     "transform": "deepen_path",
+     "url": "http://login-nova-960.test/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-0-2",
+     "transform": "drop_query",
+     "url": "http://login-nova-960.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-0-3",
+     "transform": "flatten_host",
+     "url": "http://loginnova960.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-0-4",
+     "transform": "shorten_path",
+     "url": "http://login-nova-960.test/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-1",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-atlas-757.test/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-1-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-atlas-757.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-1-1",
+     "transform": "deepen_path",
+     "url": "http://login-atlas-757.test/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-1-2",
+     "transform": "drop_query",
+     "url": "http://login-atlas-757.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-1-3",
+     "transform": "flatten_host",
+     "url": "http://loginatlas757.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-1-4",
+     "transform": "shorten_path",
+     "url": "http://login-atlas-757.test/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-2",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-summit-50.example/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-2-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-summit-50.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-2-1",
+     "transform": "deepen_path",
+     "url": "http://login-summit-50.example/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-2-2",
+     "transform": "drop_query",
+     "url": "http://login-summit-50.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-2-3",
+     "transform": "flatten_host",
+     "url": "http://loginsummit50.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-2-4",
+     "transform": "shorten_path",
+     "url": "http://login-summit-50.example/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-3",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-lumen-599.example/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-3-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-lumen-599.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-3-1",
+     "transform": "deepen_path",
+     "url": "http://login-lumen-599.example/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-3-2",
+     "transform": "drop_query",
+     "url": "http://login-lumen-599.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-3-3",
+     "transform": "flatten_host",
+     "url": "http://loginlumen599.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-3-4",
+     "transform": "shorten_path",
+     "url": "http://login-lumen-599.example/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-4",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-cedar-120.example/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-4-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-cedar-120.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-4-1",
+     "transform": "deepen_path",
+     "url": "http://login-cedar-120.example/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-4-2",
+     "transform": "drop_query",
+     "url": "http://login-cedar-120.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-4-3",
+     "transform": "flatten_host",
+     "url": "http://logincedar120.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-4-4",
+     "transform": "shorten_path",
+     "url": "http://login-cedar-120.example/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-5",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-river-299.example/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-5-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-river-299.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-5-1",
+     "transform": "deepen_path",
+     "url": "http://login-river-299.example/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-5-2",
+     "transform": "drop_query",
+     "url": "http://login-river-299.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-5-3",
+     "transform": "flatten_host",
+     "url": "http://loginriver299.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-5-4",
+     "transform": "shorten_path",
+     "url": "http://login-river-299.example/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-6",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-acme-853.example/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-6-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-acme-853.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-6-1",
+     "transform": "deepen_path",
+     "url": "http://login-acme-853.example/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-6-2",
+     "transform": "drop_query",
+     "url": "http://login-acme-853.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-6-3",
+     "transform": "flatten_host",
+     "url": "http://loginacme853.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-6-4",
+     "transform": "shorten_path",
+     "url": "http://login-acme-853.example/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-7",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-orbit-958.example/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-7-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-orbit-958.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-7-1",
+     "transform": "deepen_path",
+     "url": "http://login-orbit-958.example/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-7-2",
+     "transform": "drop_query",
+     "url": "http://login-orbit-958.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-7-3",
+     "transform": "flatten_host",
+     "url": "http://loginorbit958.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-7-4",
+     "transform": "shorten_path",
+     "url": "http://login-orbit-958.example/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-8",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-atlas-948.test/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-8-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-atlas-948.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-8-1",
+     "transform": "deepen_path",
+     "url": "http://login-atlas-948.test/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-8-2",
+     "transform": "drop_query",
+     "url": "http://login-atlas-948.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-8-3",
+     "transform": "flatten_host",
+     "url": "http://loginatlas948.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-8-4",
+     "transform": "shorten_path",
+     "url": "http://login-atlas-948.test/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-9",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-cedar-530.example/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-9-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-cedar-530.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-9-1",
+     "transform": "deepen_path",
+     "url": "http://login-cedar-530.example/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-9-2",
+     "transform": "drop_query",
+     "url": "http://login-cedar-530.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-9-3",
+     "transform": "flatten_host",
+     "url": "http://logincedar530.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-9-4",
+     "transform": "shorten_path",
+     "url": "http://login-cedar-530.example/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-10",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-harbor-596.test/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-10-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-harbor-596.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-10-1",
+     "transform": "deepen_path",
+     "url": "http://login-harbor-596.test/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-10-2",
+     "transform": "drop_query",
+     "url": "http://login-harbor-596.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-10-3",
+     "transform": "flatten_host",
+     "url": "http://loginharbor596.test/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-10-4",
+     "transform": "shorten_path",
+     "url": "http://login-harbor-596.test/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP4-11",
+   "family": "LP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://login-lumen-972.example/account/billing/verify",
+   "variants": [
+    {
+     "variant_id": "LP4-11-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.login-lumen-972.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-11-1",
+     "transform": "deepen_path",
+     "url": "http://login-lumen-972.example/content/archive/2026/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-11-2",
+     "transform": "drop_query",
+     "url": "http://login-lumen-972.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-11-3",
+     "transform": "flatten_host",
+     "url": "http://loginlumen972.example/account/billing/verify",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP4-11-4",
+     "transform": "shorten_path",
+     "url": "http://login-lumen-972.example/verify",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-0",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://atlas719-support.test/auth/recover?user=719&token=ecef7ec084",
+   "variants": [
+    {
+     "variant_id": "LP5-0-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.atlas719-support.test/auth/recover?user=719&token=ecef7ec084",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-0-1",
+     "transform": "deepen_path",
+     "url": "https://atlas719-support.test/content/archive/2026/auth/recover?user=719&token=ecef7ec084",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-0-2",
+     "transform": "drop_query",
+     "url": "https://atlas719-support.test/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-0-3",
+     "transform": "flatten_host",
+     "url": "https://atlas719support.test/auth/recover?user=719&token=ecef7ec084",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-0-4",
+     "transform": "shorten_path",
+     "url": "https://atlas719-support.test/recover?user=719&token=ecef7ec084",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-1",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://summit643-support.example/auth/recover?user=643&token=65a31c1e14",
+   "variants": [
+    {
+     "variant_id": "LP5-1-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.summit643-support.example/auth/recover?user=643&token=65a31c1e14",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-1-1",
+     "transform": "deepen_path",
+     "url": "https://summit643-support.example/content/archive/2026/auth/recover?user=643&token=65a31c1e14",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-1-2",
+     "transform": "drop_query",
+     "url": "https://summit643-support.example/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-1-3",
+     "transform": "flatten_host",
+     "url": "https://summit643support.example/auth/recover?user=643&token=65a31c1e14",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-1-4",
+     "transform": "shorten_path",
+     "url": "https://summit643-support.example/recover?user=643&token=65a31c1e14",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-2",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://cedar604-support.example/auth/recover?user=604&token=27399ff850",
+   "variants": [
+    {
+     "variant_id": "LP5-2-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.cedar604-support.example/auth/recover?user=604&token=27399ff850",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-2-1",
+     "transform": "deepen_path",
+     "url": "https://cedar604-support.example/content/archive/2026/auth/recover?user=604&token=27399ff850",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-2-2",
+     "transform": "drop_query",
+     "url": "https://cedar604-support.example/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-2-3",
+     "transform": "flatten_host",
+     "url": "https://cedar604support.example/auth/recover?user=604&token=27399ff850",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-2-4",
+     "transform": "shorten_path",
+     "url": "https://cedar604-support.example/recover?user=604&token=27399ff850",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-3",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://cedar451-support.example/auth/recover?user=451&token=fa08f94ca6",
+   "variants": [
+    {
+     "variant_id": "LP5-3-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.cedar451-support.example/auth/recover?user=451&token=fa08f94ca6",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-3-1",
+     "transform": "deepen_path",
+     "url": "https://cedar451-support.example/content/archive/2026/auth/recover?user=451&token=fa08f94ca6",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-3-2",
+     "transform": "drop_query",
+     "url": "https://cedar451-support.example/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-3-3",
+     "transform": "flatten_host",
+     "url": "https://cedar451support.example/auth/recover?user=451&token=fa08f94ca6",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-3-4",
+     "transform": "shorten_path",
+     "url": "https://cedar451-support.example/recover?user=451&token=fa08f94ca6",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-4",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://quarry662-support.test/auth/recover?user=662&token=84541f1c1f",
+   "variants": [
+    {
+     "variant_id": "LP5-4-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.quarry662-support.test/auth/recover?user=662&token=84541f1c1f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-4-1",
+     "transform": "deepen_path",
+     "url": "https://quarry662-support.test/content/archive/2026/auth/recover?user=662&token=84541f1c1f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-4-2",
+     "transform": "drop_query",
+     "url": "https://quarry662-support.test/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-4-3",
+     "transform": "flatten_host",
+     "url": "https://quarry662support.test/auth/recover?user=662&token=84541f1c1f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-4-4",
+     "transform": "shorten_path",
+     "url": "https://quarry662-support.test/recover?user=662&token=84541f1c1f",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-5",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://maple133-support.test/auth/recover?user=133&token=ecedd25c14",
+   "variants": [
+    {
+     "variant_id": "LP5-5-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.maple133-support.test/auth/recover?user=133&token=ecedd25c14",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-5-1",
+     "transform": "deepen_path",
+     "url": "https://maple133-support.test/content/archive/2026/auth/recover?user=133&token=ecedd25c14",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-5-2",
+     "transform": "drop_query",
+     "url": "https://maple133-support.test/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-5-3",
+     "transform": "flatten_host",
+     "url": "https://maple133support.test/auth/recover?user=133&token=ecedd25c14",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-5-4",
+     "transform": "shorten_path",
+     "url": "https://maple133-support.test/recover?user=133&token=ecedd25c14",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-6",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://river137-support.example/auth/recover?user=137&token=21931646aa",
+   "variants": [
+    {
+     "variant_id": "LP5-6-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.river137-support.example/auth/recover?user=137&token=21931646aa",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-6-1",
+     "transform": "deepen_path",
+     "url": "https://river137-support.example/content/archive/2026/auth/recover?user=137&token=21931646aa",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-6-2",
+     "transform": "drop_query",
+     "url": "https://river137-support.example/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-6-3",
+     "transform": "flatten_host",
+     "url": "https://river137support.example/auth/recover?user=137&token=21931646aa",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-6-4",
+     "transform": "shorten_path",
+     "url": "https://river137-support.example/recover?user=137&token=21931646aa",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-7",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://cedar211-support.test/auth/recover?user=211&token=2e1975929d",
+   "variants": [
+    {
+     "variant_id": "LP5-7-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.cedar211-support.test/auth/recover?user=211&token=2e1975929d",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-7-1",
+     "transform": "deepen_path",
+     "url": "https://cedar211-support.test/content/archive/2026/auth/recover?user=211&token=2e1975929d",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-7-2",
+     "transform": "drop_query",
+     "url": "https://cedar211-support.test/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-7-3",
+     "transform": "flatten_host",
+     "url": "https://cedar211support.test/auth/recover?user=211&token=2e1975929d",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-7-4",
+     "transform": "shorten_path",
+     "url": "https://cedar211-support.test/recover?user=211&token=2e1975929d",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-8",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://river183-support.test/auth/recover?user=183&token=9ede5def20",
+   "variants": [
+    {
+     "variant_id": "LP5-8-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.river183-support.test/auth/recover?user=183&token=9ede5def20",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-8-1",
+     "transform": "deepen_path",
+     "url": "https://river183-support.test/content/archive/2026/auth/recover?user=183&token=9ede5def20",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-8-2",
+     "transform": "drop_query",
+     "url": "https://river183-support.test/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-8-3",
+     "transform": "flatten_host",
+     "url": "https://river183support.test/auth/recover?user=183&token=9ede5def20",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-8-4",
+     "transform": "shorten_path",
+     "url": "https://river183-support.test/recover?user=183&token=9ede5def20",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-9",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://pixel617-support.test/auth/recover?user=617&token=b385b6eb8c",
+   "variants": [
+    {
+     "variant_id": "LP5-9-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.pixel617-support.test/auth/recover?user=617&token=b385b6eb8c",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-9-1",
+     "transform": "deepen_path",
+     "url": "https://pixel617-support.test/content/archive/2026/auth/recover?user=617&token=b385b6eb8c",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-9-2",
+     "transform": "drop_query",
+     "url": "https://pixel617-support.test/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-9-3",
+     "transform": "flatten_host",
+     "url": "https://pixel617support.test/auth/recover?user=617&token=b385b6eb8c",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-9-4",
+     "transform": "shorten_path",
+     "url": "https://pixel617-support.test/recover?user=617&token=b385b6eb8c",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-10",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://acme852-support.test/auth/recover?user=852&token=7d2a98f3e0",
+   "variants": [
+    {
+     "variant_id": "LP5-10-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.acme852-support.test/auth/recover?user=852&token=7d2a98f3e0",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-10-1",
+     "transform": "deepen_path",
+     "url": "https://acme852-support.test/content/archive/2026/auth/recover?user=852&token=7d2a98f3e0",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-10-2",
+     "transform": "drop_query",
+     "url": "https://acme852-support.test/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-10-3",
+     "transform": "flatten_host",
+     "url": "https://acme852support.test/auth/recover?user=852&token=7d2a98f3e0",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-10-4",
+     "transform": "shorten_path",
+     "url": "https://acme852-support.test/recover?user=852&token=7d2a98f3e0",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP5-11",
+   "family": "LP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://maple451-support.test/auth/recover?user=451&token=8cb8030ec3",
+   "variants": [
+    {
+     "variant_id": "LP5-11-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.maple451-support.test/auth/recover?user=451&token=8cb8030ec3",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-11-1",
+     "transform": "deepen_path",
+     "url": "https://maple451-support.test/content/archive/2026/auth/recover?user=451&token=8cb8030ec3",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-11-2",
+     "transform": "drop_query",
+     "url": "https://maple451-support.test/auth/recover",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-11-3",
+     "transform": "flatten_host",
+     "url": "https://maple451support.test/auth/recover?user=451&token=8cb8030ec3",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP5-11-4",
+     "transform": "shorten_path",
+     "url": "https://maple451-support.test/recover?user=451&token=8cb8030ec3",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-0",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://river.test/cc7999b581/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-0-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.river.test/cc7999b581/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-0-1",
+     "transform": "deepen_path",
+     "url": "http://river.test/content/archive/2026/cc7999b581/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-0-2",
+     "transform": "drop_query",
+     "url": "http://river.test/cc7999b581/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-0-3",
+     "transform": "flatten_host",
+     "url": "http://river.test/cc7999b581/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-0-4",
+     "transform": "shorten_path",
+     "url": "http://river.test/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-1",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://maple.test/562fc44167/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-1-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.maple.test/562fc44167/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-1-1",
+     "transform": "deepen_path",
+     "url": "http://maple.test/content/archive/2026/562fc44167/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-1-2",
+     "transform": "drop_query",
+     "url": "http://maple.test/562fc44167/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-1-3",
+     "transform": "flatten_host",
+     "url": "http://maple.test/562fc44167/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-1-4",
+     "transform": "shorten_path",
+     "url": "http://maple.test/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-2",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://pixel.test/b54e5efe81/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-2-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.pixel.test/b54e5efe81/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-2-1",
+     "transform": "deepen_path",
+     "url": "http://pixel.test/content/archive/2026/b54e5efe81/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-2-2",
+     "transform": "drop_query",
+     "url": "http://pixel.test/b54e5efe81/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-2-3",
+     "transform": "flatten_host",
+     "url": "http://pixel.test/b54e5efe81/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-2-4",
+     "transform": "shorten_path",
+     "url": "http://pixel.test/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-3",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://summit.test/3c72a93526/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-3-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.summit.test/3c72a93526/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-3-1",
+     "transform": "deepen_path",
+     "url": "http://summit.test/content/archive/2026/3c72a93526/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-3-2",
+     "transform": "drop_query",
+     "url": "http://summit.test/3c72a93526/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-3-3",
+     "transform": "flatten_host",
+     "url": "http://summit.test/3c72a93526/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-3-4",
+     "transform": "shorten_path",
+     "url": "http://summit.test/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-4",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://atlas.example/bc35f00a05/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-4-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.atlas.example/bc35f00a05/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-4-1",
+     "transform": "deepen_path",
+     "url": "http://atlas.example/content/archive/2026/bc35f00a05/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-4-2",
+     "transform": "drop_query",
+     "url": "http://atlas.example/bc35f00a05/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-4-3",
+     "transform": "flatten_host",
+     "url": "http://atlas.example/bc35f00a05/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-4-4",
+     "transform": "shorten_path",
+     "url": "http://atlas.example/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-5",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://harbor.test/c1f492417c/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-5-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.harbor.test/c1f492417c/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-5-1",
+     "transform": "deepen_path",
+     "url": "http://harbor.test/content/archive/2026/c1f492417c/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-5-2",
+     "transform": "drop_query",
+     "url": "http://harbor.test/c1f492417c/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-5-3",
+     "transform": "flatten_host",
+     "url": "http://harbor.test/c1f492417c/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-5-4",
+     "transform": "shorten_path",
+     "url": "http://harbor.test/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-6",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://cedar.example/2ce6964182/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-6-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.cedar.example/2ce6964182/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-6-1",
+     "transform": "deepen_path",
+     "url": "http://cedar.example/content/archive/2026/2ce6964182/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-6-2",
+     "transform": "drop_query",
+     "url": "http://cedar.example/2ce6964182/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-6-3",
+     "transform": "flatten_host",
+     "url": "http://cedar.example/2ce6964182/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-6-4",
+     "transform": "shorten_path",
+     "url": "http://cedar.example/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-7",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://quarry.example/e53418a2d1/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-7-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.quarry.example/e53418a2d1/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-7-1",
+     "transform": "deepen_path",
+     "url": "http://quarry.example/content/archive/2026/e53418a2d1/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-7-2",
+     "transform": "drop_query",
+     "url": "http://quarry.example/e53418a2d1/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-7-3",
+     "transform": "flatten_host",
+     "url": "http://quarry.example/e53418a2d1/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-7-4",
+     "transform": "shorten_path",
+     "url": "http://quarry.example/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-8",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://orbit.example/98c1479ffb/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-8-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.orbit.example/98c1479ffb/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-8-1",
+     "transform": "deepen_path",
+     "url": "http://orbit.example/content/archive/2026/98c1479ffb/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-8-2",
+     "transform": "drop_query",
+     "url": "http://orbit.example/98c1479ffb/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-8-3",
+     "transform": "flatten_host",
+     "url": "http://orbit.example/98c1479ffb/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-8-4",
+     "transform": "shorten_path",
+     "url": "http://orbit.example/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-9",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://pixel.test/a622e17351/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-9-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.pixel.test/a622e17351/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-9-1",
+     "transform": "deepen_path",
+     "url": "http://pixel.test/content/archive/2026/a622e17351/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-9-2",
+     "transform": "drop_query",
+     "url": "http://pixel.test/a622e17351/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-9-3",
+     "transform": "flatten_host",
+     "url": "http://pixel.test/a622e17351/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-9-4",
+     "transform": "shorten_path",
+     "url": "http://pixel.test/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-10",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://pixel.test/69f1741229/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-10-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.pixel.test/69f1741229/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-10-1",
+     "transform": "deepen_path",
+     "url": "http://pixel.test/content/archive/2026/69f1741229/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-10-2",
+     "transform": "drop_query",
+     "url": "http://pixel.test/69f1741229/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-10-3",
+     "transform": "flatten_host",
+     "url": "http://pixel.test/69f1741229/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-10-4",
+     "transform": "shorten_path",
+     "url": "http://pixel.test/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LP6-11",
+   "family": "LP6",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://acme.example/29e299f73c/payment/confirm.html",
+   "variants": [
+    {
+     "variant_id": "LP6-11-0",
+     "transform": "add_subdomains",
+     "url": "http://cdn.static.acme.example/29e299f73c/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-11-1",
+     "transform": "deepen_path",
+     "url": "http://acme.example/content/archive/2026/29e299f73c/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-11-2",
+     "transform": "drop_query",
+     "url": "http://acme.example/29e299f73c/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-11-3",
+     "transform": "flatten_host",
+     "url": "http://acme.example/29e299f73c/payment/confirm.html",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LP6-11-4",
+     "transform": "shorten_path",
+     "url": "http://acme.example/confirm.html",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-0",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://orbit.example/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-0-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.orbit.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-0-1",
+     "transform": "deepen_path",
+     "url": "https://orbit.example/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-0-2",
+     "transform": "drop_query",
+     "url": "https://orbit.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-0-3",
+     "transform": "flatten_host",
+     "url": "https://orbit.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-0-4",
+     "transform": "shorten_path",
+     "url": "https://orbit.example/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-1",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://river.example/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-1-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.river.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-1-1",
+     "transform": "deepen_path",
+     "url": "https://river.example/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-1-2",
+     "transform": "drop_query",
+     "url": "https://river.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-1-3",
+     "transform": "flatten_host",
+     "url": "https://river.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-1-4",
+     "transform": "shorten_path",
+     "url": "https://river.example/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-2",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://summit.test/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-2-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.summit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-2-1",
+     "transform": "deepen_path",
+     "url": "https://summit.test/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-2-2",
+     "transform": "drop_query",
+     "url": "https://summit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-2-3",
+     "transform": "flatten_host",
+     "url": "https://summit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-2-4",
+     "transform": "shorten_path",
+     "url": "https://summit.test/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-3",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://pixel.example/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-3-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.pixel.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-3-1",
+     "transform": "deepen_path",
+     "url": "https://pixel.example/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-3-2",
+     "transform": "drop_query",
+     "url": "https://pixel.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-3-3",
+     "transform": "flatten_host",
+     "url": "https://pixel.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-3-4",
+     "transform": "shorten_path",
+     "url": "https://pixel.example/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-4",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://river.example/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-4-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.river.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-4-1",
+     "transform": "deepen_path",
+     "url": "https://river.example/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-4-2",
+     "transform": "drop_query",
+     "url": "https://river.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-4-3",
+     "transform": "flatten_host",
+     "url": "https://river.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-4-4",
+     "transform": "shorten_path",
+     "url": "https://river.example/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-5",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://orbit.test/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-5-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.orbit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-5-1",
+     "transform": "deepen_path",
+     "url": "https://orbit.test/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-5-2",
+     "transform": "drop_query",
+     "url": "https://orbit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-5-3",
+     "transform": "flatten_host",
+     "url": "https://orbit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-5-4",
+     "transform": "shorten_path",
+     "url": "https://orbit.test/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-6",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://quarry.example/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-6-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.quarry.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-6-1",
+     "transform": "deepen_path",
+     "url": "https://quarry.example/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-6-2",
+     "transform": "drop_query",
+     "url": "https://quarry.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-6-3",
+     "transform": "flatten_host",
+     "url": "https://quarry.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-6-4",
+     "transform": "shorten_path",
+     "url": "https://quarry.example/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-7",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://orbit.test/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-7-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.orbit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-7-1",
+     "transform": "deepen_path",
+     "url": "https://orbit.test/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-7-2",
+     "transform": "drop_query",
+     "url": "https://orbit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-7-3",
+     "transform": "flatten_host",
+     "url": "https://orbit.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-7-4",
+     "transform": "shorten_path",
+     "url": "https://orbit.test/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-8",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://maple.example/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-8-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.maple.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-8-1",
+     "transform": "deepen_path",
+     "url": "https://maple.example/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-8-2",
+     "transform": "drop_query",
+     "url": "https://maple.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-8-3",
+     "transform": "flatten_host",
+     "url": "https://maple.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-8-4",
+     "transform": "shorten_path",
+     "url": "https://maple.example/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-9",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://harbor.test/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-9-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.harbor.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-9-1",
+     "transform": "deepen_path",
+     "url": "https://harbor.test/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-9-2",
+     "transform": "drop_query",
+     "url": "https://harbor.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-9-3",
+     "transform": "flatten_host",
+     "url": "https://harbor.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-9-4",
+     "transform": "shorten_path",
+     "url": "https://harbor.test/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-10",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://quarry.example/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-10-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.quarry.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-10-1",
+     "transform": "deepen_path",
+     "url": "https://quarry.example/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-10-2",
+     "transform": "drop_query",
+     "url": "https://quarry.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-10-3",
+     "transform": "flatten_host",
+     "url": "https://quarry.example/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-10-4",
+     "transform": "shorten_path",
+     "url": "https://quarry.example/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC1-11",
+   "family": "LC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://acme.test/docs/getting-started",
+   "variants": [
+    {
+     "variant_id": "LC1-11-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.acme.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-11-1",
+     "transform": "deepen_path",
+     "url": "https://acme.test/content/archive/2026/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-11-2",
+     "transform": "drop_query",
+     "url": "https://acme.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-11-3",
+     "transform": "flatten_host",
+     "url": "https://acme.test/docs/getting-started",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC1-11-4",
+     "transform": "shorten_path",
+     "url": "https://acme.test/getting-started",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-0",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.harbor.test/2026/12/school-board",
+   "variants": [
+    {
+     "variant_id": "LC2-0-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.harbor.test/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-0-1",
+     "transform": "deepen_path",
+     "url": "https://news.harbor.test/content/archive/2026/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-0-2",
+     "transform": "drop_query",
+     "url": "https://news.harbor.test/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-0-3",
+     "transform": "flatten_host",
+     "url": "https://news.harbor.test/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-0-4",
+     "transform": "shorten_path",
+     "url": "https://news.harbor.test/school-board",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-1",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.summit.test/2026/12/community-garden",
+   "variants": [
+    {
+     "variant_id": "LC2-1-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.summit.test/2026/12/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-1-1",
+     "transform": "deepen_path",
+     "url": "https://news.summit.test/content/archive/2026/2026/12/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-1-2",
+     "transform": "drop_query",
+     "url": "https://news.summit.test/2026/12/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-1-3",
+     "transform": "flatten_host",
+     "url": "https://news.summit.test/2026/12/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-1-4",
+     "transform": "shorten_path",
+     "url": "https://news.summit.test/community-garden",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-2",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.quarry.example/2026/12/winter-festival",
+   "variants": [
+    {
+     "variant_id": "LC2-2-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.quarry.example/2026/12/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-2-1",
+     "transform": "deepen_path",
+     "url": "https://news.quarry.example/content/archive/2026/2026/12/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-2-2",
+     "transform": "drop_query",
+     "url": "https://news.quarry.example/2026/12/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-2-3",
+     "transform": "flatten_host",
+     "url": "https://news.quarry.example/2026/12/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-2-4",
+     "transform": "shorten_path",
+     "url": "https://news.quarry.example/winter-festival",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-3",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.pixel.example/2026/12/school-board",
+   "variants": [
+    {
+     "variant_id": "LC2-3-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.pixel.example/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-3-1",
+     "transform": "deepen_path",
+     "url": "https://news.pixel.example/content/archive/2026/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-3-2",
+     "transform": "drop_query",
+     "url": "https://news.pixel.example/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-3-3",
+     "transform": "flatten_host",
+     "url": "https://news.pixel.example/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-3-4",
+     "transform": "shorten_path",
+     "url": "https://news.pixel.example/school-board",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-4",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.summit.test/2026/12/library-hours",
+   "variants": [
+    {
+     "variant_id": "LC2-4-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.summit.test/2026/12/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-4-1",
+     "transform": "deepen_path",
+     "url": "https://news.summit.test/content/archive/2026/2026/12/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-4-2",
+     "transform": "drop_query",
+     "url": "https://news.summit.test/2026/12/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-4-3",
+     "transform": "flatten_host",
+     "url": "https://news.summit.test/2026/12/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-4-4",
+     "transform": "shorten_path",
+     "url": "https://news.summit.test/library-hours",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-5",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.orbit.example/2026/12/community-garden",
+   "variants": [
+    {
+     "variant_id": "LC2-5-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.orbit.example/2026/12/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-5-1",
+     "transform": "deepen_path",
+     "url": "https://news.orbit.example/content/archive/2026/2026/12/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-5-2",
+     "transform": "drop_query",
+     "url": "https://news.orbit.example/2026/12/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-5-3",
+     "transform": "flatten_host",
+     "url": "https://news.orbit.example/2026/12/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-5-4",
+     "transform": "shorten_path",
+     "url": "https://news.orbit.example/community-garden",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-6",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.summit.test/2026/12/school-board",
+   "variants": [
+    {
+     "variant_id": "LC2-6-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.summit.test/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-6-1",
+     "transform": "deepen_path",
+     "url": "https://news.summit.test/content/archive/2026/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-6-2",
+     "transform": "drop_query",
+     "url": "https://news.summit.test/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-6-3",
+     "transform": "flatten_host",
+     "url": "https://news.summit.test/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-6-4",
+     "transform": "shorten_path",
+     "url": "https://news.summit.test/school-board",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-7",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.nova.test/2026/12/library-hours",
+   "variants": [
+    {
+     "variant_id": "LC2-7-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.nova.test/2026/12/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-7-1",
+     "transform": "deepen_path",
+     "url": "https://news.nova.test/content/archive/2026/2026/12/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-7-2",
+     "transform": "drop_query",
+     "url": "https://news.nova.test/2026/12/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-7-3",
+     "transform": "flatten_host",
+     "url": "https://news.nova.test/2026/12/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-7-4",
+     "transform": "shorten_path",
+     "url": "https://news.nova.test/library-hours",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-8",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.nova.test/2026/12/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "LC2-8-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.nova.test/2026/12/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-8-1",
+     "transform": "deepen_path",
+     "url": "https://news.nova.test/content/archive/2026/2026/12/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-8-2",
+     "transform": "drop_query",
+     "url": "https://news.nova.test/2026/12/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-8-3",
+     "transform": "flatten_host",
+     "url": "https://news.nova.test/2026/12/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-8-4",
+     "transform": "shorten_path",
+     "url": "https://news.nova.test/bridge-repairs",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-9",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.maple.example/2026/12/annual-report",
+   "variants": [
+    {
+     "variant_id": "LC2-9-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.maple.example/2026/12/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-9-1",
+     "transform": "deepen_path",
+     "url": "https://news.maple.example/content/archive/2026/2026/12/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-9-2",
+     "transform": "drop_query",
+     "url": "https://news.maple.example/2026/12/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-9-3",
+     "transform": "flatten_host",
+     "url": "https://news.maple.example/2026/12/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-9-4",
+     "transform": "shorten_path",
+     "url": "https://news.maple.example/annual-report",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-10",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.nova.test/2026/12/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "LC2-10-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.nova.test/2026/12/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-10-1",
+     "transform": "deepen_path",
+     "url": "https://news.nova.test/content/archive/2026/2026/12/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-10-2",
+     "transform": "drop_query",
+     "url": "https://news.nova.test/2026/12/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-10-3",
+     "transform": "flatten_host",
+     "url": "https://news.nova.test/2026/12/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-10-4",
+     "transform": "shorten_path",
+     "url": "https://news.nova.test/bridge-repairs",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC2-11",
+   "family": "LC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.quarry.example/2026/12/school-board",
+   "variants": [
+    {
+     "variant_id": "LC2-11-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.news.quarry.example/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-11-1",
+     "transform": "deepen_path",
+     "url": "https://news.quarry.example/content/archive/2026/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-11-2",
+     "transform": "drop_query",
+     "url": "https://news.quarry.example/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-11-3",
+     "transform": "flatten_host",
+     "url": "https://news.quarry.example/2026/12/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC2-11-4",
+     "transform": "shorten_path",
+     "url": "https://news.quarry.example/school-board",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-0",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://cedar.test/products?id=211",
+   "variants": [
+    {
+     "variant_id": "LC3-0-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.cedar.test/products?id=211",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-0-1",
+     "transform": "deepen_path",
+     "url": "https://cedar.test/content/archive/2026/products?id=211",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-0-2",
+     "transform": "drop_query",
+     "url": "https://cedar.test/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-0-3",
+     "transform": "flatten_host",
+     "url": "https://cedar.test/products?id=211",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-0-4",
+     "transform": "shorten_path",
+     "url": "https://cedar.test/products?id=211",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-1",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://harbor.example/products?id=753",
+   "variants": [
+    {
+     "variant_id": "LC3-1-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.harbor.example/products?id=753",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-1-1",
+     "transform": "deepen_path",
+     "url": "https://harbor.example/content/archive/2026/products?id=753",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-1-2",
+     "transform": "drop_query",
+     "url": "https://harbor.example/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-1-3",
+     "transform": "flatten_host",
+     "url": "https://harbor.example/products?id=753",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-1-4",
+     "transform": "shorten_path",
+     "url": "https://harbor.example/products?id=753",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-2",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://atlas.example/products?id=280",
+   "variants": [
+    {
+     "variant_id": "LC3-2-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.atlas.example/products?id=280",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-2-1",
+     "transform": "deepen_path",
+     "url": "https://atlas.example/content/archive/2026/products?id=280",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-2-2",
+     "transform": "drop_query",
+     "url": "https://atlas.example/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-2-3",
+     "transform": "flatten_host",
+     "url": "https://atlas.example/products?id=280",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-2-4",
+     "transform": "shorten_path",
+     "url": "https://atlas.example/products?id=280",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-3",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://quarry.example/products?id=749",
+   "variants": [
+    {
+     "variant_id": "LC3-3-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.quarry.example/products?id=749",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-3-1",
+     "transform": "deepen_path",
+     "url": "https://quarry.example/content/archive/2026/products?id=749",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-3-2",
+     "transform": "drop_query",
+     "url": "https://quarry.example/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-3-3",
+     "transform": "flatten_host",
+     "url": "https://quarry.example/products?id=749",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-3-4",
+     "transform": "shorten_path",
+     "url": "https://quarry.example/products?id=749",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-4",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://harbor.test/products?id=452",
+   "variants": [
+    {
+     "variant_id": "LC3-4-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.harbor.test/products?id=452",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-4-1",
+     "transform": "deepen_path",
+     "url": "https://harbor.test/content/archive/2026/products?id=452",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-4-2",
+     "transform": "drop_query",
+     "url": "https://harbor.test/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-4-3",
+     "transform": "flatten_host",
+     "url": "https://harbor.test/products?id=452",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-4-4",
+     "transform": "shorten_path",
+     "url": "https://harbor.test/products?id=452",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-5",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://pixel.example/products?id=814",
+   "variants": [
+    {
+     "variant_id": "LC3-5-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.pixel.example/products?id=814",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-5-1",
+     "transform": "deepen_path",
+     "url": "https://pixel.example/content/archive/2026/products?id=814",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-5-2",
+     "transform": "drop_query",
+     "url": "https://pixel.example/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-5-3",
+     "transform": "flatten_host",
+     "url": "https://pixel.example/products?id=814",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-5-4",
+     "transform": "shorten_path",
+     "url": "https://pixel.example/products?id=814",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-6",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://cedar.test/products?id=250",
+   "variants": [
+    {
+     "variant_id": "LC3-6-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.cedar.test/products?id=250",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-6-1",
+     "transform": "deepen_path",
+     "url": "https://cedar.test/content/archive/2026/products?id=250",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-6-2",
+     "transform": "drop_query",
+     "url": "https://cedar.test/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-6-3",
+     "transform": "flatten_host",
+     "url": "https://cedar.test/products?id=250",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-6-4",
+     "transform": "shorten_path",
+     "url": "https://cedar.test/products?id=250",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-7",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://atlas.example/products?id=404",
+   "variants": [
+    {
+     "variant_id": "LC3-7-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.atlas.example/products?id=404",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-7-1",
+     "transform": "deepen_path",
+     "url": "https://atlas.example/content/archive/2026/products?id=404",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-7-2",
+     "transform": "drop_query",
+     "url": "https://atlas.example/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-7-3",
+     "transform": "flatten_host",
+     "url": "https://atlas.example/products?id=404",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-7-4",
+     "transform": "shorten_path",
+     "url": "https://atlas.example/products?id=404",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-8",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://lumen.example/products?id=636",
+   "variants": [
+    {
+     "variant_id": "LC3-8-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.lumen.example/products?id=636",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-8-1",
+     "transform": "deepen_path",
+     "url": "https://lumen.example/content/archive/2026/products?id=636",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-8-2",
+     "transform": "drop_query",
+     "url": "https://lumen.example/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-8-3",
+     "transform": "flatten_host",
+     "url": "https://lumen.example/products?id=636",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-8-4",
+     "transform": "shorten_path",
+     "url": "https://lumen.example/products?id=636",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-9",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://atlas.example/products?id=469",
+   "variants": [
+    {
+     "variant_id": "LC3-9-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.atlas.example/products?id=469",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-9-1",
+     "transform": "deepen_path",
+     "url": "https://atlas.example/content/archive/2026/products?id=469",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-9-2",
+     "transform": "drop_query",
+     "url": "https://atlas.example/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-9-3",
+     "transform": "flatten_host",
+     "url": "https://atlas.example/products?id=469",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-9-4",
+     "transform": "shorten_path",
+     "url": "https://atlas.example/products?id=469",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-10",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://acme.example/products?id=807",
+   "variants": [
+    {
+     "variant_id": "LC3-10-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.acme.example/products?id=807",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-10-1",
+     "transform": "deepen_path",
+     "url": "https://acme.example/content/archive/2026/products?id=807",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-10-2",
+     "transform": "drop_query",
+     "url": "https://acme.example/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-10-3",
+     "transform": "flatten_host",
+     "url": "https://acme.example/products?id=807",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-10-4",
+     "transform": "shorten_path",
+     "url": "https://acme.example/products?id=807",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC3-11",
+   "family": "LC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://orbit.test/products?id=792",
+   "variants": [
+    {
+     "variant_id": "LC3-11-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.orbit.test/products?id=792",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-11-1",
+     "transform": "deepen_path",
+     "url": "https://orbit.test/content/archive/2026/products?id=792",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-11-2",
+     "transform": "drop_query",
+     "url": "https://orbit.test/products",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-11-3",
+     "transform": "flatten_host",
+     "url": "https://orbit.test/products?id=792",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC3-11-4",
+     "transform": "shorten_path",
+     "url": "https://orbit.test/products?id=792",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-0",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.lumen.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-0-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.lumen.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-0-1",
+     "transform": "deepen_path",
+     "url": "https://shop.lumen.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-0-2",
+     "transform": "drop_query",
+     "url": "https://shop.lumen.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-0-3",
+     "transform": "flatten_host",
+     "url": "https://shop.lumen.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-0-4",
+     "transform": "shorten_path",
+     "url": "https://shop.lumen.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-1",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.river.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-1-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.river.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-1-1",
+     "transform": "deepen_path",
+     "url": "https://shop.river.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-1-2",
+     "transform": "drop_query",
+     "url": "https://shop.river.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-1-3",
+     "transform": "flatten_host",
+     "url": "https://shop.river.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-1-4",
+     "transform": "shorten_path",
+     "url": "https://shop.river.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-2",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.nova.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-2-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.nova.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-2-1",
+     "transform": "deepen_path",
+     "url": "https://shop.nova.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-2-2",
+     "transform": "drop_query",
+     "url": "https://shop.nova.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-2-3",
+     "transform": "flatten_host",
+     "url": "https://shop.nova.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-2-4",
+     "transform": "shorten_path",
+     "url": "https://shop.nova.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-3",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.pixel.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-3-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.pixel.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-3-1",
+     "transform": "deepen_path",
+     "url": "https://shop.pixel.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-3-2",
+     "transform": "drop_query",
+     "url": "https://shop.pixel.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-3-3",
+     "transform": "flatten_host",
+     "url": "https://shop.pixel.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-3-4",
+     "transform": "shorten_path",
+     "url": "https://shop.pixel.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-4",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.nova.test/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-4-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.nova.test/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-4-1",
+     "transform": "deepen_path",
+     "url": "https://shop.nova.test/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-4-2",
+     "transform": "drop_query",
+     "url": "https://shop.nova.test/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-4-3",
+     "transform": "flatten_host",
+     "url": "https://shop.nova.test/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-4-4",
+     "transform": "shorten_path",
+     "url": "https://shop.nova.test/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-5",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.orbit.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-5-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-5-1",
+     "transform": "deepen_path",
+     "url": "https://shop.orbit.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-5-2",
+     "transform": "drop_query",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-5-3",
+     "transform": "flatten_host",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-5-4",
+     "transform": "shorten_path",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-6",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.river.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-6-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.river.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-6-1",
+     "transform": "deepen_path",
+     "url": "https://shop.river.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-6-2",
+     "transform": "drop_query",
+     "url": "https://shop.river.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-6-3",
+     "transform": "flatten_host",
+     "url": "https://shop.river.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-6-4",
+     "transform": "shorten_path",
+     "url": "https://shop.river.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-7",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.harbor.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-7-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.harbor.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-7-1",
+     "transform": "deepen_path",
+     "url": "https://shop.harbor.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-7-2",
+     "transform": "drop_query",
+     "url": "https://shop.harbor.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-7-3",
+     "transform": "flatten_host",
+     "url": "https://shop.harbor.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-7-4",
+     "transform": "shorten_path",
+     "url": "https://shop.harbor.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-8",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.orbit.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-8-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-8-1",
+     "transform": "deepen_path",
+     "url": "https://shop.orbit.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-8-2",
+     "transform": "drop_query",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-8-3",
+     "transform": "flatten_host",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-8-4",
+     "transform": "shorten_path",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-9",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.orbit.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-9-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-9-1",
+     "transform": "deepen_path",
+     "url": "https://shop.orbit.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-9-2",
+     "transform": "drop_query",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-9-3",
+     "transform": "flatten_host",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-9-4",
+     "transform": "shorten_path",
+     "url": "https://shop.orbit.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-10",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.pixel.example/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-10-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.pixel.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-10-1",
+     "transform": "deepen_path",
+     "url": "https://shop.pixel.example/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-10-2",
+     "transform": "drop_query",
+     "url": "https://shop.pixel.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-10-3",
+     "transform": "flatten_host",
+     "url": "https://shop.pixel.example/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-10-4",
+     "transform": "shorten_path",
+     "url": "https://shop.pixel.example/cart",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "LC4-11",
+   "family": "LC4",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://shop.pixel.test/cart",
+   "variants": [
+    {
+     "variant_id": "LC4-11-0",
+     "transform": "add_subdomains",
+     "url": "https://cdn.static.shop.pixel.test/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-11-1",
+     "transform": "deepen_path",
+     "url": "https://shop.pixel.test/content/archive/2026/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-11-2",
+     "transform": "drop_query",
+     "url": "https://shop.pixel.test/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-11-3",
+     "transform": "flatten_host",
+     "url": "https://shop.pixel.test/cart",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "LC4-11-4",
+     "transform": "shorten_path",
+     "url": "https://shop.pixel.test/cart",
+     "invariant": "none"
+    }
+   ]
+  }
+ ]
+}

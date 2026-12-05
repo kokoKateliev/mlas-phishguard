@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { api, type ErrorResponse, type ModelInfo, type PredictResponse } from "@/api/client";
+import { api, groupModels, type ErrorResponse, type ModelInfo, type PredictResponse } from "@/api/client";
 
 const MAX_URL_LENGTH = 4096;
 
@@ -47,7 +47,14 @@ export function Scanner() {
     const res = await api.models();
     if (res.ok) {
       setModels({ status: "ready", models: res.data.models });
-      setModelId((current) => current || res.data.models.find((m) => m.available)?.configuration_id || "");
+      setModelId(
+        (current) =>
+          current ||
+          groupModels(res.data.models)
+            .flatMap((g) => g.models)
+            .find((m) => m.available)?.configuration_id ||
+          "",
+      );
     } else if (res.kind === "backend_unavailable") {
       setModels({ status: "backend_unavailable" });
     } else {
@@ -134,11 +141,15 @@ export function Scanner() {
                 onChange={(e) => setModelId(e.target.value)}
                 className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
               >
-                {models.models.map((m) => (
-                  <option key={m.configuration_id} value={m.configuration_id} disabled={!m.available}>
-                    {m.label}
-                    {m.available ? "" : " (unavailable)"}
-                  </option>
+                {groupModels(models.models).map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.models.map((m) => (
+                      <option key={m.configuration_id} value={m.configuration_id} disabled={!m.available}>
+                        {m.label}
+                        {m.available ? "" : " (unavailable)"}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             ) : (

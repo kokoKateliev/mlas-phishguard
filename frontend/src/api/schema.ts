@@ -89,6 +89,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lab/suites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab Suites */
+        get: operations["lab_suites_api_v1_lab_suites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lab/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab Runs */
+        get: operations["lab_runs_api_v1_lab_runs_get"];
+        put?: never;
+        /** Lab Run */
+        post: operations["lab_run_api_v1_lab_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lab/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab Get Run */
+        get: operations["lab_get_run_api_v1_lab_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lab/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab Summary */
+        get: operations["lab_summary_api_v1_lab_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -430,6 +499,366 @@ export interface components {
              */
             mock_mode: boolean;
         };
+        /** LabASR */
+        LabASR: {
+            /**
+             * Eligible
+             * @description Scenario-phishing originals the model detected.
+             */
+            eligible: number;
+            /**
+             * Evaded
+             * @description Eligible originals with at least one valid variant scored below the threshold.
+             */
+            evaded: number;
+            value: components["schemas"]["Metric"];
+        };
+        /** LabCleanMetrics */
+        LabCleanMetrics: {
+            precision: components["schemas"]["Metric"];
+            recall: components["schemas"]["Metric"];
+            f1: components["schemas"]["Metric"];
+            mcc: components["schemas"]["Metric"];
+            fpr: components["schemas"]["Metric"];
+            roc_auc?: components["schemas"]["Metric"] | null;
+            average_precision?: components["schemas"]["Metric"] | null;
+        };
+        /** LabCleanTest */
+        LabCleanTest: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Split Id */
+            split_id: string;
+            /**
+             * Partition
+             * @constant
+             */
+            partition: "test";
+            /** Rows */
+            rows: number;
+            /** Operating Point */
+            operating_point: string;
+            /** Metrics */
+            metrics: {
+                [key: string]: components["schemas"]["LabCleanMetrics"];
+            };
+        };
+        /** LabControls */
+        LabControls: {
+            /** Variants */
+            variants: number;
+            /** False Positives */
+            false_positives: number;
+            fp_rate: components["schemas"]["Metric"];
+        };
+        /** LabExample */
+        LabExample: {
+            /** Parent Id */
+            parent_id: string;
+            /** Transform */
+            transform: string;
+            /** Original */
+            original: string;
+            /** Variant */
+            variant: string;
+            /** Original Score */
+            original_score: number;
+            /** Variant Score */
+            variant_score: number;
+        };
+        /** LabInvariance */
+        LabInvariance: {
+            /** Checked */
+            checked: number;
+            /** Violations */
+            violations: number;
+            violation_rate: components["schemas"]["Metric"];
+            /** Decision Changes */
+            decision_changes: number;
+            /** Tolerance */
+            tolerance: number;
+        };
+        /** LabModelResult */
+        LabModelResult: {
+            /** Configuration Id */
+            configuration_id: string;
+            /** Label */
+            label: string;
+            /** Version */
+            version?: string | null;
+            /** Normalization */
+            normalization: string;
+            /** Defense */
+            defense: {
+                [key: string]: unknown;
+            };
+            /** Threshold */
+            threshold: number;
+            /** Query Count */
+            query_count: number;
+            originals: components["schemas"]["LabOriginals"];
+            /** Variants */
+            variants: number;
+            /** Flips */
+            flips: number;
+            flip_rate: components["schemas"]["Metric"];
+            score_delta?: components["schemas"]["LabScoreDelta"] | null;
+            asr: components["schemas"]["LabASR"];
+            invariance?: components["schemas"]["LabInvariance"] | null;
+            controls: components["schemas"]["LabControls"];
+            /** Per Transform */
+            per_transform: components["schemas"]["LabTransform"][];
+            /** Evasion Examples */
+            evasion_examples: components["schemas"]["LabExample"][];
+        };
+        /** LabOriginals */
+        LabOriginals: {
+            /** Scenario Phishing */
+            scenario_phishing: number;
+            /** Detected */
+            detected: number;
+            detection_rate: components["schemas"]["Metric"];
+            /** Controls */
+            controls: number;
+            /** Control False Positives */
+            control_false_positives: number;
+        };
+        /** LabRun */
+        LabRun: {
+            /** Run Id */
+            run_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cli" | "api";
+            /**
+             * Synthetic
+             * @constant
+             */
+            synthetic: true;
+            /** Banner */
+            banner: string;
+            suite: components["schemas"]["LabSuiteRef"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "complete" | "incomplete" | "failed";
+            /** Incomplete Reason */
+            incomplete_reason?: string | null;
+            /**
+             * Comparable
+             * @description False for incomplete or failed runs; they are excluded from comparisons.
+             */
+            comparable: boolean;
+            /** Started At Utc */
+            started_at_utc: string;
+            /** Elapsed Seconds */
+            elapsed_seconds: number;
+            /** Deadline Seconds */
+            deadline_seconds: number;
+            /** Budget */
+            budget: {
+                [key: string]: number;
+            };
+            /** Originals Evaluated */
+            originals_evaluated: number;
+            /** Variants Valid */
+            variants_valid: number;
+            /** Variants Invalid */
+            variants_invalid: {
+                [key: string]: number;
+            };
+            /** Models */
+            models: components["schemas"]["LabModelResult"][];
+        };
+        /** LabRunList */
+        LabRunList: {
+            /** Runs */
+            runs: components["schemas"]["LabRunSummary"][];
+        };
+        /** LabRunRequest */
+        LabRunRequest: {
+            /** Suite Id */
+            suite_id: string;
+            /** Configuration Ids */
+            configuration_ids: string[];
+        };
+        /** LabRunSummary */
+        LabRunSummary: {
+            /** Run Id */
+            run_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cli" | "api";
+            /** Suite Id */
+            suite_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "complete" | "incomplete" | "failed";
+            /** Started At Utc */
+            started_at_utc: string;
+            /** Configuration Ids */
+            configuration_ids: string[];
+        };
+        /** LabScoreDelta */
+        LabScoreDelta: {
+            /** Mean */
+            mean: number;
+            /** Median */
+            median: number;
+            /** Mean Abs */
+            mean_abs: number;
+            /** P95 Abs */
+            p95_abs: number;
+            /** Min */
+            min: number;
+            /** Max */
+            max: number;
+        };
+        /** LabSuite */
+        LabSuite: {
+            /** Suite Id */
+            suite_id: string;
+            /** Version */
+            version: string;
+            /** Description */
+            description: string;
+            /**
+             * Originals
+             * @description Originals in the eval partition (what a run measures).
+             */
+            originals: number;
+            /** Variants */
+            variants: number;
+            /** Scenario Phishing */
+            scenario_phishing: number;
+            /** Controls */
+            controls: number;
+            /** Max Originals */
+            max_originals: number;
+            /** Max Variants Per Original */
+            max_variants_per_original: number;
+            /** Sha256 */
+            sha256: string;
+            /**
+             * Synthetic
+             * @default true
+             * @constant
+             */
+            synthetic: true;
+        };
+        /** LabSuiteList */
+        LabSuiteList: {
+            /** Suites */
+            suites: components["schemas"]["LabSuite"][];
+            /** Banner */
+            banner: string;
+            /** Deadline Seconds */
+            deadline_seconds: number;
+        };
+        /** LabSuiteRef */
+        LabSuiteRef: {
+            /** Suite Id */
+            suite_id: string;
+            /** Version */
+            version: string;
+            /** Description */
+            description: string;
+            /** Sha256 */
+            sha256: string;
+            /** Seed */
+            seed: number;
+            /** Fictional Brand Token */
+            fictional_brand_token?: string | null;
+        };
+        /** LabSummary */
+        LabSummary: {
+            /** Generated At Utc */
+            generated_at_utc: string;
+            /**
+             * Synthetic
+             * @constant
+             */
+            synthetic: true;
+            /** Banner */
+            banner: string;
+            /** Configuration Ids */
+            configuration_ids: string[];
+            /** Models */
+            models: {
+                [key: string]: components["schemas"]["LabSummaryModelInfo"];
+            };
+            clean_test: components["schemas"]["LabCleanTest"];
+            /** Suites */
+            suites: components["schemas"]["LabSummarySuite"][];
+        };
+        /** LabSummaryModel */
+        LabSummaryModel: {
+            /** Configuration Id */
+            configuration_id: string;
+            detection_rate: components["schemas"]["Metric"];
+            flip_rate: components["schemas"]["Metric"];
+            asr: components["schemas"]["LabASR"];
+            invariance?: components["schemas"]["LabInvariance"] | null;
+            controls: components["schemas"]["LabControls"];
+            score_delta?: components["schemas"]["LabScoreDelta"] | null;
+            /** Query Count */
+            query_count: number;
+        };
+        /** LabSummaryModelInfo */
+        LabSummaryModelInfo: {
+            /** Label */
+            label: string;
+            /** Version */
+            version?: string | null;
+            /** Normalization */
+            normalization: string;
+            /** Defense */
+            defense: {
+                [key: string]: unknown;
+            };
+            /** Feature Set */
+            feature_set: string;
+        };
+        /** LabSummarySuite */
+        LabSummarySuite: {
+            /** Suite Id */
+            suite_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "complete" | "incomplete" | "failed";
+            /** Comparable */
+            comparable: boolean;
+            /** Models */
+            models: components["schemas"]["LabSummaryModel"][];
+        };
+        /** LabTransform */
+        LabTransform: {
+            /** Transform */
+            transform: string;
+            /** N */
+            n: number;
+            /** Flips */
+            flips: number;
+            flip_rate: components["schemas"]["Metric"];
+            /** Mean Delta */
+            mean_delta: number;
+            /** Eligible */
+            eligible: number;
+            /** Evasions */
+            evasions: number;
+            evasion_rate: components["schemas"]["Metric"];
+        };
         /** Metric */
         Metric: {
             /**
@@ -471,6 +900,23 @@ export interface components {
             threshold: number;
             /** Feature Schema Version */
             feature_schema_version: string;
+            /**
+             * Feature Set
+             * @default full
+             */
+            feature_set: string;
+            /**
+             * Normalization
+             * @description URL normalization applied before feature extraction.
+             * @default none
+             */
+            normalization: string;
+            /**
+             * Defense
+             * @default none
+             * @enum {string}
+             */
+            defense: "none" | "normalization" | "augmentation";
             /** Available */
             available: boolean;
             /** Unavailable Reason */
@@ -816,6 +1262,193 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lab_suites_api_v1_lab_suites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSuiteList"];
+                };
+            };
+        };
+    };
+    lab_runs_api_v1_lab_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRunList"];
+                };
+            };
+        };
+    };
+    lab_run_api_v1_lab_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRun"];
+                };
+            };
+            /** @description Unknown suite or model configuration */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another lab run is in progress */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request or budget exceeded */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Lab run failed (recorded) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Model unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Lab run passed its deadline (saved as incomplete) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    lab_get_run_api_v1_lab_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRun"];
+                };
+            };
+            /** @description Unknown run */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lab_summary_api_v1_lab_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSummary"];
+                };
+            };
+            /** @description No lab summary yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

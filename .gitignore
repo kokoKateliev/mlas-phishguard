@@ -246,3 +246,6 @@ npm-debug.log*
 
 # Models are rebuilt by `make train`; only manifests are committed
 /artifacts/models/**/*.joblib
+
+# Lab runs started from the API (M4); CLI runs and the summary are committed
+/artifacts/lab/api-runs/

@@ -38,6 +38,9 @@ class ModelInfo(BaseModel):
     version: str
     threshold: float
     feature_schema_version: str
+    feature_set: str = "full"
+    normalization: str = Field(default="none", description="URL normalization applied before feature extraction.")
+    defense: Literal["none", "normalization", "augmentation"] = "none"
     available: bool
     unavailable_reason: str | None = None
     calibrated: bool
@@ -308,3 +311,204 @@ class Evaluation(BaseModel):
     openphish: OpenPhishResult
     predictions_file: str
     predictions_sha256: str
+
+
+# ------------------------------------------------------------------ lab (M4)
+
+class LabSuite(BaseModel):
+    suite_id: str
+    version: str
+    description: str
+    originals: int = Field(description="Originals in the eval partition (what a run measures).")
+    variants: int
+    scenario_phishing: int
+    controls: int
+    max_originals: int
+    max_variants_per_original: int
+    sha256: str
+    synthetic: Literal[True] = True
+
+
+class LabSuiteList(BaseModel):
+    suites: list[LabSuite]
+    banner: str
+    deadline_seconds: float
+
+
+class LabRunRequest(BaseModel):
+    suite_id: str = Field(max_length=64)
+    configuration_ids: list[str] = Field(min_length=1, max_length=6)
+
+
+class LabScoreDelta(BaseModel):
+    mean: float
+    median: float
+    mean_abs: float
+    p95_abs: float
+    min: float
+    max: float
+
+
+class LabOriginals(BaseModel):
+    scenario_phishing: int
+    detected: int
+    detection_rate: Metric
+    controls: int
+    control_false_positives: int
+
+
+class LabASR(BaseModel):
+    eligible: int = Field(description="Scenario-phishing originals the model detected.")
+    evaded: int = Field(description="Eligible originals with at least one valid variant scored below the threshold.")
+    value: Metric
+
+
+class LabInvariance(BaseModel):
+    checked: int
+    violations: int
+    violation_rate: Metric
+    decision_changes: int
+    tolerance: float
+
+
+class LabControls(BaseModel):
+    variants: int
+    false_positives: int
+    fp_rate: Metric
+
+
+class LabTransform(BaseModel):
+    transform: str
+    n: int
+    flips: int
+    flip_rate: Metric
+    mean_delta: float
+    eligible: int
+    evasions: int
+    evasion_rate: Metric
+
+
+class LabExample(BaseModel):
+    parent_id: str
+    transform: str
+    original: str
+    variant: str
+    original_score: float
+    variant_score: float
+
+
+class LabModelResult(BaseModel):
+    configuration_id: str
+    label: str
+    version: str | None = None
+    normalization: str
+    defense: dict
+    threshold: float
+    query_count: int
+    originals: LabOriginals
+    variants: int
+    flips: int
+    flip_rate: Metric
+    score_delta: LabScoreDelta | None = None
+    asr: LabASR
+    invariance: LabInvariance | None = None
+    controls: LabControls
+    per_transform: list[LabTransform]
+    evasion_examples: list[LabExample]
+
+
+class LabSuiteRef(BaseModel):
+    suite_id: str
+    version: str
+    description: str
+    sha256: str
+    seed: int
+    fictional_brand_token: str | None = None
+
+
+class LabRun(BaseModel):
+    run_id: str
+    kind: Literal["cli", "api"]
+    synthetic: Literal[True]
+    banner: str
+    suite: LabSuiteRef
+    status: Literal["complete", "incomplete", "failed"]
+    incomplete_reason: str | None = None
+    comparable: bool = Field(description="False for incomplete or failed runs; they are excluded from comparisons.")
+    started_at_utc: str
+    elapsed_seconds: float
+    deadline_seconds: float
+    budget: dict[str, int]
+    originals_evaluated: int
+    variants_valid: int
+    variants_invalid: dict[str, int]
+    models: list[LabModelResult]
+
+
+class LabRunSummary(BaseModel):
+    run_id: str
+    kind: Literal["cli", "api"]
+    suite_id: str
+    status: Literal["complete", "incomplete", "failed"]
+    started_at_utc: str
+    configuration_ids: list[str]
+
+
+class LabRunList(BaseModel):
+    runs: list[LabRunSummary]
+
+
+class LabSummaryModel(BaseModel):
+    configuration_id: str
+    detection_rate: Metric
+    flip_rate: Metric
+    asr: LabASR
+    invariance: LabInvariance | None = None
+    controls: LabControls
+    score_delta: LabScoreDelta | None = None
+    query_count: int
+
+
+class LabSummarySuite(BaseModel):
+    suite_id: str
+    run_id: str
+    status: Literal["complete", "incomplete", "failed"]
+    comparable: bool
+    models: list[LabSummaryModel]
+
+
+class LabCleanMetrics(BaseModel):
+    precision: Metric
+    recall: Metric
+    f1: Metric
+    mcc: Metric
+    fpr: Metric
+    roc_auc: Metric | None = None
+    average_precision: Metric | None = None
+
+
+class LabCleanTest(BaseModel):
+    dataset_id: str
+    split_id: str
+    partition: Literal["test"]
+    rows: int
+    operating_point: str
+    metrics: dict[str, LabCleanMetrics]
+
+
+class LabSummaryModelInfo(BaseModel):
+    label: str
+    version: str | None = None
+    normalization: str
+    defense: dict
+    feature_set: str
+
+
+class LabSummary(BaseModel):
+    generated_at_utc: str
+    synthetic: Literal[True]
+    banner: str
+    configuration_ids: list[str]
+    models: dict[str, LabSummaryModelInfo]
+    clean_test: LabCleanTest
+    suites: list[LabSummarySuite]

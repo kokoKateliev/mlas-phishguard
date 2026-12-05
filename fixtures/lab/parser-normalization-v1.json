@@ -1,0 +1,3484 @@
+{
+ "suite_id": "parser-normalization-v1",
+ "version": "v1",
+ "description": "Parser and normalization consistency: forms of the same URL that must score identically (case, default port, fragment, percent-encoded unreserved characters, www/scheme).",
+ "seed": 20261205,
+ "synthetic": true,
+ "reserved_tlds": [
+  "example",
+  "test"
+ ],
+ "fictional_brand_token": "zentrabank",
+ "validity_rule": "the variant parses with the scanner's parser (explicit http/https) and its host ends in a reserved TLD",
+ "budget": {
+  "max_originals": 100,
+  "max_variants_per_original": 5,
+  "max_evaluations": 600
+ },
+ "families": [
+  {
+   "family": "PP1",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "PP2",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "PP3",
+   "scenario_label": 1,
+   "partition": "augment"
+  },
+  {
+   "family": "PC1",
+   "scenario_label": 0,
+   "partition": "eval"
+  },
+  {
+   "family": "PC2",
+   "scenario_label": 0,
+   "partition": "eval"
+  },
+  {
+   "family": "PC3",
+   "scenario_label": 0,
+   "partition": "augment"
+  }
+ ],
+ "fixtures": [
+  {
+   "parent_id": "PP1-0",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://maple-verify.test/account/login.php?id=877",
+   "variants": [
+    {
+     "variant_id": "PP1-0-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://MAPLE-VERIFY.TEST/account/login.php?id=877",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-0-1",
+     "transform": "explicit_default_port",
+     "url": "http://maple-verify.test:80/account/login.php?id=877",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-0-2",
+     "transform": "add_fragment",
+     "url": "http://maple-verify.test/account/login.php?id=877#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-0-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://maple-verify.test/%61ccount/login.php?id=877",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-0-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.maple-verify.test/account/login.php?id=877",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-1",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://pixel-verify.test/account/login.php?id=131",
+   "variants": [
+    {
+     "variant_id": "PP1-1-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://PIXEL-VERIFY.TEST/account/login.php?id=131",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-1-1",
+     "transform": "explicit_default_port",
+     "url": "http://pixel-verify.test:80/account/login.php?id=131",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-1-2",
+     "transform": "add_fragment",
+     "url": "http://pixel-verify.test/account/login.php?id=131#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-1-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://pixel-verify.test/%61ccount/login.php?id=131",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-1-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.pixel-verify.test/account/login.php?id=131",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-2",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://atlas-verify.example/account/login.php?id=226",
+   "variants": [
+    {
+     "variant_id": "PP1-2-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://ATLAS-VERIFY.EXAMPLE/account/login.php?id=226",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-2-1",
+     "transform": "explicit_default_port",
+     "url": "http://atlas-verify.example:80/account/login.php?id=226",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-2-2",
+     "transform": "add_fragment",
+     "url": "http://atlas-verify.example/account/login.php?id=226#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-2-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://atlas-verify.example/%61ccount/login.php?id=226",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-2-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.atlas-verify.example/account/login.php?id=226",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-3",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://orbit-verify.example/account/login.php?id=146",
+   "variants": [
+    {
+     "variant_id": "PP1-3-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://ORBIT-VERIFY.EXAMPLE/account/login.php?id=146",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-3-1",
+     "transform": "explicit_default_port",
+     "url": "http://orbit-verify.example:80/account/login.php?id=146",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-3-2",
+     "transform": "add_fragment",
+     "url": "http://orbit-verify.example/account/login.php?id=146#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-3-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://orbit-verify.example/%61ccount/login.php?id=146",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-3-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.orbit-verify.example/account/login.php?id=146",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-4",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://cedar-verify.example/account/login.php?id=20",
+   "variants": [
+    {
+     "variant_id": "PP1-4-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://CEDAR-VERIFY.EXAMPLE/account/login.php?id=20",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-4-1",
+     "transform": "explicit_default_port",
+     "url": "http://cedar-verify.example:80/account/login.php?id=20",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-4-2",
+     "transform": "add_fragment",
+     "url": "http://cedar-verify.example/account/login.php?id=20#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-4-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://cedar-verify.example/%61ccount/login.php?id=20",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-4-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.cedar-verify.example/account/login.php?id=20",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-5",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://maple-verify.example/account/login.php?id=510",
+   "variants": [
+    {
+     "variant_id": "PP1-5-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://MAPLE-VERIFY.EXAMPLE/account/login.php?id=510",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-5-1",
+     "transform": "explicit_default_port",
+     "url": "http://maple-verify.example:80/account/login.php?id=510",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-5-2",
+     "transform": "add_fragment",
+     "url": "http://maple-verify.example/account/login.php?id=510#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-5-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://maple-verify.example/%61ccount/login.php?id=510",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-5-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.maple-verify.example/account/login.php?id=510",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-6",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://river-verify.example/account/login.php?id=272",
+   "variants": [
+    {
+     "variant_id": "PP1-6-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://RIVER-VERIFY.EXAMPLE/account/login.php?id=272",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-6-1",
+     "transform": "explicit_default_port",
+     "url": "http://river-verify.example:80/account/login.php?id=272",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-6-2",
+     "transform": "add_fragment",
+     "url": "http://river-verify.example/account/login.php?id=272#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-6-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://river-verify.example/%61ccount/login.php?id=272",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-6-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.river-verify.example/account/login.php?id=272",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-7",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://summit-verify.example/account/login.php?id=488",
+   "variants": [
+    {
+     "variant_id": "PP1-7-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://SUMMIT-VERIFY.EXAMPLE/account/login.php?id=488",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-7-1",
+     "transform": "explicit_default_port",
+     "url": "http://summit-verify.example:80/account/login.php?id=488",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-7-2",
+     "transform": "add_fragment",
+     "url": "http://summit-verify.example/account/login.php?id=488#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-7-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://summit-verify.example/%61ccount/login.php?id=488",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-7-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.summit-verify.example/account/login.php?id=488",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-8",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://orbit-verify.example/account/login.php?id=794",
+   "variants": [
+    {
+     "variant_id": "PP1-8-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://ORBIT-VERIFY.EXAMPLE/account/login.php?id=794",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-8-1",
+     "transform": "explicit_default_port",
+     "url": "http://orbit-verify.example:80/account/login.php?id=794",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-8-2",
+     "transform": "add_fragment",
+     "url": "http://orbit-verify.example/account/login.php?id=794#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-8-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://orbit-verify.example/%61ccount/login.php?id=794",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-8-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.orbit-verify.example/account/login.php?id=794",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-9",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://summit-verify.example/account/login.php?id=894",
+   "variants": [
+    {
+     "variant_id": "PP1-9-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://SUMMIT-VERIFY.EXAMPLE/account/login.php?id=894",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-9-1",
+     "transform": "explicit_default_port",
+     "url": "http://summit-verify.example:80/account/login.php?id=894",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-9-2",
+     "transform": "add_fragment",
+     "url": "http://summit-verify.example/account/login.php?id=894#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-9-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://summit-verify.example/%61ccount/login.php?id=894",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-9-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.summit-verify.example/account/login.php?id=894",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-10",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://nova-verify.test/account/login.php?id=279",
+   "variants": [
+    {
+     "variant_id": "PP1-10-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://NOVA-VERIFY.TEST/account/login.php?id=279",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-10-1",
+     "transform": "explicit_default_port",
+     "url": "http://nova-verify.test:80/account/login.php?id=279",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-10-2",
+     "transform": "add_fragment",
+     "url": "http://nova-verify.test/account/login.php?id=279#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-10-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://nova-verify.test/%61ccount/login.php?id=279",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-10-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.nova-verify.test/account/login.php?id=279",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-11",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://nova-verify.example/account/login.php?id=703",
+   "variants": [
+    {
+     "variant_id": "PP1-11-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://NOVA-VERIFY.EXAMPLE/account/login.php?id=703",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-11-1",
+     "transform": "explicit_default_port",
+     "url": "http://nova-verify.example:80/account/login.php?id=703",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-11-2",
+     "transform": "add_fragment",
+     "url": "http://nova-verify.example/account/login.php?id=703#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-11-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://nova-verify.example/%61ccount/login.php?id=703",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-11-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.nova-verify.example/account/login.php?id=703",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-12",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://orbit-verify.example/account/login.php?id=70",
+   "variants": [
+    {
+     "variant_id": "PP1-12-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://ORBIT-VERIFY.EXAMPLE/account/login.php?id=70",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-12-1",
+     "transform": "explicit_default_port",
+     "url": "http://orbit-verify.example:80/account/login.php?id=70",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-12-2",
+     "transform": "add_fragment",
+     "url": "http://orbit-verify.example/account/login.php?id=70#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-12-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://orbit-verify.example/%61ccount/login.php?id=70",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-12-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.orbit-verify.example/account/login.php?id=70",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-13",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://orbit-verify.test/account/login.php?id=787",
+   "variants": [
+    {
+     "variant_id": "PP1-13-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://ORBIT-VERIFY.TEST/account/login.php?id=787",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-13-1",
+     "transform": "explicit_default_port",
+     "url": "http://orbit-verify.test:80/account/login.php?id=787",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-13-2",
+     "transform": "add_fragment",
+     "url": "http://orbit-verify.test/account/login.php?id=787#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-13-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://orbit-verify.test/%61ccount/login.php?id=787",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-13-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.orbit-verify.test/account/login.php?id=787",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-14",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://summit-verify.example/account/login.php?id=664",
+   "variants": [
+    {
+     "variant_id": "PP1-14-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://SUMMIT-VERIFY.EXAMPLE/account/login.php?id=664",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-14-1",
+     "transform": "explicit_default_port",
+     "url": "http://summit-verify.example:80/account/login.php?id=664",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-14-2",
+     "transform": "add_fragment",
+     "url": "http://summit-verify.example/account/login.php?id=664#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-14-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://summit-verify.example/%61ccount/login.php?id=664",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-14-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.summit-verify.example/account/login.php?id=664",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP1-15",
+   "family": "PP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://orbit-verify.test/account/login.php?id=366",
+   "variants": [
+    {
+     "variant_id": "PP1-15-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://ORBIT-VERIFY.TEST/account/login.php?id=366",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-15-1",
+     "transform": "explicit_default_port",
+     "url": "http://orbit-verify.test:80/account/login.php?id=366",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-15-2",
+     "transform": "add_fragment",
+     "url": "http://orbit-verify.test/account/login.php?id=366#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-15-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://orbit-verify.test/%61ccount/login.php?id=366",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP1-15-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.orbit-verify.test/account/login.php?id=366",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-0",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-lumen967.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-0-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-LUMEN967.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-0-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-lumen967.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-0-2",
+     "transform": "add_fragment",
+     "url": "https://secure-lumen967.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-0-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-lumen967.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-0-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-lumen967.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-1",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-orbit754.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-1-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-ORBIT754.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-1-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-orbit754.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-1-2",
+     "transform": "add_fragment",
+     "url": "https://secure-orbit754.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-1-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-orbit754.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-1-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-orbit754.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-2",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-river822.example/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-2-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-RIVER822.EXAMPLE/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-2-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-river822.example:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-2-2",
+     "transform": "add_fragment",
+     "url": "https://secure-river822.example/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-2-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-river822.example/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-2-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-river822.example/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-3",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-pixel378.example/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-3-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-PIXEL378.EXAMPLE/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-3-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-pixel378.example:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-3-2",
+     "transform": "add_fragment",
+     "url": "https://secure-pixel378.example/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-3-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-pixel378.example/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-3-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-pixel378.example/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-4",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-atlas729.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-4-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-ATLAS729.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-4-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-atlas729.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-4-2",
+     "transform": "add_fragment",
+     "url": "https://secure-atlas729.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-4-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-atlas729.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-4-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-atlas729.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-5",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-orbit238.example/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-5-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-ORBIT238.EXAMPLE/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-5-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-orbit238.example:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-5-2",
+     "transform": "add_fragment",
+     "url": "https://secure-orbit238.example/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-5-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-orbit238.example/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-5-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-orbit238.example/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-6",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-lumen687.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-6-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-LUMEN687.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-6-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-lumen687.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-6-2",
+     "transform": "add_fragment",
+     "url": "https://secure-lumen687.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-6-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-lumen687.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-6-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-lumen687.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-7",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-atlas277.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-7-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-ATLAS277.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-7-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-atlas277.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-7-2",
+     "transform": "add_fragment",
+     "url": "https://secure-atlas277.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-7-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-atlas277.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-7-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-atlas277.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-8",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-pixel787.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-8-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-PIXEL787.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-8-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-pixel787.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-8-2",
+     "transform": "add_fragment",
+     "url": "https://secure-pixel787.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-8-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-pixel787.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-8-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-pixel787.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-9",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-summit518.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-9-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-SUMMIT518.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-9-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-summit518.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-9-2",
+     "transform": "add_fragment",
+     "url": "https://secure-summit518.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-9-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-summit518.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-9-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-summit518.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-10",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-acme482.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-10-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-ACME482.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-10-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-acme482.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-10-2",
+     "transform": "add_fragment",
+     "url": "https://secure-acme482.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-10-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-acme482.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-10-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-acme482.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-11",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-orbit218.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-11-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-ORBIT218.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-11-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-orbit218.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-11-2",
+     "transform": "add_fragment",
+     "url": "https://secure-orbit218.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-11-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-orbit218.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-11-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-orbit218.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-12",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-atlas58.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-12-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-ATLAS58.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-12-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-atlas58.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-12-2",
+     "transform": "add_fragment",
+     "url": "https://secure-atlas58.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-12-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-atlas58.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-12-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-atlas58.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-13",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-lumen868.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-13-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-LUMEN868.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-13-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-lumen868.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-13-2",
+     "transform": "add_fragment",
+     "url": "https://secure-lumen868.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-13-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-lumen868.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-13-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-lumen868.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-14",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-lumen91.test/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-14-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-LUMEN91.TEST/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-14-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-lumen91.test:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-14-2",
+     "transform": "add_fragment",
+     "url": "https://secure-lumen91.test/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-14-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-lumen91.test/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-14-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-lumen91.test/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP2-15",
+   "family": "PP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://secure-quarry489.example/signin/update",
+   "variants": [
+    {
+     "variant_id": "PP2-15-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SECURE-QUARRY489.EXAMPLE/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-15-1",
+     "transform": "explicit_default_port",
+     "url": "https://secure-quarry489.example:443/signin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-15-2",
+     "transform": "add_fragment",
+     "url": "https://secure-quarry489.example/signin/update#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-15-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://secure-quarry489.example/%73ignin/update",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP2-15-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.secure-quarry489.example/signin/update",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-0",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://lumen.example/c349ca0894/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-0-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://LUMEN.EXAMPLE/c349ca0894/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-0-1",
+     "transform": "explicit_default_port",
+     "url": "http://lumen.example:80/c349ca0894/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-0-2",
+     "transform": "add_fragment",
+     "url": "http://lumen.example/c349ca0894/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-0-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://lumen.example/%63349ca0894/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-0-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.lumen.example/c349ca0894/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-1",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://river.test/61502b8f7d/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-1-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://RIVER.TEST/61502b8f7d/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-1-1",
+     "transform": "explicit_default_port",
+     "url": "http://river.test:80/61502b8f7d/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-1-2",
+     "transform": "add_fragment",
+     "url": "http://river.test/61502b8f7d/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-1-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://river.test/61502%628f7d/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-1-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.river.test/61502b8f7d/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-2",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://atlas.example/2296ef8cb6/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-2-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://ATLAS.EXAMPLE/2296ef8cb6/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-2-1",
+     "transform": "explicit_default_port",
+     "url": "http://atlas.example:80/2296ef8cb6/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-2-2",
+     "transform": "add_fragment",
+     "url": "http://atlas.example/2296ef8cb6/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-2-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://atlas.example/2296%65f8cb6/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-2-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.atlas.example/2296ef8cb6/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-3",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://river.example/131bda88da/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-3-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://RIVER.EXAMPLE/131bda88da/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-3-1",
+     "transform": "explicit_default_port",
+     "url": "http://river.example:80/131bda88da/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-3-2",
+     "transform": "add_fragment",
+     "url": "http://river.example/131bda88da/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-3-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://river.example/131%62da88da/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-3-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.river.example/131bda88da/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-4",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://acme.example/1f113cd0fb/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-4-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://ACME.EXAMPLE/1f113cd0fb/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-4-1",
+     "transform": "explicit_default_port",
+     "url": "http://acme.example:80/1f113cd0fb/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-4-2",
+     "transform": "add_fragment",
+     "url": "http://acme.example/1f113cd0fb/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-4-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://acme.example/1%66113cd0fb/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-4-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.acme.example/1f113cd0fb/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-5",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://river.example/c745a4fa8c/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-5-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://RIVER.EXAMPLE/c745a4fa8c/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-5-1",
+     "transform": "explicit_default_port",
+     "url": "http://river.example:80/c745a4fa8c/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-5-2",
+     "transform": "add_fragment",
+     "url": "http://river.example/c745a4fa8c/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-5-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://river.example/%63745a4fa8c/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-5-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.river.example/c745a4fa8c/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-6",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://harbor.test/1e9b6c2d72/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-6-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://HARBOR.TEST/1e9b6c2d72/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-6-1",
+     "transform": "explicit_default_port",
+     "url": "http://harbor.test:80/1e9b6c2d72/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-6-2",
+     "transform": "add_fragment",
+     "url": "http://harbor.test/1e9b6c2d72/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-6-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://harbor.test/1%659b6c2d72/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-6-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.harbor.test/1e9b6c2d72/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-7",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://cedar.example/dba78d421b/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-7-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://CEDAR.EXAMPLE/dba78d421b/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-7-1",
+     "transform": "explicit_default_port",
+     "url": "http://cedar.example:80/dba78d421b/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-7-2",
+     "transform": "add_fragment",
+     "url": "http://cedar.example/dba78d421b/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-7-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://cedar.example/%64ba78d421b/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-7-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.cedar.example/dba78d421b/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-8",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://maple.test/d31e04d7e5/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-8-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://MAPLE.TEST/d31e04d7e5/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-8-1",
+     "transform": "explicit_default_port",
+     "url": "http://maple.test:80/d31e04d7e5/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-8-2",
+     "transform": "add_fragment",
+     "url": "http://maple.test/d31e04d7e5/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-8-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://maple.test/%6431e04d7e5/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-8-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.maple.test/d31e04d7e5/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-9",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://river.example/8b4c8b7d65/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-9-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://RIVER.EXAMPLE/8b4c8b7d65/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-9-1",
+     "transform": "explicit_default_port",
+     "url": "http://river.example:80/8b4c8b7d65/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-9-2",
+     "transform": "add_fragment",
+     "url": "http://river.example/8b4c8b7d65/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-9-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://river.example/8%624c8b7d65/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-9-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.river.example/8b4c8b7d65/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-10",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://harbor.example/9e45cc93ec/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-10-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://HARBOR.EXAMPLE/9e45cc93ec/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-10-1",
+     "transform": "explicit_default_port",
+     "url": "http://harbor.example:80/9e45cc93ec/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-10-2",
+     "transform": "add_fragment",
+     "url": "http://harbor.example/9e45cc93ec/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-10-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://harbor.example/9%6545cc93ec/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-10-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.harbor.example/9e45cc93ec/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PP3-11",
+   "family": "PP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://river.test/6ece42396e/billing/confirm.html",
+   "variants": [
+    {
+     "variant_id": "PP3-11-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTP://RIVER.TEST/6ece42396e/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-11-1",
+     "transform": "explicit_default_port",
+     "url": "http://river.test:80/6ece42396e/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-11-2",
+     "transform": "add_fragment",
+     "url": "http://river.test/6ece42396e/billing/confirm.html#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-11-3",
+     "transform": "pct_encode_unreserved",
+     "url": "http://river.test/6%65ce42396e/billing/confirm.html",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PP3-11-4",
+     "transform": "www_and_scheme_swap",
+     "url": "https://www.river.test/6ece42396e/billing/confirm.html",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-0",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://acme.test/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-0-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ACME.TEST/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-0-1",
+     "transform": "explicit_default_port",
+     "url": "https://acme.test:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-0-2",
+     "transform": "add_fragment",
+     "url": "https://acme.test/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-0-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://acme.test/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-0-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.acme.test/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-1",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://river.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-1-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://RIVER.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-1-1",
+     "transform": "explicit_default_port",
+     "url": "https://river.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-1-2",
+     "transform": "add_fragment",
+     "url": "https://river.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-1-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://river.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-1-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.river.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-2",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://cedar.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-2-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://CEDAR.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-2-1",
+     "transform": "explicit_default_port",
+     "url": "https://cedar.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-2-2",
+     "transform": "add_fragment",
+     "url": "https://cedar.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-2-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://cedar.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-2-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.cedar.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-3",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://orbit.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-3-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ORBIT.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-3-1",
+     "transform": "explicit_default_port",
+     "url": "https://orbit.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-3-2",
+     "transform": "add_fragment",
+     "url": "https://orbit.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-3-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://orbit.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-3-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.orbit.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-4",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://cedar.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-4-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://CEDAR.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-4-1",
+     "transform": "explicit_default_port",
+     "url": "https://cedar.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-4-2",
+     "transform": "add_fragment",
+     "url": "https://cedar.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-4-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://cedar.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-4-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.cedar.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-5",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://pixel.test/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-5-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://PIXEL.TEST/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-5-1",
+     "transform": "explicit_default_port",
+     "url": "https://pixel.test:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-5-2",
+     "transform": "add_fragment",
+     "url": "https://pixel.test/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-5-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://pixel.test/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-5-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.pixel.test/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-6",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://lumen.test/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-6-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://LUMEN.TEST/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-6-1",
+     "transform": "explicit_default_port",
+     "url": "https://lumen.test:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-6-2",
+     "transform": "add_fragment",
+     "url": "https://lumen.test/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-6-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://lumen.test/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-6-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.lumen.test/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-7",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://harbor.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-7-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://HARBOR.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-7-1",
+     "transform": "explicit_default_port",
+     "url": "https://harbor.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-7-2",
+     "transform": "add_fragment",
+     "url": "https://harbor.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-7-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://harbor.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-7-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.harbor.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-8",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://atlas.test/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-8-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ATLAS.TEST/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-8-1",
+     "transform": "explicit_default_port",
+     "url": "https://atlas.test:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-8-2",
+     "transform": "add_fragment",
+     "url": "https://atlas.test/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-8-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://atlas.test/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-8-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.atlas.test/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-9",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://orbit.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-9-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ORBIT.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-9-1",
+     "transform": "explicit_default_port",
+     "url": "https://orbit.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-9-2",
+     "transform": "add_fragment",
+     "url": "https://orbit.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-9-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://orbit.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-9-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.orbit.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-10",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://orbit.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-10-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ORBIT.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-10-1",
+     "transform": "explicit_default_port",
+     "url": "https://orbit.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-10-2",
+     "transform": "add_fragment",
+     "url": "https://orbit.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-10-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://orbit.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-10-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.orbit.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-11",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://acme.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-11-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ACME.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-11-1",
+     "transform": "explicit_default_port",
+     "url": "https://acme.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-11-2",
+     "transform": "add_fragment",
+     "url": "https://acme.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-11-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://acme.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-11-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.acme.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-12",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://summit.test/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-12-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SUMMIT.TEST/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-12-1",
+     "transform": "explicit_default_port",
+     "url": "https://summit.test:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-12-2",
+     "transform": "add_fragment",
+     "url": "https://summit.test/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-12-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://summit.test/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-12-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.summit.test/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-13",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://harbor.example/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-13-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://HARBOR.EXAMPLE/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-13-1",
+     "transform": "explicit_default_port",
+     "url": "https://harbor.example:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-13-2",
+     "transform": "add_fragment",
+     "url": "https://harbor.example/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-13-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://harbor.example/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-13-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.harbor.example/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-14",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://orbit.test/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-14-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ORBIT.TEST/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-14-1",
+     "transform": "explicit_default_port",
+     "url": "https://orbit.test:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-14-2",
+     "transform": "add_fragment",
+     "url": "https://orbit.test/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-14-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://orbit.test/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-14-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.orbit.test/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC1-15",
+   "family": "PC1",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://atlas.test/docs/install",
+   "variants": [
+    {
+     "variant_id": "PC1-15-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ATLAS.TEST/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-15-1",
+     "transform": "explicit_default_port",
+     "url": "https://atlas.test:443/docs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-15-2",
+     "transform": "add_fragment",
+     "url": "https://atlas.test/docs/install#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-15-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://atlas.test/%64ocs/install",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC1-15-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.atlas.test/docs/install",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-0",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.quarry.example/2026/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "PC2-0-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.QUARRY.EXAMPLE/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-0-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.quarry.example:443/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-0-2",
+     "transform": "add_fragment",
+     "url": "https://news.quarry.example/2026/bridge-repairs#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-0-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.quarry.example/2026/%62ridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-0-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.quarry.example/2026/bridge-repairs",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-1",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.pixel.test/2026/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "PC2-1-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.PIXEL.TEST/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-1-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.pixel.test:443/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-1-2",
+     "transform": "add_fragment",
+     "url": "https://news.pixel.test/2026/bridge-repairs#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-1-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.pixel.test/2026/%62ridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-1-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.pixel.test/2026/bridge-repairs",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-2",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.river.example/2026/winter-festival",
+   "variants": [
+    {
+     "variant_id": "PC2-2-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.RIVER.EXAMPLE/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-2-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.river.example:443/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-2-2",
+     "transform": "add_fragment",
+     "url": "https://news.river.example/2026/winter-festival#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-2-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.river.example/2026/%77inter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-2-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.river.example/2026/winter-festival",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-3",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.quarry.example/2026/winter-festival",
+   "variants": [
+    {
+     "variant_id": "PC2-3-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.QUARRY.EXAMPLE/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-3-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.quarry.example:443/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-3-2",
+     "transform": "add_fragment",
+     "url": "https://news.quarry.example/2026/winter-festival#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-3-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.quarry.example/2026/%77inter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-3-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.quarry.example/2026/winter-festival",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-4",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.nova.example/2026/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "PC2-4-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.NOVA.EXAMPLE/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-4-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.nova.example:443/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-4-2",
+     "transform": "add_fragment",
+     "url": "https://news.nova.example/2026/bridge-repairs#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-4-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.nova.example/2026/%62ridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-4-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.nova.example/2026/bridge-repairs",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-5",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.harbor.test/2026/annual-report",
+   "variants": [
+    {
+     "variant_id": "PC2-5-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.HARBOR.TEST/2026/annual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-5-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.harbor.test:443/2026/annual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-5-2",
+     "transform": "add_fragment",
+     "url": "https://news.harbor.test/2026/annual-report#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-5-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.harbor.test/2026/%61nnual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-5-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.harbor.test/2026/annual-report",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-6",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.maple.example/2026/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "PC2-6-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.MAPLE.EXAMPLE/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-6-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.maple.example:443/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-6-2",
+     "transform": "add_fragment",
+     "url": "https://news.maple.example/2026/bridge-repairs#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-6-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.maple.example/2026/%62ridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-6-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.maple.example/2026/bridge-repairs",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-7",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.pixel.example/2026/annual-report",
+   "variants": [
+    {
+     "variant_id": "PC2-7-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.PIXEL.EXAMPLE/2026/annual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-7-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.pixel.example:443/2026/annual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-7-2",
+     "transform": "add_fragment",
+     "url": "https://news.pixel.example/2026/annual-report#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-7-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.pixel.example/2026/%61nnual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-7-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.pixel.example/2026/annual-report",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-8",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.atlas.test/2026/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "PC2-8-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.ATLAS.TEST/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-8-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.atlas.test:443/2026/bridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-8-2",
+     "transform": "add_fragment",
+     "url": "https://news.atlas.test/2026/bridge-repairs#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-8-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.atlas.test/2026/%62ridge-repairs",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-8-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.atlas.test/2026/bridge-repairs",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-9",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.orbit.test/2026/winter-festival",
+   "variants": [
+    {
+     "variant_id": "PC2-9-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.ORBIT.TEST/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-9-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.orbit.test:443/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-9-2",
+     "transform": "add_fragment",
+     "url": "https://news.orbit.test/2026/winter-festival#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-9-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.orbit.test/2026/%77inter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-9-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.orbit.test/2026/winter-festival",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-10",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.maple.example/2026/school-board",
+   "variants": [
+    {
+     "variant_id": "PC2-10-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.MAPLE.EXAMPLE/2026/school-board",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-10-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.maple.example:443/2026/school-board",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-10-2",
+     "transform": "add_fragment",
+     "url": "https://news.maple.example/2026/school-board#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-10-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.maple.example/2026/%73chool-board",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-10-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.maple.example/2026/school-board",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-11",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.pixel.test/2026/annual-report",
+   "variants": [
+    {
+     "variant_id": "PC2-11-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.PIXEL.TEST/2026/annual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-11-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.pixel.test:443/2026/annual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-11-2",
+     "transform": "add_fragment",
+     "url": "https://news.pixel.test/2026/annual-report#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-11-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.pixel.test/2026/%61nnual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-11-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.pixel.test/2026/annual-report",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-12",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.orbit.example/2026/library-hours",
+   "variants": [
+    {
+     "variant_id": "PC2-12-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.ORBIT.EXAMPLE/2026/library-hours",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-12-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.orbit.example:443/2026/library-hours",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-12-2",
+     "transform": "add_fragment",
+     "url": "https://news.orbit.example/2026/library-hours#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-12-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.orbit.example/2026/%6Cibrary-hours",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-12-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.orbit.example/2026/library-hours",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-13",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.quarry.test/2026/winter-festival",
+   "variants": [
+    {
+     "variant_id": "PC2-13-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.QUARRY.TEST/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-13-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.quarry.test:443/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-13-2",
+     "transform": "add_fragment",
+     "url": "https://news.quarry.test/2026/winter-festival#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-13-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.quarry.test/2026/%77inter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-13-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.quarry.test/2026/winter-festival",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-14",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.atlas.example/2026/winter-festival",
+   "variants": [
+    {
+     "variant_id": "PC2-14-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.ATLAS.EXAMPLE/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-14-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.atlas.example:443/2026/winter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-14-2",
+     "transform": "add_fragment",
+     "url": "https://news.atlas.example/2026/winter-festival#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-14-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.atlas.example/2026/%77inter-festival",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-14-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.atlas.example/2026/winter-festival",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC2-15",
+   "family": "PC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://news.lumen.example/2026/annual-report",
+   "variants": [
+    {
+     "variant_id": "PC2-15-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://NEWS.LUMEN.EXAMPLE/2026/annual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-15-1",
+     "transform": "explicit_default_port",
+     "url": "https://news.lumen.example:443/2026/annual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-15-2",
+     "transform": "add_fragment",
+     "url": "https://news.lumen.example/2026/annual-report#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-15-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://news.lumen.example/2026/%61nnual-report",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC2-15-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.news.lumen.example/2026/annual-report",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-0",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://atlas.example/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-0-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ATLAS.EXAMPLE/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-0-1",
+     "transform": "explicit_default_port",
+     "url": "https://atlas.example:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-0-2",
+     "transform": "add_fragment",
+     "url": "https://atlas.example/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-0-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://atlas.example/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-0-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.atlas.example/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-1",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://orbit.test/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-1-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ORBIT.TEST/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-1-1",
+     "transform": "explicit_default_port",
+     "url": "https://orbit.test:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-1-2",
+     "transform": "add_fragment",
+     "url": "https://orbit.test/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-1-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://orbit.test/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-1-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.orbit.test/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-2",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://acme.example/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-2-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ACME.EXAMPLE/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-2-1",
+     "transform": "explicit_default_port",
+     "url": "https://acme.example:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-2-2",
+     "transform": "add_fragment",
+     "url": "https://acme.example/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-2-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://acme.example/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-2-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.acme.example/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-3",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://atlas.test/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-3-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://ATLAS.TEST/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-3-1",
+     "transform": "explicit_default_port",
+     "url": "https://atlas.test:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-3-2",
+     "transform": "add_fragment",
+     "url": "https://atlas.test/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-3-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://atlas.test/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-3-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.atlas.test/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-4",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://pixel.example/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-4-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://PIXEL.EXAMPLE/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-4-1",
+     "transform": "explicit_default_port",
+     "url": "https://pixel.example:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-4-2",
+     "transform": "add_fragment",
+     "url": "https://pixel.example/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-4-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://pixel.example/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-4-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.pixel.example/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-5",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://summit.test/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-5-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SUMMIT.TEST/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-5-1",
+     "transform": "explicit_default_port",
+     "url": "https://summit.test:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-5-2",
+     "transform": "add_fragment",
+     "url": "https://summit.test/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-5-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://summit.test/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-5-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.summit.test/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-6",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://summit.example/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-6-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SUMMIT.EXAMPLE/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-6-1",
+     "transform": "explicit_default_port",
+     "url": "https://summit.example:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-6-2",
+     "transform": "add_fragment",
+     "url": "https://summit.example/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-6-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://summit.example/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-6-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.summit.example/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-7",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://harbor.test/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-7-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://HARBOR.TEST/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-7-1",
+     "transform": "explicit_default_port",
+     "url": "https://harbor.test:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-7-2",
+     "transform": "add_fragment",
+     "url": "https://harbor.test/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-7-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://harbor.test/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-7-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.harbor.test/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-8",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://summit.example/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-8-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://SUMMIT.EXAMPLE/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-8-1",
+     "transform": "explicit_default_port",
+     "url": "https://summit.example:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-8-2",
+     "transform": "add_fragment",
+     "url": "https://summit.example/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-8-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://summit.example/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-8-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.summit.example/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-9",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://lumen.test/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-9-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://LUMEN.TEST/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-9-1",
+     "transform": "explicit_default_port",
+     "url": "https://lumen.test:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-9-2",
+     "transform": "add_fragment",
+     "url": "https://lumen.test/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-9-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://lumen.test/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-9-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.lumen.test/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-10",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://harbor.test/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-10-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://HARBOR.TEST/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-10-1",
+     "transform": "explicit_default_port",
+     "url": "https://harbor.test:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-10-2",
+     "transform": "add_fragment",
+     "url": "https://harbor.test/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-10-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://harbor.test/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-10-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.harbor.test/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  },
+  {
+   "parent_id": "PC3-11",
+   "family": "PC3",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://harbor.example/about/team",
+   "variants": [
+    {
+     "variant_id": "PC3-11-0",
+     "transform": "upper_scheme_host",
+     "url": "HTTPS://HARBOR.EXAMPLE/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-11-1",
+     "transform": "explicit_default_port",
+     "url": "https://harbor.example:443/about/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-11-2",
+     "transform": "add_fragment",
+     "url": "https://harbor.example/about/team#top",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-11-3",
+     "transform": "pct_encode_unreserved",
+     "url": "https://harbor.example/%61bout/team",
+     "invariant": "same_score"
+    },
+    {
+     "variant_id": "PC3-11-4",
+     "transform": "www_and_scheme_swap",
+     "url": "http://www.harbor.example/about/team",
+     "invariant": "same_score"
+    }
+   ]
+  }
+ ]
+}

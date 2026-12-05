@@ -30,6 +30,7 @@ import numpy as np
 from backend.app.schemas import ModelInfo, Observation
 from ml.config import REPO_ROOT, sha256_file
 from ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, extract
+from ml.normalize import NORMALIZATIONS, normalize
 from ml.parse import ParsedURL
 
 log = logging.getLogger("phishguard.models")
@@ -52,18 +53,31 @@ class ServedModel:
     positive_index: int = 1
     unavailable_reason: str | None = None
     mock: bool = False
+    feature_set: str = "full"
+    normalization: str = "none"
+    defense: str = "none"
 
     @property
     def available(self) -> bool:
         return self.unavailable_reason is None
 
     def score(self, url: ParsedURL) -> tuple[float, dict[str, float]]:
-        feats = extract(url)
+        feats = extract(normalize(url, self.normalization))  # the manifest's normalization, as in training
         if self.mock:
             digest = hashlib.sha256(f"{self.configuration_id}|{url.canonical}".encode()).digest()
             return round(int.from_bytes(digest[:4], "big") / 0xFFFFFFFF, 4), feats
         x = np.array([[feats[n] for n in self.feature_order]], dtype=np.float64)
         return float(self.estimator.predict_proba(x)[0, self.positive_index]), feats
+
+    def score_many(self, urls: list[ParsedURL]) -> np.ndarray:
+        """Batch scoring for the lab (same features and normalization as score)."""
+        if self.mock:
+            return np.array([self.score(u)[0] for u in urls])
+        if not urls:
+            return np.zeros(0)
+        rows = [extract(normalize(u, self.normalization)) for u in urls]
+        X = np.array([[f[n] for n in self.feature_order] for f in rows], dtype=np.float64)
+        return self.estimator.predict_proba(X)[:, self.positive_index]
 
 
 def _artifacts_dir() -> Path:
@@ -74,7 +88,8 @@ def _load_one(manifest_path: Path) -> ServedModel:
     m = json.loads(manifest_path.read_text(encoding="utf-8"))
     sm = ServedModel(configuration_id=m["configuration_id"], family=m["family"], label=m["label"], version=m["version"],
                      threshold=float(m["threshold"]), feature_schema_version=m["feature_schema_version"],
-                     feature_order=list(m["feature_order"]))
+                     feature_order=list(m["feature_order"]), feature_set=m.get("feature_set", "full"),
+                     normalization=m.get("normalization", "none"), defense=m.get("defense", {}).get("kind", "none"))
     model_file = manifest_path.parent / m["model_file"]
     if Path(m["model_file"]).name != m["model_file"] or manifest_path.parent.name != m["configuration_id"]:
         sm.unavailable_reason = "Manifest does not match its directory."
@@ -82,6 +97,8 @@ def _load_one(manifest_path: Path) -> ServedModel:
         sm.unavailable_reason = f"Trained with feature schema {m['feature_schema_version']}; the server uses {FEATURE_SCHEMA_VERSION}."
     elif m.get("class_order") != [0, 1]:
         sm.unavailable_reason = "Unexpected class order in the manifest."
+    elif sm.normalization not in NORMALIZATIONS:
+        sm.unavailable_reason = f"Unknown URL normalization {sm.normalization!r}."
     elif not model_file.exists():
         sm.unavailable_reason = "Model file missing. Run `make train` to build it."
     elif sha256_file(model_file) != m["model_sha256"]:
@@ -154,6 +171,7 @@ def list_models() -> list[ModelInfo]:
         reason = unavailable_reason(m)
         out.append(ModelInfo(configuration_id=m.configuration_id, family=m.family, label=m.label, version=m.version,
                              threshold=m.threshold, feature_schema_version=m.feature_schema_version,
+                             feature_set=m.feature_set, normalization=m.normalization, defense=m.defense,
                              available=reason is None, unavailable_reason=reason, calibrated=False, mock=m.mock))
     return out
 
