@@ -40,10 +40,11 @@ from sklearn.preprocessing import StandardScaler
 
 from ml.config import config_hash, load_config, repo_path, sha256_file, write_json
 from ml.data import dataset_dir, load_split, resolve_split_id
-from ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, FEATURE_SETS, matrix
+from ml.features import ALL_FEATURE_NAMES, FEATURE_NAMES, FEATURE_SCHEMA_VERSION, FEATURE_SETS, matrix, schema_version_for, uses_popularity
 from ml.metrics import binary_metrics
 from ml.normalize import normalize
 from ml.parse import parse_url
+from ml.popularity import POPULARITY_VERSION, TABLE_FILE, load_tranco, popularity_features, write_table
 from ml.prepare import resolve_dataset_id
 
 FAMILY_LABELS = {"lr": ("logistic_regression", "Logistic Regression"), "rf": ("random_forest", "Random Forest")}
@@ -66,6 +67,34 @@ def feature_matrix(cfg: dict, dataset_id: str, df: pd.DataFrame, normalization: 
                for u in df["raw_url"])
     np.savez_compressed(cache, record_id=df["record_id"].to_numpy(dtype=str), X=X, names=np.array(FEATURE_NAMES))
     return X
+
+
+def popularity_table(cfg: dict) -> tuple[dict[str, int], dict]:
+    """The frozen Tranco list cut to the configured top-N, and its provenance (trusted-data experiment)."""
+    from ml.acquire import verify_snapshot
+
+    snap = verify_snapshot(cfg, "tranco")
+    top_n = cfg["trusted"]["popularity_top_n"]
+    table = load_tranco(repo_path(cfg["sources"]["tranco"]["file"]), top_n)
+    return table, {"version": POPULARITY_VERSION, "source": "tranco", "tranco_list_id": snap.get("tranco_list_id"),
+                   "tranco_sha256": snap["sha256"], "top_n": top_n, "domains": len(table), "file": TABLE_FILE}
+
+
+def full_matrix(cfg: dict, dataset_id: str, df: pd.DataFrame, normalization: str = "none",
+                popularity: dict[str, int] | None = None) -> np.ndarray:
+    """Columns in ALL_FEATURE_NAMES order when a popularity table is given, else FEATURE_NAMES order."""
+    X = feature_matrix(cfg, dataset_id, df, normalization)
+    if popularity is None:
+        return X
+    policy, maxlen = cfg["parse"]["missing_scheme"], cfg["parse"]["max_length"]
+    pop = np.array([[popularity_features(normalize(parse_url(u, missing_scheme=policy, max_length=maxlen), normalization),
+                                         popularity)[n] for n in ALL_FEATURE_NAMES[len(FEATURE_NAMES):]]
+                    for u in df["raw_url"]], dtype=np.float64).reshape(len(df), -1)
+    return np.hstack([X, pop])
+
+
+def model_id(cfg: dict, base: str) -> str:
+    return base + cfg.get("trusted", {}).get("model_id_suffix", "")
 
 
 # Candidate model grids and grouped CV
@@ -145,9 +174,10 @@ def choose_threshold_fpr(y, s, target: float) -> float | None:
 # Training entry point
 
 def train_family(cfg: dict, family: str, feature_set: str, dataset_id: str, split_id: str,
-                 df: pd.DataFrame, X_full: np.ndarray, fpr_target: float) -> dict:
+                 df: pd.DataFrame, X_full: np.ndarray, fpr_target: float, popularity: tuple | None = None) -> dict:
     names = FEATURE_SETS[feature_set]
-    cols = [FEATURE_NAMES.index(n) for n in names]
+    order = ALL_FEATURE_NAMES if X_full.shape[1] == len(ALL_FEATURE_NAMES) else FEATURE_NAMES
+    cols = [order.index(n) for n in names]
     X = X_full[:, cols]
     y = df["label"].to_numpy().astype(int)
     part = df["partition"].to_numpy()
@@ -168,17 +198,18 @@ def train_family(cfg: dict, family: str, feature_set: str, dataset_id: str, spli
     fit_secs, fit_warns = _fit(est, X[tr], y[tr])
 
     fam_label = FAMILY_LABELS[family][1]
-    config_id = f"{family}-{feature_set.replace('_', '-')}"
-    return save_model(cfg, est, family, config_id, f"{fam_label} ({feature_set.replace('_', ' ')} features)", feature_set,
+    config_id = model_id(cfg, f"{family}-{feature_set.replace('_', '-')}")
+    suffix = ", trusted data" if cfg.get("trusted") else ""
+    return save_model(cfg, est, family, config_id, f"{fam_label} ({feature_set.replace('_', ' ')} features{suffix})", feature_set,
                       y[va], est.predict_proba(X[va])[:, 1], fpr_target, dataset_id, split_id, params,
                       {"rule": cfg["evaluation"]["cv_selection"], "chosen_index": best_i, "candidates": results},
                       {"rows": int(tr.sum()), "phishing": int(y[tr].sum()), "fit_seconds": round(fit_secs, 2),
-                       "convergence_warnings": fit_warns})
+                       "convergence_warnings": fit_warns}, popularity=popularity)
 
 
 def save_model(cfg: dict, est, family: str, config_id: str, label: str, feature_set: str, y_val, s_val, fpr_target: float,
                dataset_id: str, split_id: str, params: dict, selection: dict, training: dict,
-               normalization: str = "none", defense: dict | None = None) -> dict:
+               normalization: str = "none", defense: dict | None = None, popularity: tuple | None = None) -> dict:
     """Choose thresholds on validation, write model.joblib and manifest.json."""
     y_val = np.asarray(y_val)
     t_f1 = choose_threshold_f1(y_val, s_val)
@@ -190,6 +221,12 @@ def save_model(cfg: dict, est, family: str, config_id: str, label: str, feature_
     model_path = out / "model.joblib"
     joblib.dump(est, model_path, compress=3)
     digest = sha256_file(model_path)
+    pop_meta = None
+    if uses_popularity(names):
+        if popularity is None:
+            raise ValueError(f"{config_id}: feature set {feature_set} needs the popularity table")
+        table, meta = popularity
+        pop_meta = {**meta, "sha256": write_table(table, out / TABLE_FILE)}
     now = datetime.now(UTC).replace(microsecond=0)
     manifest = {
         "configuration_id": config_id,
@@ -200,8 +237,9 @@ def save_model(cfg: dict, est, family: str, config_id: str, label: str, feature_
         "model_sha256": digest,
         "trained_at_utc": now.isoformat().replace("+00:00", "Z"),
         "sklearn_version": sklearn.__version__,
-        "feature_schema_version": FEATURE_SCHEMA_VERSION,
+        "feature_schema_version": schema_version_for(names),
         "feature_set": feature_set,
+        **({"popularity": pop_meta} if pop_meta else {}),
         "normalization": normalization,
         "defense": defense or {"kind": "none"},
         "feature_order": list(names),
@@ -239,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dataset-id", default=None)
     ap.add_argument("--split-id", default=None)
     ap.add_argument("--models", nargs="+", default=["lr", "rf"], choices=["lr", "rf"])
-    ap.add_argument("--feature-set", default="full", choices=sorted(FEATURE_SETS))
+    ap.add_argument("--feature-set", nargs="+", default=["full"], choices=sorted(FEATURE_SETS))
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     ds = resolve_dataset_id(cfg, args.dataset_id)
@@ -248,10 +286,12 @@ def main(argv: list[str] | None = None) -> int:
     split_manifest = repo_path(cfg["paths"]["artifacts_dir"]) / "splits" / f"{sid}.json"
     fpr_target = json.loads(split_manifest.read_text())["fpr_target"]["effective"]
     t0 = time.perf_counter()
-    X = feature_matrix(cfg, ds, df)
-    print(f"features {FEATURE_SCHEMA_VERSION}: {X.shape} in {time.perf_counter() - t0:.1f}s", flush=True)
-    for fam in args.models:
-        m = train_family(cfg, fam, args.feature_set, ds, sid, df, X, fpr_target)
+    pop = popularity_table(cfg) if any(uses_popularity(FEATURE_SETS[fs]) for fs in args.feature_set) else None
+    X = full_matrix(cfg, ds, df, popularity=pop[0] if pop else None)
+    print(f"features {FEATURE_SCHEMA_VERSION}{'+' + POPULARITY_VERSION if pop else ''}: {X.shape} "
+          f"in {time.perf_counter() - t0:.1f}s", flush=True)
+    for fam, fs in ((f, s) for s in args.feature_set for f in args.models):
+        m = train_family(cfg, fam, fs, ds, sid, df, X, fpr_target, pop if uses_popularity(FEATURE_SETS[fs]) else None)
         v = m["operating_points"]["max_val_f1"]["validation"]
         print(f"{m['configuration_id']}: {m['params']} threshold {m['threshold']:.4f} "
               f"val F1 {v['f1']['value']} recall {v['recall']['value']} FPR {v['fpr']['value']}", flush=True)

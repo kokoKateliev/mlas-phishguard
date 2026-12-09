@@ -86,11 +86,17 @@ def policy_threshold(model: ServedModel) -> float:
 
 def host_model(model: ServedModel) -> ServedModel:
     """The host-only model of the same family (lr/rf), or the model itself if none is available."""
-    cid = model.configuration_id.split("-", 1)[0] + "-host-only"
-    m = registry_mod.registry.get(cid)
-    if model.mock or m is None or registry_mod.unavailable_reason(m) is not None:
+    if model.mock:
         return model
-    return m
+    cid = model.configuration_id
+    fam = cid.split("-", 1)[0]
+    # rf-full[-platform]-pop-trusted -> rf-host-only-pop-trusted; otherwise the M2 rf-host-only
+    cands = [f"{fam}-host-only-pop-trusted"] if cid.endswith("-pop-trusted") else []
+    for cand in (*cands, f"{fam}-host-only"):
+        m = registry_mod.registry.get(cand)
+        if m is not None and registry_mod.unavailable_reason(m) is None:
+            return m
+    return model
 
 
 def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None = None) -> InboxEmailResult:

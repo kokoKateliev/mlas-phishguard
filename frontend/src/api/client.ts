@@ -92,13 +92,15 @@ export const api = {
 };
 
 const MAIN_SETS = ["full", "full_platform"];
+const trusted = (m: ModelInfo) => m.configuration_id.endsWith("-trusted");
 
-// Group models in the picker: main full-feature models, defended lab models,
-// feature-set ablations, and dev mocks.
+// Group models in the picker: main full-feature models, trusted-data models,
+// defended lab models, feature-set ablations, and dev mocks.
 const GROUPS: { label: string; test: (m: ModelInfo) => boolean }[] = [
-  { label: "Main models (full features)", test: (m) => !m.mock && m.defense === "none" && MAIN_SETS.includes(m.feature_set) },
-  { label: "Defended models (Offline Lab)", test: (m) => !m.mock && m.defense !== "none" },
-  { label: "Feature-set comparisons", test: (m) => !m.mock && m.defense === "none" && !MAIN_SETS.includes(m.feature_set) },
+  { label: "Main models (full features)", test: (m) => !m.mock && !trusted(m) && m.defense === "none" && MAIN_SETS.includes(m.feature_set) },
+  { label: "Trusted-data models (Common Crawl, PhiUSIIL, Tranco)", test: (m) => !m.mock && trusted(m) },
+  { label: "Defended models (Offline Lab)", test: (m) => !m.mock && !trusted(m) && m.defense !== "none" },
+  { label: "Feature-set comparisons", test: (m) => !m.mock && !trusted(m) && m.defense === "none" && !MAIN_SETS.includes(m.feature_set) },
   { label: "Development mocks", test: (m) => m.mock },
 ];
 

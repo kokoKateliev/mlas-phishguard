@@ -1,0 +1,32 @@
+{
+  "_comment": "Trusted-data experiment (2026-12-09). Same protocol as experiment.json, plus legitimate URLs from Common Crawl (sampled on Tranco top domains) and PhiUSIIL, and the Tranco popularity feature. Writes its own dataset under data/processed-trusted/ and models with the -trusted suffix, so the frozen M2-M4 results are untouched.",
+  "extends": "experiment.json",
+  "paths": {
+    "processed_dir": "data/processed-trusted"
+  },
+  "sources": {
+    "tranco": {"file": "data/raw/tranco/top-1m.csv"},
+    "commoncrawl": {"file": "data/raw/commoncrawl/urls.csv"},
+    "phiusiil": {"file": "data/raw/phiusiil/PhiUSIIL_Phishing_URL_Dataset.csv"}
+  },
+  "prepare": {
+    "sources": ["kaggle", "phishtank", "commoncrawl", "phiusiil"]
+  },
+  "split": {
+    "inherit": {
+      "config": "experiment.json",
+      "_why": "Groups already in the M1 split keep their partition and CV fold, so the M3 test set stays a subset of the new test set and the baseline models can be compared on it without leakage. Only new groups are dealt into buckets."
+    }
+  },
+  "trusted": {
+    "model_id_suffix": "-trusted",
+    "popularity_top_n": 1000000,
+    "cc_crawl": "latest",
+    "cc_domains": 1000,
+    "cc_per_domain": 30,
+    "cc_fetch": 1000,
+    "cc_delay_seconds": 1.0,
+    "feature_sets": ["full", "full_pop", "full_platform_pop", "host_only_pop"],
+    "baselines": ["lr-full", "rf-full", "lr-full-platform", "rf-full-platform"]
+  }
+}

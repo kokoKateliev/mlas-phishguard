@@ -27,5 +27,35 @@
     "role": "external positive-only check of the frozen models; never used for training, tuning or selection",
     "terms": "Academic research use is allowed; sharing or redistributing the data is not.",
     "redistribution": "Never commit or package. Leave it out of the submission ZIP."
+  },
+  "tranco": {
+    "name": "Tranco top sites list (default list, pay-level domains)",
+    "url": "https://tranco-list.eu/top-1m.csv.zip",
+    "info": "https://tranco-list.eu/",
+    "expected_file": "top-1m.csv",
+    "acquisition": "python -m ml.acquire fetch tranco (downloads the current daily list and records its list ID)",
+    "role": "trusted-data experiment: popularity feature (pop-1) and the domains from which Common Crawl URLs are sampled",
+    "terms": "Free for research. Cite Le Pochat et al., NDSS 2019, and the list ID recorded in the snapshot.",
+    "redistribution": "Not committed; the list ID in the snapshot lets anyone download the same list from tranco-list.eu."
+  },
+  "commoncrawl": {
+    "name": "Common Crawl URL index sample (legitimate URLs on Tranco top domains)",
+    "url": "https://index.commoncrawl.org/",
+    "info": "https://commoncrawl.org/terms-of-use",
+    "expected_file": "urls.csv",
+    "acquisition": "python -m ml.acquire fetch commoncrawl (needs the tranco snapshot; queries the URL index only, never the pages)",
+    "role": "trusted-data experiment: benign (label 0) full URLs, including long paths and queries",
+    "terms": "Common Crawl Terms of Use; the index is free to use for research.",
+    "redistribution": "Do not commit raw rows; ship the sampling script and the crawl ID."
+  },
+  "phiusiil": {
+    "name": "PhiUSIIL Phishing URL Dataset (UCI ML Repository, id 967)",
+    "url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+    "info": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+    "expected_file": "PhiUSIIL_Phishing_URL_Dataset.csv",
+    "acquisition": "python -m ml.acquire fetch phiusiil (or download the ZIP from the UCI page and extract the CSV into data/raw/phiusiil/)",
+    "role": "trusted-data experiment: legitimate rows only (PhiUSIIL label 1 -> our label 0); its phishing rows are excluded",
+    "terms": "CC BY 4.0. Cite Prasad and Chandra, Computers & Security 136 (2024) 103545.",
+    "redistribution": "Not committed; ship the link and this note."
   }
 }

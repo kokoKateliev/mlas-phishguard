@@ -35,7 +35,11 @@ from ml.parse import try_parse
 LABEL_MAP = {
     "kaggle": {"benign": 0},  # everything else in Kaggle is excluded
     "phishtank": {"verified=yes": 1},  # unverified rows are excluded
+    # trusted-data experiment (configs/experiment-trusted.json)
+    "commoncrawl": {"crawled": 0},  # URLs captured with HTTP 200 on Tranco top domains
+    "phiusiil": {"label=1": 0},  # PhiUSIIL uses 1 = legitimate; its phishing rows (0) are excluded
 }
+DEFAULT_SOURCES = ("kaggle", "phishtank")
 
 RECORD_COLUMNS = [
     "record_id", "source", "source_record_id", "raw_url", "original_label", "label",
@@ -95,7 +99,49 @@ def load_phishtank(path: Path, snapshot_at: str) -> pd.DataFrame:
     })
 
 
-LOADERS = {"kaggle": load_kaggle, "phishtank": load_phishtank}
+def load_commoncrawl(path: Path, snapshot_at: str) -> pd.DataFrame:
+    raw = pd.read_csv(path, dtype=str, keep_default_na=False)
+    ts = pd.to_datetime(raw["timestamp"], format="%Y%m%d%H%M%S", utc=True, errors="coerce")
+    return pd.DataFrame({
+        "record_id": [f"commoncrawl:{i}" for i in range(len(raw))],
+        "source": "commoncrawl",
+        "source_record_id": [str(i) for i in range(len(raw))],
+        "raw_url": raw["url"],
+        "original_label": "crawled",
+        "label": 0,
+        "observed_at_utc": ts.dt.strftime("%Y-%m-%dT%H:%M:%SZ").where(ts.notna(), None),
+        "verified_at_utc": None,
+        "snapshot_at_utc": snapshot_at,
+    })
+
+
+def load_phiusiil(path: Path, snapshot_at: str) -> pd.DataFrame:
+    raw = pd.read_csv(path, dtype=str, keep_default_na=False, usecols=lambda c: c.strip().lower() in ("url", "label"))
+    original = "label=" + raw[_pick(raw, "label")].str.strip()
+    return pd.DataFrame({
+        "record_id": [f"phiusiil:{i}" for i in range(len(raw))],
+        "source": "phiusiil",
+        "source_record_id": [str(i) for i in range(len(raw))],
+        "raw_url": raw[_pick(raw, "url")],
+        "original_label": original,
+        "label": original.map(LABEL_MAP["phiusiil"]),
+        "observed_at_utc": None,
+        "verified_at_utc": None,
+        "snapshot_at_utc": snapshot_at,
+    })
+
+
+LOADERS = {"kaggle": load_kaggle, "phishtank": load_phishtank, "commoncrawl": load_commoncrawl, "phiusiil": load_phiusiil}
+LABEL_NOTES = {
+    "kaggle": "label 'benign' -> 0; 'malicious' excluded (mixes phishing, malware, defacement)",
+    "phishtank": "verified == 'yes' -> 1; other rows excluded",
+    "commoncrawl": "every sampled URL -> 0 (HTTP 200 HTML capture on a Tranco top domain)",
+    "phiusiil": "label 1 (legitimate) -> 0; label 0 (phishing) excluded",
+}
+
+
+def source_list(cfg: dict) -> tuple[str, ...]:
+    return tuple(cfg.get("prepare", {}).get("sources", DEFAULT_SOURCES))
 
 
 def parse_frame(df: pd.DataFrame, parse_cfg: dict, private: bool) -> pd.DataFrame:
@@ -183,9 +229,10 @@ def resolve_dataset_id(cfg: dict, dataset_id: str | None) -> str:
 
 def prepare(cfg: dict) -> dict:
     private = cfg["split"]["psl_private_domains"]
-    snapshots = {src: verify_snapshot(cfg, src) for src in LOADERS}
+    sources = source_list(cfg)
+    snapshots = {src: verify_snapshot(cfg, src) for src in sources}
     frames = [LOADERS[src](repo_path(cfg["sources"][src]["file"]), snapshots[src]["retrieved_at_utc"])
-              for src in LOADERS]
+              for src in sources]
     raw = pd.concat(frames, ignore_index=True)
 
     rejected = []
@@ -206,7 +253,7 @@ def prepare(cfg: dict) -> dict:
 
     identity = {
         "preparation_version": PREPARATION_VERSION,
-        "sources": {s: snapshots[s]["sha256"] for s in LOADERS},
+        "sources": {s: snapshots[s]["sha256"] for s in sources},
         "parse": cfg["parse"],
         "normalization": cfg["normalization"],
         "group": {"by": cfg["split"]["group_by"], "private": private, "psl": psl_version()},
@@ -227,10 +274,8 @@ def prepare(cfg: dict) -> dict:
         "config_hash": config_hash(cfg),
         "sources": {s: {k: snapshots[s][k] for k in (
             "name", "provider_url", "file_name", "sha256", "lines", "retrieved_at_utc", "terms", "redistribution")}
-            for s in LOADERS},
-        "label_map": {"kaggle": "label 'benign' -> 0; 'malicious' excluded (mixes phishing, malware, defacement)",
-                      "phishtank": "verified == 'yes' -> 1; other rows excluded",
-                      "classes": {"0": "benign", "1": "phishing"}},
+            for s in sources},
+        "label_map": {**{s: LABEL_NOTES[s] for s in sources}, "classes": {"0": "benign", "1": "phishing"}},
         "parse_policy": cfg["parse"],
         "normalization": cfg["normalization"],
         "grouping": identity["group"],

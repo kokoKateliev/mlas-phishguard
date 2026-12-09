@@ -15,9 +15,10 @@ import joblib
 import numpy as np
 
 from ml.config import sha256_file
-from ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, extract
+from ml.features import ALL_FEATURE_NAMES, SCHEMA_VERSIONS, extract_all, uses_popularity
 from ml.normalize import NORMALIZATIONS, normalize
 from ml.parse import ParsedURL
+from ml.popularity import TABLE_FILE, read_table
 
 
 class ArtifactError(RuntimeError):
@@ -33,9 +34,10 @@ class Scorer:
     normalization: str
     estimator: object
     positive_index: int = 1
+    popularity: dict[str, int] | None = None
 
     def features(self, url: ParsedURL) -> dict[str, float]:
-        return extract(normalize(url, self.normalization))
+        return extract_all(normalize(url, self.normalization), self.popularity)
 
     def score_many(self, urls: list[ParsedURL]) -> np.ndarray:
         if not urls:
@@ -51,7 +53,7 @@ def load_manifest(models_dir: Path, configuration_id: str) -> dict:
     m = json.loads(path.read_text(encoding="utf-8"))
     if m.get("configuration_id") != configuration_id:
         raise ArtifactError(f"{configuration_id}: manifest does not match its directory")
-    if m.get("feature_schema_version") != FEATURE_SCHEMA_VERSION or not set(m["feature_order"]) <= set(FEATURE_NAMES):
+    if m.get("feature_schema_version") not in SCHEMA_VERSIONS or not set(m["feature_order"]) <= set(ALL_FEATURE_NAMES):
         raise ArtifactError(f"{configuration_id}: feature schema mismatch")
     if m.get("class_order") != [0, 1]:
         raise ArtifactError(f"{configuration_id}: unexpected class order")
@@ -68,4 +70,18 @@ def load_scorer(models_dir: Path, configuration_id: str) -> Scorer:
     if sha256_file(model_file) != m["model_sha256"]:
         raise ArtifactError(f"{configuration_id}: model hash does not match the manifest")
     return Scorer(configuration_id, m["label"], float(m["threshold"]), list(m["feature_order"]),
-                  m.get("normalization", "none"), joblib.load(model_file))
+                  m.get("normalization", "none"), joblib.load(model_file), popularity=load_popularity(models_dir, m))
+
+
+def load_popularity(models_dir: Path, m: dict) -> dict[str, int] | None:
+    """The model's own Tranco table (ml.popularity), checked against the manifest hash; None if not used."""
+    if not uses_popularity(m["feature_order"]):
+        return None
+    pop = m.get("popularity") or {}
+    path = Path(models_dir) / m["configuration_id"] / TABLE_FILE
+    if not path.exists() or not pop.get("sha256"):
+        raise ArtifactError(f"{m['configuration_id']}: popularity table missing (run training)")
+    try:
+        return read_table(path, pop["sha256"])
+    except ValueError as exc:
+        raise ArtifactError(f"{m['configuration_id']}: {exc}") from exc
