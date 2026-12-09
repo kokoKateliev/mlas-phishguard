@@ -534,7 +534,7 @@ class InboxLink(BaseModel):
     anchor_mismatch: bool = Field(description="The visible link text names a different host than the link goes to.")
     status: Literal["scored", "invalid"]
     reason: str | None = Field(default=None, description="Why the link was not scored (parser reason code).")
-    policy: Literal["scored", "unwrapped", "tracking", "trusted", "invalid"] = "scored"
+    policy: Literal["scored", "unwrapped", "tracking", "trusted", "host_only", "invalid"] = "scored"
     policy_note: str | None = None
     destination: str | None = Field(default=None, description="Destination of a known redirect wrapper (scored instead).")
     positive_score: float | None = Field(default=None, description="Score of what the email policy assessed.")

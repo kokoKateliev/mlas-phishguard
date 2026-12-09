@@ -1,5 +1,5 @@
 {
-  "policy": "email-1",
+  "policy": "email-2",
   "synthetic_sample": {
     "seed": 20261209,
     "size": 600,
@@ -17,7 +17,10 @@
   "models": {
     "lr-full": {
       "threshold_raw": 0.3412577269033678,
-      "threshold_email_1": 0.663712189657999,
+      "threshold_policy": 0.663712189657999,
+      "host_model": "lr-host-only",
+      "threshold_host_policy": 0.7479014979695466,
+      "test_phishing_judged_host_only": 0.0666,
       "synthetic_benign_email_links": {
         "all": {
           "raw": {
@@ -25,10 +28,10 @@
             "flagged": 557,
             "rate": 0.9283333333333333
           },
-          "email_1": {
+          "policy": {
             "n": 600,
-            "flagged": 143,
-            "rate": 0.23833333333333334
+            "flagged": 83,
+            "rate": 0.13833333333333334
           },
           "not_assessed": 300
         },
@@ -39,7 +42,7 @@
               "flagged": 300,
               "rate": 1.0
             },
-            "email_1": {
+            "policy": {
               "n": 300,
               "flagged": 0,
               "rate": 0.0
@@ -52,7 +55,7 @@
               "flagged": 120,
               "rate": 1.0
             },
-            "email_1": {
+            "policy": {
               "n": 120,
               "flagged": 22,
               "rate": 0.18333333333333332
@@ -65,10 +68,10 @@
               "flagged": 78,
               "rate": 0.65
             },
-            "email_1": {
+            "policy": {
               "n": 120,
-              "flagged": 76,
-              "rate": 0.6333333333333333
+              "flagged": 16,
+              "rate": 0.13333333333333333
             },
             "not_assessed": 0
           },
@@ -78,7 +81,7 @@
               "flagged": 59,
               "rate": 0.9833333333333333
             },
-            "email_1": {
+            "policy": {
               "n": 60,
               "flagged": 45,
               "rate": 0.75
@@ -94,10 +97,10 @@
             "flagged": 2737,
             "rate": 0.5901250539025442
           },
-          "email_1": {
+          "policy": {
             "n": 4638,
-            "flagged": 1707,
-            "rate": 0.3680465717981889
+            "flagged": 1621,
+            "rate": 0.3495040965933592
           },
           "not_assessed": 31
         },
@@ -107,10 +110,10 @@
             "flagged": 944,
             "rate": 0.01821128173470175
           },
-          "email_1": {
+          "policy": {
             "n": 51836,
-            "flagged": 219,
-            "rate": 0.00422486302955475
+            "flagged": 211,
+            "rate": 0.004070530133497955
           },
           "not_assessed": 0
         }
@@ -118,7 +121,10 @@
     },
     "rf-full": {
       "threshold_raw": 0.225,
-      "threshold_email_1": 0.60025,
+      "threshold_policy": 0.60025,
+      "host_model": "rf-host-only",
+      "threshold_host_policy": 0.81,
+      "test_phishing_judged_host_only": 0.0666,
       "synthetic_benign_email_links": {
         "all": {
           "raw": {
@@ -126,7 +132,7 @@
             "flagged": 542,
             "rate": 0.9033333333333333
           },
-          "email_1": {
+          "policy": {
             "n": 600,
             "flagged": 2,
             "rate": 0.0033333333333333335
@@ -140,7 +146,7 @@
               "flagged": 300,
               "rate": 1.0
             },
-            "email_1": {
+            "policy": {
               "n": 300,
               "flagged": 0,
               "rate": 0.0
@@ -153,7 +159,7 @@
               "flagged": 120,
               "rate": 1.0
             },
-            "email_1": {
+            "policy": {
               "n": 120,
               "flagged": 0,
               "rate": 0.0
@@ -166,7 +172,7 @@
               "flagged": 62,
               "rate": 0.5166666666666667
             },
-            "email_1": {
+            "policy": {
               "n": 120,
               "flagged": 0,
               "rate": 0.0
@@ -179,7 +185,7 @@
               "flagged": 60,
               "rate": 1.0
             },
-            "email_1": {
+            "policy": {
               "n": 60,
               "flagged": 2,
               "rate": 0.03333333333333333
@@ -195,10 +201,10 @@
             "flagged": 3577,
             "rate": 0.771237602414834
           },
-          "email_1": {
+          "policy": {
             "n": 4638,
-            "flagged": 1843,
-            "rate": 0.3973695558430358
+            "flagged": 1751,
+            "rate": 0.37753341957740405
           },
           "not_assessed": 31
         },
@@ -208,10 +214,10 @@
             "flagged": 952,
             "rate": 0.018365614630758545
           },
-          "email_1": {
+          "policy": {
             "n": 51836,
-            "flagged": 217,
-            "rate": 0.004186279805540551
+            "flagged": 229,
+            "rate": 0.0044177791496257425
           },
           "not_assessed": 0
         }
