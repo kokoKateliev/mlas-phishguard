@@ -86,7 +86,8 @@ def policy_threshold(model: ServedModel) -> float:
 
 def host_model(model: ServedModel) -> ServedModel:
     """The host-only model of the same family (lr/rf), or the model itself if none is available."""
-    cid = model.configuration_id.split("-", 1)[0] + "-host-only"
+    family = model.configuration_id.split("-", 1)[0]
+    cid = ("rf" if family == "blend" else family) + "-host-only"  # the blend has no host-only variant of its own
     m = registry_mod.registry.get(cid)
     if model.mock or m is None or registry_mod.unavailable_reason(m) is not None:
         return model

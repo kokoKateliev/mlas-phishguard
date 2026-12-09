@@ -117,3 +117,11 @@ Scored all 10 pre-registered configs once. Full tables are in `artifacts/results
 
 - Two branches changed the email policy in parallel. The merged `email-2` is the one diagnosed on a real mailbox (host-only judging for token and verified-sender links, 1% validation FPR threshold). The normal-threshold variant described above was dropped. Kept from it: `hs-sites.com` and `mailgun.org` are scored, and the `full_platform` feature set.
 
+
+## 2026-12-09 · Blended model (exploratory, after results were frozen)
+
+- **Why:** on public lists from other sources the feature-only Random Forest missed about half of the phishing.
+- **Model:** average of (a) a Random Forest on the lexical features plus Tranco popularity and (b) logistic regression on character 3-5 grams. Extra training data: Hacker News links and Phishing.Database, only on domains absent from validation and test. Train with `python -m ml.fetch_extra` then `python -m ml.train_blend`.
+- **Held out, never trained on** (unseen domains; phishing from JPCERT/CC and OpenPhish), share of phishing caught at 1% false alarms: current Random Forest 28.1% (Wikipedia links as legitimate) and 28.6% (Tranco homepages); blend 54.0% and 62.3%. The Wikipedia set is small (1,265 URLs), and the Tranco figure favours any model that uses popularity.
+- **Project test split** (rebuilt with a newer PhishTank snapshot, so not the frozen numbers): recall 80.0% at 0.95% false positives, against 59.1% at 1.55% for `rf-full`.
+- **Inbox:** through the email rules the blend caught 67.1% of 1,500 test phishing links but flagged 140 of 600 synthetic legitimate email links (`rf-full-platform`: 61.3% and 21). The Inbox default is therefore unchanged.

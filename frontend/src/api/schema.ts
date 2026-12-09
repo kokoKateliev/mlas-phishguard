@@ -1483,7 +1483,7 @@ export interface components {
              * Family
              * @enum {string}
              */
-            family: "logistic_regression" | "random_forest";
+            family: "logistic_regression" | "random_forest" | "blend";
             /** Label */
             label: string;
             /** Version */

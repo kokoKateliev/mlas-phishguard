@@ -4161,7 +4161,8 @@
             "type": "string",
             "enum": [
               "logistic_regression",
-              "random_forest"
+              "random_forest",
+              "blend"
             ],
             "title": "Family"
           },

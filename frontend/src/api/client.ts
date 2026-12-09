@@ -91,7 +91,7 @@ export const api = {
     request<PredictResponse>("/predict", { method: "POST", body: JSON.stringify({ url, configuration_id }) }),
 };
 
-const MAIN_SETS = ["full", "full_platform"];
+const MAIN_SETS = ["full", "full_platform", "blend"];
 
 // Group models in the picker: main full-feature models, defended lab models,
 // feature-set ablations, and dev mocks.
