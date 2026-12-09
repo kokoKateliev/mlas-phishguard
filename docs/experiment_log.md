@@ -105,3 +105,15 @@ Scored all 10 pre-registered configs once. Full tables are in `artifacts/results
 - **Measured on a retrained dataset** (same Kaggle file, newer PhishTank snapshot, so not comparable with the frozen tables): Random Forest with `email-2`, test recall 59.1% -> 69.5% and benign FPR 1.55% -> 1.20% going from `full` to `full_platform`; synthetic benign email links flagged 96 -> 111 of 600.
 - **Caveats:** the idea came from looking at test-set misses, so the test gain may be optimistic. The synthetic email sample is not real mail. Train with `python -m ml.train --feature-set full_platform`.
 
+## 2026-12-09 · Real-mailbox diagnosis and policy `email-2`
+
+- **Diagnosis** (`python -m ml.inbox_diagnose`, run on Koko's PC, read-only, aggregate only; no email content enters the repo). 500 recent Gmail messages, 9,731 links, 320 bulk mails, 499 with a DKIM signature aligned with the From domain. Under `email-1`, RF still flagged 382 emails (4,793 links) and LR 441 (6,411). 98% (RF) and 96% (LR) of the flagged links carried a long opaque token; flagged links had mean path length 190 to 230 characters against 35 to 48 for unflagged ones, and 64% (RF) / 67% (LR) pointed to the sender's own DKIM-verified domain. The full-URL models treat a long random token as phishing evidence because the benign training URLs are short (training/deployment mismatch).
+- **Change (`email-2`):** links with a long opaque token (a path segment of 40 or more, or a query value of 60 or more token characters) and links to the DKIM-verified From domain (topmost Authentication-Results only) are judged by the host-only model of the same family at its 1% validation FPR threshold. Customer.io tracking domains were added to the provider list.
+- **Result on the same 500 emails:** flagged emails RF 382 → 59, LR 441 → 134 (raw model without any policy: RF 477, LR 488). Caveat: the rule was designed after looking at this mailbox's aggregate statistics, so this before/after is optimistic; an independent mailbox would be the fair test.
+- **Cost on the real test partition (`artifacts/inbox/email_policy_eval.json`):** RF phishing recall 0.771 (raw) → 0.397 (`email-1`) → 0.378 (`email-2`); LR 0.590 → 0.368 → 0.350; benign FPR about 0.4%. Synthetic benign email links flagged: RF 2 / 600, LR 83 / 600.
+- **What remains:** the rest are mostly links on Google, X and shopping domains that are not aligned with the sender or contain sign-in words in the host. The trusted-domains list is the user's control for these. Retraining with benign email-link data would address the cause directly, but needs a labelled email-link corpus we do not have and cannot build from a personal mailbox; recorded as future work.
+
+## 2026-12-09 · Merge of the two `email-2` variants
+
+- Two branches changed the email policy in parallel. The merged `email-2` is the one diagnosed on a real mailbox (host-only judging for token and verified-sender links, 1% validation FPR threshold). The normal-threshold variant described above was dropped. Kept from it: `hs-sites.com` and `mailgun.org` are scored, and the `full_platform` feature set.
+

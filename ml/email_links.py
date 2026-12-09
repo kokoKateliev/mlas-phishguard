@@ -44,6 +44,9 @@ class ParsedEmail:
     attachments: list[dict] = field(default_factory=list)
     has_html: bool = False
     has_text: bool = False
+    from_domain: str | None = None
+    dkim_pass_domains: set[str] = field(default_factory=set)
+    verified_sender_domain: str | None = None  # From domain, when a DKIM signature for that domain passed
 
 
 class _Hrefs(HTMLParser):
@@ -84,9 +87,36 @@ def _header(msg: EmailMessage, name: str) -> str | None:
     return None if v is None else " ".join(str(v).split())[:300]
 
 
+_DKIM_PASS = re.compile(r"\bdkim=pass\b[^;]*?\bheader\.(?:d|i)=@?([A-Za-z0-9.-]+)", re.IGNORECASE)
+
+
+def _authenticate(msg: EmailMessage, out: ParsedEmail) -> None:
+    """Read DKIM results from the TOPMOST Authentication-Results header only.
+
+    The receiving server (for Gmail, mx.google.com) adds that header last, so it sits on top;
+    any Authentication-Results lower down could have been written by the sender and is ignored.
+    The sender domain counts as verified when a passing DKIM signature's domain equals the
+    registrable domain of the From address (DMARC-style alignment)."""
+    from email.utils import parseaddr
+
+    from ml.groups import group_for_host
+    try:
+        frm = parseaddr(str(msg.get("From") or ""))[1]
+        auth = msg.get_all("Authentication-Results") or []
+    except Exception:
+        return
+    if "@" in frm:
+        out.from_domain = group_for_host(frm.rsplit("@", 1)[1].strip().lower().rstrip("."))
+    if auth:
+        out.dkim_pass_domains = {group_for_host(d.lower().rstrip(".")) for d in _DKIM_PASS.findall(str(auth[0]))}
+    if out.from_domain and out.from_domain in out.dkim_pass_domains:
+        out.verified_sender_domain = out.from_domain
+
+
 def parse_email(raw: bytes) -> ParsedEmail:
     msg = BytesParser(policy=policy.default).parsebytes(raw)
     out = ParsedEmail(subject=_header(msg, "Subject"), sender=_header(msg, "From"), date=_header(msg, "Date"))
+    _authenticate(msg, out)
     seen: set[str] = set()
 
     def add(url: str, source: str, anchor: str | None = None) -> None:

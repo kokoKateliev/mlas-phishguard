@@ -13,6 +13,7 @@ summary can be shared without exposing email content.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import statistics
@@ -23,11 +24,12 @@ from email.parser import BytesParser
 from email.utils import parseaddr
 
 from backend.app import inbox, mailbox, models
+from backend.app.schemas import InboxEmailIn
 from ml.email_links import parse_email
-from ml.email_policy import decide
+from ml.email_policy import POLICY_VERSION
 from ml.features import extract
 from ml.groups import group_for_host
-from ml.parse import URLRejected, parse_url
+from ml.parse import parse_url
 
 KEY_FEATURES = ["host_len", "host_subdomain_depth", "path_len", "path_depth", "path_max_segment_len", "path_entropy",
                 "query_len", "query_params", "query_max_value_len", "host_keywords", "path_keywords", "query_keywords"]
@@ -81,30 +83,24 @@ def diagnose(limit: int, configuration_id: str) -> dict:
                 emails["unreadable"] += 1
                 continue
             h = _headers(raw)
-            parsed = parse_email(raw)
+            res = inbox.scan_email(InboxEmailIn(filename=str(uid), content_base64=base64.b64encode(raw).decode()), model, trusted)
             emails["total"] += 1
             emails["bulk"] += int(h["bulk"])
-            e_raw = e_pol = False
-            for lnk in parsed.links:
-                try:
-                    p = parse_url(lnk.url, missing_scheme="reject")
-                except URLRejected:
+            emails["verified_sender"] += int(bool(parse_email(raw).verified_sender_domain))
+            for r in res.links:
+                if r.status != "scored":
                     continue
-                d = decide(p, trusted)
-                s_raw = float(model.score_many([p])[0])
-                s_pol = float(model.score_many([d.target])[0]) if d.target is not None else None
+                p = parse_url(r.url, missing_scheme="reject")
                 dom = group_for_host(p.host, p.is_ip)
                 links.append({
-                    "domain": dom, "kind": d.kind, "shape": _shape(p), "bulk": h["bulk"],
+                    "domain": dom, "kind": r.policy, "shape": _shape(p), "bulk": h["bulk"],
                     "aligned_from": dom == h["from_domain"], "aligned_dkim": dom in h["dkim"],
-                    "raw_flag": s_raw >= t_raw, "pol_flag": s_pol is not None and s_pol >= t_pol,
-                    "raw_score": round(s_raw, 4), "pol_score": None if s_pol is None else round(s_pol, 4),
-                    "features": {k: v for k, v in extract(d.target or p).items() if k in KEY_FEATURES},
+                    "raw_flag": r.raw_predicted_class == "phishing", "pol_flag": r.predicted_class == "phishing",
+                    "raw_score": r.raw_score, "pol_score": r.positive_score,
+                    "features": {k: v for k, v in extract(p).items() if k in KEY_FEATURES},
                 })
-                e_raw |= links[-1]["raw_flag"]
-                e_pol |= links[-1]["pol_flag"]
-            emails["flagged_raw"] += int(e_raw)
-            emails["flagged_email_2"] += int(e_pol)
+            emails["flagged_raw"] += int(res.verdict_raw == "flagged")
+            emails[f"flagged_{POLICY_VERSION}"] += int(res.verdict == "flagged")
     mailbox._logout(conn)
 
     flagged = [x for x in links if x["pol_flag"]]
@@ -112,10 +108,11 @@ def diagnose(limit: int, configuration_id: str) -> dict:
     for x in flagged:
         by_dom[x["domain"]].append(x)
     summary = {
-        "model": model.version, "threshold_raw": t_raw, "threshold_email_2": t_pol, "emails": dict(emails),
-        "links": {"total": len(links), "flagged_raw": sum(x["raw_flag"] for x in links), "flagged_email_2": len(flagged),
+        "model": model.version, "threshold_raw": t_raw, "threshold_policy": t_pol, "host_model": inbox.host_model(model).version, "emails": dict(emails),
+        "policy": POLICY_VERSION,
+        "links": {"total": len(links), "flagged_raw": sum(x["raw_flag"] for x in links), "flagged_policy": len(flagged),
                   "by_kind": dict(Counter(x["kind"] for x in links))},
-        "flagged_email_2": {
+        "flagged_policy_links": {
             "aligned_with_from_domain": sum(x["aligned_from"] for x in flagged),
             "aligned_with_dkim_domain": sum(x["aligned_dkim"] for x in flagged),
             "in_bulk_mail": sum(x["bulk"] for x in flagged),
@@ -127,7 +124,7 @@ def diagnose(limit: int, configuration_id: str) -> dict:
         },
         "not_flagged_feature_means": {k: round(statistics.mean(x["features"][k] for x in links if not x["pol_flag"]), 2)
                                       for k in KEY_FEATURES} if len(flagged) < len(links) else {},
-        "score_histogram_email_2": dict(Counter(f"{int(x['pol_score'] * 10) / 10:.1f}" for x in links if x["pol_score"] is not None)),
+        "score_histogram_policy": dict(Counter(f"{int(x['pol_score'] * 10) / 10:.1f}" for x in links if x["pol_score"] is not None)),
     }
     out = mailbox._dir() / "diagnose.json"
     out.parent.mkdir(parents=True, exist_ok=True)
