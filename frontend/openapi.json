@@ -365,6 +365,65 @@
           }
         }
       }
+    },
+    "/api/v1/inbox/scan": {
+      "post": {
+        "summary": "Inbox Scan",
+        "description": "Score the links in uploaded .eml files. Emails are read in memory only: never stored, logged or opened.",
+        "operationId": "inbox_scan_api_v1_inbox_scan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxScanResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid URL or request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1440,6 +1499,335 @@
           "mock_mode"
         ],
         "title": "Health"
+      },
+      "InboxAttachment": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "content_type"
+        ],
+        "title": "InboxAttachment"
+      },
+      "InboxEmailIn": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Filename"
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 7000000,
+            "title": "Content Base64",
+            "description": "The raw .eml file, base64-encoded. Never stored."
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "title": "InboxEmailIn"
+      },
+      "InboxEmailResult": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "flagged",
+              "not_flagged",
+              "no_links",
+              "unreadable"
+            ],
+            "title": "Verdict"
+          },
+          "max_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Score"
+          },
+          "links_total": {
+            "type": "integer",
+            "title": "Links Total"
+          },
+          "links_scored": {
+            "type": "integer",
+            "title": "Links Scored"
+          },
+          "links_flagged": {
+            "type": "integer",
+            "title": "Links Flagged"
+          },
+          "links_truncated": {
+            "type": "boolean",
+            "title": "Links Truncated"
+          },
+          "anchor_mismatches": {
+            "type": "integer",
+            "title": "Anchor Mismatches"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/InboxAttachment"
+            },
+            "type": "array",
+            "title": "Attachments"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/InboxLink"
+            },
+            "type": "array",
+            "title": "Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "status",
+          "verdict",
+          "links_total",
+          "links_scored",
+          "links_flagged",
+          "links_truncated",
+          "anchor_mismatches",
+          "attachments",
+          "links"
+        ],
+        "title": "InboxEmailResult"
+      },
+      "InboxLink": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "html_href",
+              "text"
+            ],
+            "title": "Source"
+          },
+          "anchor_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Text"
+          },
+          "anchor_mismatch": {
+            "type": "boolean",
+            "title": "Anchor Mismatch",
+            "description": "The visible link text names a different host than the link goes to."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scored",
+              "invalid"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why the link was not scored (parser reason code)."
+          },
+          "positive_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Score"
+          },
+          "predicted_class": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "phishing",
+                  "benign"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Class"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "source",
+          "anchor_mismatch",
+          "status"
+        ],
+        "title": "InboxLink"
+      },
+      "InboxScanRequest": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Configuration Id"
+          },
+          "emails": {
+            "items": {
+              "$ref": "#/components/schemas/InboxEmailIn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Emails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id",
+          "emails"
+        ],
+        "title": "InboxScanRequest"
+      },
+      "InboxScanResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "mock": {
+            "type": "boolean",
+            "title": "Mock"
+          },
+          "emails": {
+            "items": {
+              "$ref": "#/components/schemas/InboxEmailResult"
+            },
+            "type": "array",
+            "title": "Emails"
+          },
+          "processing_ms": {
+            "type": "number",
+            "title": "Processing Ms"
+          },
+          "limitation": {
+            "type": "string",
+            "title": "Limitation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "configuration_id",
+          "model_version",
+          "threshold",
+          "mock",
+          "emails",
+          "processing_ms",
+          "limitation"
+        ],
+        "title": "InboxScanResponse"
       },
       "LabASR": {
         "properties": {

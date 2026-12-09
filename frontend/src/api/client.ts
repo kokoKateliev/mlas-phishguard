@@ -17,6 +17,8 @@ export type LabRun = components["schemas"]["LabRun"];
 export type LabRunSummary = components["schemas"]["LabRunSummary"];
 export type LabModelResult = components["schemas"]["LabModelResult"];
 export type LabSummary = components["schemas"]["LabSummary"];
+export type InboxScanResponse = components["schemas"]["InboxScanResponse"];
+export type InboxEmailResult = components["schemas"]["InboxEmailResult"];
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
@@ -63,6 +65,8 @@ export const api = {
   labRun: (runId: string) => request<LabRun>(`/lab/runs/${encodeURIComponent(runId)}`),
   startLabRun: (suite_id: string, configuration_ids: string[]) =>
     request<LabRun>("/lab/runs", { method: "POST", body: JSON.stringify({ suite_id, configuration_ids }) }),
+  inboxScan: (configuration_id: string, emails: { filename: string; content_base64: string }[]) =>
+    request<InboxScanResponse>("/inbox/scan", { method: "POST", body: JSON.stringify({ configuration_id, emails }) }),
   predict: (url: string, configuration_id: string) =>
     request<PredictResponse>("/predict", { method: "POST", body: JSON.stringify({ url, configuration_id }) }),
 };

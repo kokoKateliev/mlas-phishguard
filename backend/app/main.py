@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app import errors, evaluations, lab, models
+from backend.app import errors, evaluations, inbox, lab, models
 from backend.app.errors import APIError, error_response
 from backend.app.schemas import (
     API_VERSION,
@@ -27,6 +27,8 @@ from backend.app.schemas import (
     EvaluationList,
     FieldError,
     Health,
+    InboxScanRequest,
+    InboxScanResponse,
     LabRun,
     LabRunList,
     LabRunRequest,
@@ -40,6 +42,7 @@ from ml.features import FEATURE_SCHEMA_VERSION
 from ml.parse import REASON_MESSAGES, URLRejected, parse_url
 
 MAX_BODY_BYTES = 16 * 1024
+MAX_INBOX_BODY_BYTES = 12 * 1024 * 1024  # up to 20 base64-encoded .eml files
 FRONTEND_ORIGIN = os.environ.get("PHISHGUARD_FRONTEND_ORIGIN", "http://localhost:3000")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -71,7 +74,8 @@ async def request_context(request: Request, call_next):
     request.state.request_id = uuid.uuid4().hex
     start = time.perf_counter()
     length = request.headers.get("content-length")
-    if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
+    limit = MAX_INBOX_BODY_BYTES if request.url.path == "/api/v1/inbox/scan" else MAX_BODY_BYTES
+    if length and length.isdigit() and int(length) > limit:
         response = error_response(request, 413, "payload_too_large", "The request body is too large.")
     else:
         response = await call_next(request)
@@ -182,3 +186,21 @@ def lab_summary() -> LabSummary:
     if s is None:
         raise APIError(404, "no_summary", "No lab summary yet. Run `make lab`.")
     return s
+
+
+# ------------------------------------------------------------- inbox (email scan)
+
+@app.post("/api/v1/inbox/scan", response_model=InboxScanResponse, responses=ERRORS)
+def inbox_scan(body: InboxScanRequest, request: Request) -> InboxScanResponse:
+    """Score the links in uploaded .eml files. Emails are read in memory only: never stored, logged or opened."""
+    start = time.perf_counter()
+    model = models.registry.get(body.configuration_id)
+    if model is None:
+        raise APIError(404, "unknown_model", "Unknown model configuration.",
+                       [FieldError(field="configuration_id", code="unknown", message="Choose a model from /api/v1/models.")])
+    if models.unavailable_reason(model) is not None:
+        raise APIError(503, "model_unavailable", "This model is not available right now. Choose another model or try later.")
+    results = [inbox.scan_email(e, model) for e in body.emails]
+    return InboxScanResponse(request_id=request.state.request_id, configuration_id=model.configuration_id,
+                             model_version=model.version, threshold=model.threshold, mock=model.mock, emails=results,
+                             processing_ms=round(1000 * (time.perf_counter() - start), 3), limitation=inbox.LIMITATION)

@@ -512,3 +512,60 @@ class LabSummary(BaseModel):
     models: dict[str, LabSummaryModelInfo]
     clean_test: LabCleanTest
     suites: list[LabSummarySuite]
+
+
+# ---------------------------------------------------------------- inbox (email scan)
+
+class InboxEmailIn(BaseModel):
+    filename: str = Field(max_length=255)
+    content_base64: str = Field(max_length=7_000_000, description="The raw .eml file, base64-encoded. Never stored.")
+
+
+class InboxScanRequest(BaseModel):
+    configuration_id: str = Field(max_length=128)
+    emails: list[InboxEmailIn] = Field(min_length=1, max_length=20)
+
+
+class InboxLink(BaseModel):
+    url: str
+    host: str | None = None
+    source: Literal["html_href", "text"]
+    anchor_text: str | None = None
+    anchor_mismatch: bool = Field(description="The visible link text names a different host than the link goes to.")
+    status: Literal["scored", "invalid"]
+    reason: str | None = Field(default=None, description="Why the link was not scored (parser reason code).")
+    positive_score: float | None = None
+    predicted_class: Literal["phishing", "benign"] | None = None
+
+
+class InboxAttachment(BaseModel):
+    filename: str
+    content_type: str
+
+
+class InboxEmailResult(BaseModel):
+    filename: str
+    status: Literal["ok", "unreadable"]
+    subject: str | None = None
+    sender: str | None = None
+    date: str | None = None
+    verdict: Literal["flagged", "not_flagged", "no_links", "unreadable"]
+    max_score: float | None = None
+    links_total: int
+    links_scored: int
+    links_flagged: int
+    links_truncated: bool
+    anchor_mismatches: int
+    attachments: list[InboxAttachment]
+    links: list[InboxLink]
+
+
+class InboxScanResponse(BaseModel):
+    request_id: str
+    configuration_id: str
+    model_version: str
+    threshold: float
+    mock: bool
+    emails: list[InboxEmailResult]
+    processing_ms: float
+    limitation: str

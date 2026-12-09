@@ -83,3 +83,9 @@ All 10 pre-registered configurations were scored once. Full tables: `artifacts/r
 - **keyword-dependence-v1:** replacing the sign-in words with neutral synonyms evades both baseline models on every detected scenario-phishing URL (ASR 56 / 56), and neither defense changes that (ASR 100% for all six models). The synthetic URLs carry little signal besides the keywords, so this shows the models lean on keywords when little else is present; the E2 ablation showed the keywords matter little on the real data. The brand token in benign paths caused no false positives for the baseline models (0 / 140).
 - **lexical-structure-v1:** no baseline evasions; RF flips 3.8% of variants (mostly added subdomains) and flags 13 / 180 control variants.
 - These are synthetic offline results about these models and these generated URLs, not evidence about real attacks.
+
+## 2026-12-09 · P2 Inbox review added (no new measurement)
+
+- Koko asked for email scanning. The PRD lists Inbox review as P2; the P0 evidence was done, so it was started before M5.
+- Form chosen first: **.eml upload** (offline, no credentials). Links come from HTML `href` attributes and plain-text URLs; anchor text is shown, not followed, and a mismatch between shown and real host is reported. Each link is parsed and scored exactly as in the Scanner; an email is "flagged" if any link reaches the model's threshold. Sender, wording and attachments are not assessed. Emails are not stored or logged.
+- This feature reuses the frozen models and adds no new result to the report.

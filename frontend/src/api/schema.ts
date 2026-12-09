@@ -158,6 +158,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inbox/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inbox Scan
+         * @description Score the links in uploaded .eml files. Emails are read in memory only: never stored, logged or opened.
+         */
+        post: operations["inbox_scan_api_v1_inbox_scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -498,6 +518,119 @@ export interface components {
              * @description True if any available model is a development mock.
              */
             mock_mode: boolean;
+        };
+        /** InboxAttachment */
+        InboxAttachment: {
+            /** Filename */
+            filename: string;
+            /** Content Type */
+            content_type: string;
+        };
+        /** InboxEmailIn */
+        InboxEmailIn: {
+            /** Filename */
+            filename: string;
+            /**
+             * Content Base64
+             * @description The raw .eml file, base64-encoded. Never stored.
+             */
+            content_base64: string;
+        };
+        /** InboxEmailResult */
+        InboxEmailResult: {
+            /** Filename */
+            filename: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unreadable";
+            /** Subject */
+            subject?: string | null;
+            /** Sender */
+            sender?: string | null;
+            /** Date */
+            date?: string | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "flagged" | "not_flagged" | "no_links" | "unreadable";
+            /** Max Score */
+            max_score?: number | null;
+            /** Links Total */
+            links_total: number;
+            /** Links Scored */
+            links_scored: number;
+            /** Links Flagged */
+            links_flagged: number;
+            /** Links Truncated */
+            links_truncated: boolean;
+            /** Anchor Mismatches */
+            anchor_mismatches: number;
+            /** Attachments */
+            attachments: components["schemas"]["InboxAttachment"][];
+            /** Links */
+            links: components["schemas"]["InboxLink"][];
+        };
+        /** InboxLink */
+        InboxLink: {
+            /** Url */
+            url: string;
+            /** Host */
+            host?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "html_href" | "text";
+            /** Anchor Text */
+            anchor_text?: string | null;
+            /**
+             * Anchor Mismatch
+             * @description The visible link text names a different host than the link goes to.
+             */
+            anchor_mismatch: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "scored" | "invalid";
+            /**
+             * Reason
+             * @description Why the link was not scored (parser reason code).
+             */
+            reason?: string | null;
+            /** Positive Score */
+            positive_score?: number | null;
+            /** Predicted Class */
+            predicted_class?: ("phishing" | "benign") | null;
+        };
+        /** InboxScanRequest */
+        InboxScanRequest: {
+            /** Configuration Id */
+            configuration_id: string;
+            /** Emails */
+            emails: components["schemas"]["InboxEmailIn"][];
+        };
+        /** InboxScanResponse */
+        InboxScanResponse: {
+            /** Request Id */
+            request_id: string;
+            /** Configuration Id */
+            configuration_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Threshold */
+            threshold: number;
+            /** Mock */
+            mock: boolean;
+            /** Emails */
+            emails: components["schemas"]["InboxEmailResult"][];
+            /** Processing Ms */
+            processing_ms: number;
+            /** Limitation */
+            limitation: string;
         };
         /** LabASR */
         LabASR: {
@@ -1444,6 +1577,57 @@ export interface operations {
             };
             /** @description No lab summary yet */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inbox_scan_api_v1_inbox_scan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxScanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxScanResponse"];
+                };
+            };
+            /** @description Unknown model configuration */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid URL or request body */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Model unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
