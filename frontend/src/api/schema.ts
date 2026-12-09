@@ -270,6 +270,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inbox/trusted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inbox Trusted
+         * @description Domains the user trusts: links to them are not flagged. Stored on this machine (data/mailbox, git-ignored).
+         */
+        get: operations["inbox_trusted_api_v1_inbox_trusted_get"];
+        /** Inbox Trusted Set */
+        put: operations["inbox_trusted_set_api_v1_inbox_trusted_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -648,6 +669,12 @@ export interface components {
              * @enum {string}
              */
             verdict: "flagged" | "not_flagged" | "no_links" | "unreadable";
+            /**
+             * Verdict Raw
+             * @description What every link scored at the max-F1 threshold (no email policy) would say.
+             * @enum {string}
+             */
+            verdict_raw: "flagged" | "not_flagged" | "no_links" | "unreadable";
             /** Max Score */
             max_score?: number | null;
             /** Links Total */
@@ -656,6 +683,17 @@ export interface components {
             links_scored: number;
             /** Links Flagged */
             links_flagged: number;
+            /**
+             * Links Flagged Raw
+             * @default 0
+             */
+            links_flagged_raw: number;
+            /**
+             * Links Not Assessed
+             * @description Tracking links with a hidden destination, and trusted links.
+             * @default 0
+             */
+            links_not_assessed: number;
             /** Links Truncated */
             links_truncated: boolean;
             /** Anchor Mismatches */
@@ -693,10 +731,39 @@ export interface components {
              * @description Why the link was not scored (parser reason code).
              */
             reason?: string | null;
-            /** Positive Score */
+            /**
+             * Policy
+             * @default scored
+             * @enum {string}
+             */
+            policy: "scored" | "unwrapped" | "tracking" | "trusted" | "invalid";
+            /** Policy Note */
+            policy_note?: string | null;
+            /**
+             * Destination
+             * @description Destination of a known redirect wrapper (scored instead).
+             */
+            destination?: string | null;
+            /**
+             * Positive Score
+             * @description Score of what the email policy assessed.
+             */
             positive_score?: number | null;
-            /** Predicted Class */
+            /**
+             * Predicted Class
+             * @description Email policy result; None when not assessed.
+             */
             predicted_class?: ("phishing" | "benign") | null;
+            /**
+             * Raw Score
+             * @description Score of the link exactly as written.
+             */
+            raw_score?: number | null;
+            /**
+             * Raw Predicted Class
+             * @description Raw result at the max-F1 threshold.
+             */
+            raw_predicted_class?: ("phishing" | "benign") | null;
         };
         /** InboxScanRequest */
         InboxScanRequest: {
@@ -713,8 +780,18 @@ export interface components {
             configuration_id: string;
             /** Model Version */
             model_version: string;
-            /** Threshold */
+            /**
+             * Threshold
+             * @description Threshold the email policy uses (the 1% validation FPR operating point).
+             */
             threshold: number;
+            /**
+             * Threshold Raw
+             * @description The model's max-F1 threshold, used by the Scanner and the raw comparison.
+             */
+            threshold_raw: number;
+            /** Policy */
+            policy: string;
             /** Mock */
             mock: boolean;
             /** Emails */
@@ -1099,6 +1176,8 @@ export interface components {
              * @enum {string}
              */
             verdict: "flagged" | "not_flagged" | "no_links" | "unreadable";
+            /** Verdict Raw */
+            verdict_raw?: ("flagged" | "not_flagged" | "no_links" | "unreadable") | null;
             /** Max Score */
             max_score?: number | null;
             /**
@@ -1111,6 +1190,16 @@ export interface components {
              * @default 0
              */
             links_flagged: number;
+            /**
+             * Links Flagged Raw
+             * @default 0
+             */
+            links_flagged_raw: number;
+            /**
+             * Links Not Assessed
+             * @default 0
+             */
+            links_not_assessed: number;
             /**
              * Anchor Mismatches
              * @default 0
@@ -1194,6 +1283,8 @@ export interface components {
              * @enum {string}
              */
             verdict: "flagged" | "not_flagged" | "no_links" | "unreadable";
+            /** Verdict Raw */
+            verdict_raw?: ("flagged" | "not_flagged" | "no_links" | "unreadable") | null;
             /** Max Score */
             max_score?: number | null;
             /**
@@ -1206,6 +1297,16 @@ export interface components {
              * @default 0
              */
             links_flagged: number;
+            /**
+             * Links Flagged Raw
+             * @default 0
+             */
+            links_flagged_raw: number;
+            /**
+             * Links Not Assessed
+             * @default 0
+             */
+            links_not_assessed: number;
             /**
              * Anchor Mismatches
              * @default 0
@@ -1252,6 +1353,18 @@ export interface components {
             no_links: number;
             /** Unreadable */
             unreadable: number;
+            /**
+             * Flagged Raw
+             * @description Emails the raw model (every link, max-F1 threshold) would flag.
+             * @default 0
+             */
+            flagged_raw: number;
+            /** Policy */
+            policy?: string | null;
+            /** Threshold */
+            threshold?: number | null;
+            /** Threshold Raw */
+            threshold_raw?: number | null;
             /**
              * Reconnects
              * @default 0
@@ -1571,6 +1684,11 @@ export interface components {
             sha256: string;
             /** Retrieved At Utc */
             retrieved_at_utc: string;
+        };
+        /** TrustedDomains */
+        TrustedDomains: {
+            /** Domains */
+            domains?: string[];
         };
         /** ValidationError */
         ValidationError: {
@@ -2290,6 +2408,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MailboxAlertList"];
+                };
+            };
+        };
+    };
+    inbox_trusted_api_v1_inbox_trusted_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustedDomains"];
+                };
+            };
+        };
+    };
+    inbox_trusted_set_api_v1_inbox_trusted_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrustedDomains"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustedDomains"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

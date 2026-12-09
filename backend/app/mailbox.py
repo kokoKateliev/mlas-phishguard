@@ -250,6 +250,7 @@ class Mailbox:
         self._monitor_stop = threading.Event()
         self._monitor: dict[str, Any] = {"running": False}
         self.connect = _connect  # replaced in tests
+        self._trusted: set[str] = set()
 
     # ------------------------------------------------------------ persistence
     def _settings_path(self) -> Path:
@@ -321,8 +322,11 @@ class Mailbox:
 
     # ---------------------------------------------------------------- scoring
     def _score(self, uid: int, raw: bytes, model) -> dict:
-        res = inbox.scan_email(InboxEmailIn(filename=f"uid-{uid}", content_base64=base64.b64encode(raw).decode()), model)
+        res = inbox.scan_email(InboxEmailIn(filename=f"uid-{uid}", content_base64=base64.b64encode(raw).decode()), model,
+                               self._trusted)
         return {"uid": uid, "subject": res.subject, "sender": res.sender, "date": res.date, "verdict": res.verdict,
+                "verdict_raw": res.verdict_raw, "links_flagged_raw": res.links_flagged_raw,
+                "links_not_assessed": res.links_not_assessed,
                 "max_score": res.max_score, "links_scored": res.links_scored, "links_flagged": res.links_flagged,
                 "anchor_mismatches": res.anchor_mismatches,
                 "flagged_links": [{"url": lnk.url, "positive_score": lnk.positive_score, "anchor_text": lnk.anchor_text,
@@ -376,11 +380,13 @@ class Mailbox:
             if prev:
                 uids = [u for u in uids if u > prev["last_uid"] and (prev.get("first_uid") is None or u >= prev["first_uid"])]
             self._cancel.clear()
-            base = {k: prev[k] for k in ("done", "flagged", "not_flagged", "no_links", "unreadable", "reconnects")} if prev else {}
+            base = {k: prev.get(k, 0) for k in ("done", "flagged", "flagged_raw", "not_flagged", "no_links", "unreadable", "reconnects")} \
+                if prev else {}
             self._job = {"status": "running", "configuration_id": configuration_id, "model_version": model.version,
                          "started_at_utc": prev["started_at_utc"] if prev else _now(), "finished_at_utc": None,
                          "total": (prev["done"] if prev else 0) + len(uids), "done": 0, "flagged": 0, "not_flagged": 0,
-                         "no_links": 0, "unreadable": 0, "reconnects": 0, "error": None,
+                         "no_links": 0, "unreadable": 0, "reconnects": 0, "flagged_raw": 0, "error": None,
+                         "policy": inbox.POLICY_VERSION, "threshold": inbox.policy_threshold(model), "threshold_raw": model.threshold,
                          "results": list(prev["results"]) if prev else [], "last_uid": prev["last_uid"] if prev else None,
                          "first_uid": prev.get("first_uid") if prev else (uids[0] if uids else None), "resumed": bool(prev),
                          **base}
@@ -412,6 +418,7 @@ class Mailbox:
 
     def _run_scan(self, conn, uids: list[int], model) -> None:
         job = self._job
+        self._trusted = set(inbox.trusted_domains())
         try:
             sizes = _sizes(conn, uids)
             for batch, partial in _batches(uids, sizes):
@@ -424,6 +431,7 @@ class Mailbox:
                     raw = raws.get(uid)
                     row = self._score(uid, raw, model) if raw is not None else {"uid": uid, "verdict": "unreadable"}
                     job[row["verdict"]] = job.get(row["verdict"], 0) + 1
+                    job["flagged_raw"] = job.get("flagged_raw", 0) + int(row.get("verdict_raw") == "flagged")
                     if row["verdict"] == "flagged":
                         job["results"].append(row)
                         rows.append(row)
@@ -482,6 +490,7 @@ class Mailbox:
 
     def check_new_mail(self, model) -> int:
         """One monitor pass: score mail that arrived since the last seen UID. Returns the number of new messages."""
+        self._trusted = set(inbox.trusted_domains())
         conn = self._open()
         try:
             with self._state_lock:

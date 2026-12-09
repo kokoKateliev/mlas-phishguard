@@ -752,6 +752,61 @@
           }
         }
       }
+    },
+    "/api/v1/inbox/trusted": {
+      "get": {
+        "summary": "Inbox Trusted",
+        "description": "Domains the user trusts: links to them are not flagged. Stored on this machine (data/mailbox, git-ignored).",
+        "operationId": "inbox_trusted_api_v1_inbox_trusted_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustedDomains"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Inbox Trusted Set",
+        "operationId": "inbox_trusted_set_api_v1_inbox_trusted_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrustedDomains"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustedDomains"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1924,6 +1979,17 @@
             ],
             "title": "Verdict"
           },
+          "verdict_raw": {
+            "type": "string",
+            "enum": [
+              "flagged",
+              "not_flagged",
+              "no_links",
+              "unreadable"
+            ],
+            "title": "Verdict Raw",
+            "description": "What every link scored at the max-F1 threshold (no email policy) would say."
+          },
           "max_score": {
             "anyOf": [
               {
@@ -1946,6 +2012,17 @@
           "links_flagged": {
             "type": "integer",
             "title": "Links Flagged"
+          },
+          "links_flagged_raw": {
+            "type": "integer",
+            "title": "Links Flagged Raw",
+            "default": 0
+          },
+          "links_not_assessed": {
+            "type": "integer",
+            "title": "Links Not Assessed",
+            "description": "Tracking links with a hidden destination, and trusted links.",
+            "default": 0
           },
           "links_truncated": {
             "type": "boolean",
@@ -1975,6 +2052,7 @@
           "filename",
           "status",
           "verdict",
+          "verdict_raw",
           "links_total",
           "links_scored",
           "links_flagged",
@@ -2046,6 +2124,41 @@
             "title": "Reason",
             "description": "Why the link was not scored (parser reason code)."
           },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "scored",
+              "unwrapped",
+              "tracking",
+              "trusted",
+              "invalid"
+            ],
+            "title": "Policy",
+            "default": "scored"
+          },
+          "policy_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Note"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination",
+            "description": "Destination of a known redirect wrapper (scored instead)."
+          },
           "positive_score": {
             "anyOf": [
               {
@@ -2055,7 +2168,8 @@
                 "type": "null"
               }
             ],
-            "title": "Positive Score"
+            "title": "Positive Score",
+            "description": "Score of what the email policy assessed."
           },
           "predicted_class": {
             "anyOf": [
@@ -2070,7 +2184,36 @@
                 "type": "null"
               }
             ],
-            "title": "Predicted Class"
+            "title": "Predicted Class",
+            "description": "Email policy result; None when not assessed."
+          },
+          "raw_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Score",
+            "description": "Score of the link exactly as written."
+          },
+          "raw_predicted_class": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "phishing",
+                  "benign"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Predicted Class",
+            "description": "Raw result at the max-F1 threshold."
           }
         },
         "type": "object",
@@ -2122,7 +2265,17 @@
           },
           "threshold": {
             "type": "number",
-            "title": "Threshold"
+            "title": "Threshold",
+            "description": "Threshold the email policy uses (the 1% validation FPR operating point)."
+          },
+          "threshold_raw": {
+            "type": "number",
+            "title": "Threshold Raw",
+            "description": "The model's max-F1 threshold, used by the Scanner and the raw comparison."
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy"
           },
           "mock": {
             "type": "boolean",
@@ -2150,6 +2303,8 @@
           "configuration_id",
           "model_version",
           "threshold",
+          "threshold_raw",
+          "policy",
           "mock",
           "emails",
           "processing_ms",
@@ -3165,6 +3320,23 @@
             ],
             "title": "Verdict"
           },
+          "verdict_raw": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "flagged",
+                  "not_flagged",
+                  "no_links",
+                  "unreadable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict Raw"
+          },
           "max_score": {
             "anyOf": [
               {
@@ -3184,6 +3356,16 @@
           "links_flagged": {
             "type": "integer",
             "title": "Links Flagged",
+            "default": 0
+          },
+          "links_flagged_raw": {
+            "type": "integer",
+            "title": "Links Flagged Raw",
+            "default": 0
+          },
+          "links_not_assessed": {
+            "type": "integer",
+            "title": "Links Not Assessed",
             "default": 0
           },
           "anchor_mismatches": {
@@ -3377,6 +3559,23 @@
             ],
             "title": "Verdict"
           },
+          "verdict_raw": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "flagged",
+                  "not_flagged",
+                  "no_links",
+                  "unreadable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict Raw"
+          },
           "max_score": {
             "anyOf": [
               {
@@ -3396,6 +3595,16 @@
           "links_flagged": {
             "type": "integer",
             "title": "Links Flagged",
+            "default": 0
+          },
+          "links_flagged_raw": {
+            "type": "integer",
+            "title": "Links Flagged Raw",
+            "default": 0
+          },
+          "links_not_assessed": {
+            "type": "integer",
+            "title": "Links Not Assessed",
             "default": 0
           },
           "anchor_mismatches": {
@@ -3516,6 +3725,45 @@
           "unreadable": {
             "type": "integer",
             "title": "Unreadable"
+          },
+          "flagged_raw": {
+            "type": "integer",
+            "title": "Flagged Raw",
+            "description": "Emails the raw model (every link, max-F1 threshold) would flag.",
+            "default": 0
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "threshold_raw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Raw"
           },
           "reconnects": {
             "type": "integer",
@@ -4516,6 +4764,20 @@
           "retrieved_at_utc"
         ],
         "title": "SourceInfo"
+      },
+      "TrustedDomains": {
+        "properties": {
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Domains"
+          }
+        },
+        "type": "object",
+        "title": "TrustedDomains"
       },
       "ValidationError": {
         "properties": {

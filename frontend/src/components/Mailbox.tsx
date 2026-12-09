@@ -24,6 +24,65 @@ const INTERVALS = [
   { s: 900, label: "every 15 minutes" },
 ];
 
+// Random Forest has the fewest false alarms on email links (artifacts/inbox/email_policy_eval.json).
+export function defaultInboxModel(models: ModelInfo[]): string {
+  const ok = models.filter((m) => m.available);
+  return (ok.find((m) => m.configuration_id === "rf-full") ?? groupModels(ok).flatMap((g) => g.models)[0])?.configuration_id ?? "";
+}
+
+export function TrustedDomainsEditor() {
+  const id = useId();
+  const [domains, setDomains] = useState<string[] | null>(null);
+  const [text, setText] = useState("");
+  const [saved, setSaved] = useState<string | null>(null);
+
+  useEffect(() => {
+    void api.trustedDomains().then((r) => {
+      if (r.ok) {
+        setDomains(r.data.domains);
+        setText(r.data.domains.join("\n"));
+      }
+    });
+  }, []);
+
+  if (domains === null) return null;
+  return (
+    <section aria-labelledby={`${id}-h`} className="space-y-2 rounded-xl border border-slate-800 p-4">
+      <h2 id={`${id}-h`} className="text-lg font-semibold">Trusted domains</h2>
+      <p className="text-sm text-slate-400">
+        Links to these domains (and their subdomains) are never flagged, for example your university, bank or employer. Add only domains you
+        are sure of: a look-alike domain is a different domain and is still checked. Stored on this computer only.
+      </p>
+      <label htmlFor={`${id}-t`} className="sr-only">Trusted domains, one per line</label>
+      <textarea
+        id={`${id}-t`}
+        rows={4}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={"ua.pt\ngithub.com"}
+        className="w-full max-w-md rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm"
+      />
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          className="rounded-md border border-slate-700 px-3 py-2 text-sm hover:bg-slate-800"
+          onClick={async () => {
+            const r = await api.setTrustedDomains(text.split(/[\s,]+/).filter(Boolean));
+            if (r.ok) {
+              setDomains(r.data.domains);
+              setText(r.data.domains.join("\n"));
+              setSaved(`Saved ${r.data.domains.length} domain(s). They apply to the next scan.`);
+            } else setSaved("Could not save the list.");
+          }}
+        >
+          Save trusted domains
+        </button>
+        {saved && <span role="status" className="text-sm text-slate-400">{saved}</span>}
+      </div>
+    </section>
+  );
+}
+
 function failureText(r: { ok: false } & ApiFailure): string {
   if (r.kind === "backend_unavailable") return "Cannot reach the PhishGuard API.";
   return ("error" in r && r.error?.message) || "Something went wrong.";
@@ -186,7 +245,7 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setModel((cur) => cur || groupModels(models).flatMap((g) => g.models).find((m) => m.available)?.configuration_id || "");
+    setModel((cur) => cur || defaultInboxModel(models));
   }, [models]);
 
   const refresh = useCallback(async () => {
@@ -328,6 +387,7 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
                     {job.total.toLocaleString()} emails · <strong className="text-red-300">{job.flagged} flagged</strong> · {job.not_flagged} not flagged · {job.no_links} without links
                     {job.unreadable ? ` · ${job.unreadable} unreadable` : ""}
                     {job.reconnects ? ` · reconnected ${job.reconnects} time(s)` : ""}
+                    {job.flagged_raw !== job.flagged && ` · the raw model alone would have flagged ${job.flagged_raw}`}
                   </p>
                   {job.error && <Alert>{job.error}</Alert>}
                   {job.results.length > 0 && (

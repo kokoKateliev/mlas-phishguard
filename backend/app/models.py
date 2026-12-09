@@ -54,6 +54,7 @@ class ServedModel:
     feature_set: str = "full"
     normalization: str = "none"
     defense: str = "none"
+    threshold_low_fpr: float | None = None  # the M3 1% validation FPR operating point
 
     @property
     def available(self) -> bool:
@@ -87,7 +88,8 @@ def _load_one(manifest_path: Path) -> ServedModel:
     sm = ServedModel(configuration_id=m["configuration_id"], family=m["family"], label=m["label"], version=m["version"],
                      threshold=float(m["threshold"]), feature_schema_version=m["feature_schema_version"],
                      feature_order=list(m["feature_order"]), feature_set=m.get("feature_set", "full"),
-                     normalization=m.get("normalization", "none"), defense=m.get("defense", {}).get("kind", "none"))
+                     normalization=m.get("normalization", "none"), defense=m.get("defense", {}).get("kind", "none"),
+                     threshold_low_fpr=(m.get("operating_points", {}).get("val_fpr_target") or {}).get("threshold"))
     model_file = manifest_path.parent / m["model_file"]
     if Path(m["model_file"]).name != m["model_file"] or manifest_path.parent.name != m["configuration_id"]:
         sm.unavailable_reason = "Manifest does not match its directory."

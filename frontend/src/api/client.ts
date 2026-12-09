@@ -74,6 +74,8 @@ export const api = {
     request<LabRun>("/lab/runs", { method: "POST", body: JSON.stringify({ suite_id, configuration_ids }) }),
   inboxScan: (configuration_id: string, emails: { filename: string; content_base64: string }[]) =>
     request<InboxScanResponse>("/inbox/scan", { method: "POST", body: JSON.stringify({ configuration_id, emails }) }),
+  trustedDomains: () => request<{ domains: string[] }>("/inbox/trusted"),
+  setTrustedDomains: (domains: string[]) => request<{ domains: string[] }>("/inbox/trusted", { method: "PUT", body: JSON.stringify({ domains }) }),
   mailbox: () => request<MailboxStatus>("/mailbox"),
   mailboxConfigure: (body: MailboxConfigRequest) => request<MailboxConfigured>("/mailbox", { method: "PUT", body: JSON.stringify(body) }),
   mailboxForget: () => request<MailboxStatus>("/mailbox", { method: "DELETE" }),

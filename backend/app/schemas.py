@@ -534,8 +534,13 @@ class InboxLink(BaseModel):
     anchor_mismatch: bool = Field(description="The visible link text names a different host than the link goes to.")
     status: Literal["scored", "invalid"]
     reason: str | None = Field(default=None, description="Why the link was not scored (parser reason code).")
-    positive_score: float | None = None
-    predicted_class: Literal["phishing", "benign"] | None = None
+    policy: Literal["scored", "unwrapped", "tracking", "trusted", "invalid"] = "scored"
+    policy_note: str | None = None
+    destination: str | None = Field(default=None, description="Destination of a known redirect wrapper (scored instead).")
+    positive_score: float | None = Field(default=None, description="Score of what the email policy assessed.")
+    predicted_class: Literal["phishing", "benign"] | None = Field(default=None, description="Email policy result; None when not assessed.")
+    raw_score: float | None = Field(default=None, description="Score of the link exactly as written.")
+    raw_predicted_class: Literal["phishing", "benign"] | None = Field(default=None, description="Raw result at the max-F1 threshold.")
 
 
 class InboxAttachment(BaseModel):
@@ -550,10 +555,14 @@ class InboxEmailResult(BaseModel):
     sender: str | None = None
     date: str | None = None
     verdict: Literal["flagged", "not_flagged", "no_links", "unreadable"]
+    verdict_raw: Literal["flagged", "not_flagged", "no_links", "unreadable"] = Field(
+        description="What every link scored at the max-F1 threshold (no email policy) would say.")
     max_score: float | None = None
     links_total: int
     links_scored: int
     links_flagged: int
+    links_flagged_raw: int = 0
+    links_not_assessed: int = Field(default=0, description="Tracking links with a hidden destination, and trusted links.")
     links_truncated: bool
     anchor_mismatches: int
     attachments: list[InboxAttachment]
@@ -564,7 +573,9 @@ class InboxScanResponse(BaseModel):
     request_id: str
     configuration_id: str
     model_version: str
-    threshold: float
+    threshold: float = Field(description="Threshold the email policy uses (the 1% validation FPR operating point).")
+    threshold_raw: float = Field(description="The model's max-F1 threshold, used by the Scanner and the raw comparison.")
+    policy: str
     mock: bool
     emails: list[InboxEmailResult]
     processing_ms: float
@@ -605,9 +616,12 @@ class MailboxEmail(BaseModel):
     sender: str | None = None
     date: str | None = None
     verdict: Literal["flagged", "not_flagged", "no_links", "unreadable"]
+    verdict_raw: Literal["flagged", "not_flagged", "no_links", "unreadable"] | None = None
     max_score: float | None = None
     links_scored: int = 0
     links_flagged: int = 0
+    links_flagged_raw: int = 0
+    links_not_assessed: int = 0
     anchor_mismatches: int = 0
     flagged_links: list[MailboxFlaggedLink] = Field(default_factory=list)
 
@@ -624,6 +638,10 @@ class MailboxJob(BaseModel):
     not_flagged: int
     no_links: int
     unreadable: int
+    flagged_raw: int = Field(default=0, description="Emails the raw model (every link, max-F1 threshold) would flag.")
+    policy: str | None = None
+    threshold: float | None = None
+    threshold_raw: float | None = None
     reconnects: int = 0
     resumed: bool = False
     last_uid: int | None = None
@@ -672,3 +690,7 @@ class MailboxAlert(MailboxEmail):
 
 class MailboxAlertList(BaseModel):
     alerts: list[MailboxAlert]
+
+
+class TrustedDomains(BaseModel):
+    domains: list[str] = Field(default_factory=list, max_length=500)
