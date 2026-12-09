@@ -74,6 +74,8 @@ def cdx_query(api: str, domain: str, limit: int, retries: int = 5, sleep=time.sl
         except urllib.error.HTTPError as e:
             if e.code == 404:  # no captures for this domain
                 return []
+            if e.code == 400:  # the index rejects some domain queries outright; retrying cannot help
+                raise RuntimeError("Common Crawl index rejected the query (400)") from e
             if e.code not in (429, 500, 502, 503, 504):
                 raise
         except (urllib.error.URLError, TimeoutError):
@@ -101,7 +103,9 @@ def query_with_fallback(api: str, domain: str, limit: int, sleep=time.sleep) -> 
     for lim in (limit, *[x for x in FALLBACK_LIMITS if x < limit]):
         try:
             return cdx_query(api, domain, lim, retries=3, sleep=sleep)
-        except RuntimeError:
+        except RuntimeError as exc:
+            if "(400)" in str(exc):
+                return None
             continue
     return None
 
