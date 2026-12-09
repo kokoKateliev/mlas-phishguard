@@ -24,10 +24,11 @@ const INTERVALS = [
   { s: 900, label: "every 15 minutes" },
 ];
 
-// Random Forest has the fewest false alarms on email links (artifacts/inbox/email_policy_eval.json).
+// Prefer the Random Forest with platform features (catches more phishing), then the original Random Forest.
 export function defaultInboxModel(models: ModelInfo[]): string {
   const ok = models.filter((m) => m.available);
-  return (ok.find((m) => m.configuration_id === "rf-full") ?? groupModels(ok).flatMap((g) => g.models)[0])?.configuration_id ?? "";
+  const byId = (id: string) => ok.find((m) => m.configuration_id === id);
+  return (byId("rf-full-platform") ?? byId("rf-full") ?? groupModels(ok).flatMap((g) => g.models)[0])?.configuration_id ?? "";
 }
 
 export function TrustedDomainsEditor() {

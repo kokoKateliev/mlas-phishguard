@@ -1,4 +1,4 @@
-"""Email link policy "email-1": how the Inbox turns per-link model scores into alerts.
+"""Email link policy "email-2": how the Inbox turns per-link model scores into alerts.
 
 The models were trained on Kaggle benign URLs and PhishTank phishing URLs.
 Links in real email look different: newsletters wrap every link in a
@@ -15,11 +15,14 @@ the frozen models. It does not change them or the reported results.
      Attackers can abuse these services too, so this is "not assessed",
      never "safe".
   3. Links to domains the user marked as trusted are not flagged.
-  4. The remaining links are flagged at the model's low-false-positive
-     operating point (the 1% validation FPR threshold from M3), not at the
-     max-F1 threshold, because an inbox has far more benign than phishing links.
+  4. The remaining links are flagged at the model's normal (max validation F1)
+     threshold. "email-1" used the stricter 1% validation FPR threshold, which
+     cut false alarms further but missed about twice as much phishing.
 
-The "raw" policy (every link scored at the max-F1 threshold, as in the
+"email-2" also stopped skipping hs-sites.com (websites hosted for HubSpot
+customers) and mailgun.org: pages there can be phishing, so they are scored.
+
+The "raw" policy (every link scored as written, as in the
 Scanner) is always computed alongside, so the effect of the policy is visible.
 """
 
@@ -31,7 +34,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from ml.groups import group_for_host
 from ml.parse import ParsedURL, URLRejected, parse_url
 
-POLICY_VERSION = "email-1"
+POLICY_VERSION = "email-2"
 
 # Registrable domains used only for email click tracking (destination hidden in a token).
 ESP_TRACKING_DOMAINS = {
@@ -39,7 +42,6 @@ ESP_TRACKING_DOMAINS = {
     "list-manage.com": "Mailchimp",
     "mandrillapp.com": "Mailchimp Transactional",
     "hubspotlinks.com": "HubSpot",
-    "hs-sites.com": "HubSpot",
     "awstrack.me": "Amazon SES",
     "mjt.lu": "Mailjet",
     "rs6.net": "Constant Contact",
@@ -49,7 +51,6 @@ ESP_TRACKING_DOMAINS = {
     "klclick2.com": "Klaviyo",
     "klclick3.com": "Klaviyo",
     "pstmrk.it": "Postmark",
-    "mailgun.org": "Mailgun",
     "sparkpostmail.com": "SparkPost",
     "createsend.com": "Campaign Monitor",
     "cmail19.com": "Campaign Monitor",

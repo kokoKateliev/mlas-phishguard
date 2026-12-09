@@ -254,9 +254,8 @@ export function Inbox() {
           )}
           <p className="text-sm text-slate-400">
             Model {result.model_version}. Email policy {result.policy}: tracking links that hide their destination are not assessed, known redirect
-            links are unwrapped, and links are flagged at the strict threshold {result.threshold.toFixed(3)} (the raw model uses{" "}
-            {result.threshold_raw.toFixed(3)}; {result.emails.filter((e) => e.verdict_raw === "flagged").length} of {result.emails.length} would be
-            flagged by it). {result.limitation}
+            links are unwrapped, and links are flagged at threshold {result.threshold.toFixed(3)}. Without these rules,{" "}
+            {result.emails.filter((e) => e.verdict_raw === "flagged").length} of {result.emails.length} would be flagged. {result.limitation}
           </p>
           <ul className="space-y-3">
             {result.emails.map((e, i) => (

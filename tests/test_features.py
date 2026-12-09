@@ -60,7 +60,21 @@ def test_malformed_input_is_rejected_before_features():
 
 
 def test_feature_sets_and_schema():
-    assert len(FEATURE_SETS["full"]) == len(FEATURE_NAMES) == len(set(FEATURE_NAMES))
+    assert len(FEATURE_SETS["full"]) == 45  # the frozen fs-1 columns, unchanged
+    assert FEATURE_SETS["full_platform"] == FEATURE_NAMES and len(set(FEATURE_NAMES)) == len(FEATURE_NAMES) == 50
+    assert FEATURE_NAMES[:45] == FEATURE_SETS["full"]
     assert all(FEATURE_TAGS[n][0] == "host" for n in FEATURE_SETS["host_only"])
     assert not any(FEATURE_TAGS[n][1] == "keywords" for n in FEATURE_SETS["no_keywords"])
     assert schema()["version"] == "fs-1"
+
+
+def test_platform_features_describe_the_tenant_label():
+    tenant = extract(parse_url("https://abc123.github.io/page"))
+    assert tenant["host_shared_platform"] == 1
+    assert tenant["host_reg_label_len"] == len("abc123")
+    assert tenant["host_reg_label_digit_ratio"] == 0.5
+    plain = extract(parse_url("https://www.example.com/page"))
+    assert plain["host_shared_platform"] == 0
+    assert plain["host_reg_label_len"] == len("example")
+    ip = extract(parse_url("http://192.0.2.1/"))
+    assert ip["host_shared_platform"] == 0 and ip["host_reg_label_len"] == 0

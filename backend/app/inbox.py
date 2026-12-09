@@ -2,7 +2,7 @@
 
 The raw email is decoded in memory, its links are extracted as text
 (ml.email_links), and each http(s) link is parsed and scored by the chosen
-model. The email link policy (ml.email_policy, "email-1") decides which
+model. The email link policy (ml.email_policy, "email-2") decides which
 links are assessed and at which threshold; the raw result (every link at the
 max-F1 threshold, as in the Scanner) is reported next to it. Nothing is
 fetched, rendered, stored or logged. An email is "flagged" when at least one
@@ -80,7 +80,7 @@ def unreadable(filename: str) -> InboxEmailResult:
 
 
 def policy_threshold(model: ServedModel) -> float:
-    return model.threshold_low_fpr if model.threshold_low_fpr is not None else model.threshold
+    return model.threshold
 
 
 def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None = None) -> InboxEmailResult:

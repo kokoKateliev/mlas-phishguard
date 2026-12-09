@@ -104,7 +104,7 @@ def diagnose(limit: int, configuration_id: str) -> dict:
                 e_raw |= links[-1]["raw_flag"]
                 e_pol |= links[-1]["pol_flag"]
             emails["flagged_raw"] += int(e_raw)
-            emails["flagged_email_1"] += int(e_pol)
+            emails["flagged_email_2"] += int(e_pol)
     mailbox._logout(conn)
 
     flagged = [x for x in links if x["pol_flag"]]
@@ -112,10 +112,10 @@ def diagnose(limit: int, configuration_id: str) -> dict:
     for x in flagged:
         by_dom[x["domain"]].append(x)
     summary = {
-        "model": model.version, "threshold_raw": t_raw, "threshold_email_1": t_pol, "emails": dict(emails),
-        "links": {"total": len(links), "flagged_raw": sum(x["raw_flag"] for x in links), "flagged_email_1": len(flagged),
+        "model": model.version, "threshold_raw": t_raw, "threshold_email_2": t_pol, "emails": dict(emails),
+        "links": {"total": len(links), "flagged_raw": sum(x["raw_flag"] for x in links), "flagged_email_2": len(flagged),
                   "by_kind": dict(Counter(x["kind"] for x in links))},
-        "flagged_email_1": {
+        "flagged_email_2": {
             "aligned_with_from_domain": sum(x["aligned_from"] for x in flagged),
             "aligned_with_dkim_domain": sum(x["aligned_dkim"] for x in flagged),
             "in_bulk_mail": sum(x["bulk"] for x in flagged),
@@ -127,7 +127,7 @@ def diagnose(limit: int, configuration_id: str) -> dict:
         },
         "not_flagged_feature_means": {k: round(statistics.mean(x["features"][k] for x in links if not x["pol_flag"]), 2)
                                       for k in KEY_FEATURES} if len(flagged) < len(links) else {},
-        "score_histogram_email_1": dict(Counter(f"{int(x['pol_score'] * 10) / 10:.1f}" for x in links if x["pol_score"] is not None)),
+        "score_histogram_email_2": dict(Counter(f"{int(x['pol_score'] * 10) / 10:.1f}" for x in links if x["pol_score"] is not None)),
     }
     out = mailbox._dir() / "diagnose.json"
     out.parent.mkdir(parents=True, exist_ok=True)

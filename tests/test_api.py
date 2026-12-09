@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from backend.app import models
+from ml.features import FEATURE_NAMES
 from ml.parse import parse_url
 
 
@@ -42,7 +43,8 @@ def test_predict_matches_offline_pipeline(api_client, trained):
     assert r.status_code == 200, r.text
     b = r.json()
     idx = df.index.get_loc(row.name)
-    offline = est.predict_proba(X[idx:idx + 1])[0, 1]
+    cols = [FEATURE_NAMES.index(n) for n in man["feature_order"]]  # the matrix also holds newer columns
+    offline = est.predict_proba(X[idx:idx + 1, cols])[0, 1]
     assert abs(b["positive_score"] - offline) < 1e-6
     assert (b["positive_score"] >= b["threshold"]) == (b["predicted_class"] == "phishing")
     assert b["mock"] is False

@@ -110,5 +110,15 @@ def test_inbox_reports_policy_and_raw(api_client, tmp_path, monkeypatch):
     assert kinds == {"tracking", "unwrapped", "trusted"}
     assert e["links_not_assessed"] == 2 and e["links_scored"] == 1
     assert all(lnk["raw_score"] is not None for lnk in e["links"])
-    assert body["policy"] == "email-1" and body["threshold"] >= body["threshold_raw"]
+    assert body["policy"] == "email-2" and body["threshold"] == body["threshold_raw"]
     assert api_client.get("/api/v1/inbox/trusted").json()["domains"] == ["trusted.example"]
+
+
+def test_hosting_domains_are_scored_not_skipped():
+    # websites hosted on these can be phishing, so they must reach the model
+    from ml.email_policy import decide
+    from ml.parse import parse_url
+
+    for u in ("https://page.hs-sites.com/login/verify", "https://x.mailgun.org/secure/signin"):
+        d = decide(parse_url(u), set())
+        assert d.kind == "scored" and d.target is not None

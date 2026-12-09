@@ -1,6 +1,6 @@
-"""Measure the email link policy (email-1) against the raw model.
+"""Measure the email link policy (email-2) against the raw model.
 
-    python -m ml.email_eval            -> artifacts/inbox/email_policy_eval.json
+    python -m ml.email_eval            -> artifacts/inbox/email_policy_eval_email-2.json
 
 Two measurements, both offline:
   1. False alarms on a SYNTHETIC benign email-link sample (seeded): click-tracking
@@ -14,7 +14,7 @@ Two measurements, both offline:
      post-hoc check added after the M3/M4 results were frozen, not a new
      pre-registered result.
 Raw = every link scored as written at the max-F1 threshold (what the Inbox did
-first). email-1 = ml.email_policy at the 1% validation FPR threshold.
+first). email-2 = ml.email_policy at the same threshold.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from collections import defaultdict
 from ml.config import load_config, repo_path, write_json
 from ml.email_policy import POLICY_VERSION, decide
 from ml.parse import parse_url
-from ml.scoring import load_manifest, load_scorer
+from ml.scoring import load_scorer
 
 SEED = 20261209
 SITES = ["github.com", "wikipedia.org", "ua.pt", "booking.com", "spotify.com", "medium.com", "coursera.org",
@@ -98,8 +98,7 @@ def evaluate(cfg: dict, configuration_ids=("lr-full", "rf-full")) -> dict:
     results = {}
     for cid in configuration_ids:
         sc = load_scorer(models_dir, cid)
-        m = load_manifest(models_dir, cid)
-        t_raw, t_pol = sc.threshold, m["operating_points"]["val_fpr_target"]["threshold"]
+        t_raw = t_pol = sc.threshold
 
         s_raw = sc.score_many([p for _, p in parsed])
         tgt_idx = [i for i, d in enumerate(decisions) if d.target is not None]
@@ -109,7 +108,7 @@ def evaluate(cfg: dict, configuration_ids=("lr-full", "rf-full")) -> dict:
             by_kind[kind]["raw"].append(bool(s_raw[i] >= t_raw))
             by_kind[kind]["policy"].append(bool(i in s_tgt and s_tgt[i] >= t_pol))
             by_kind[kind]["not_assessed"] += int(i not in s_tgt)
-        kinds = {k: {"raw": _rates(v["raw"]), "email_1": _rates(v["policy"]), "not_assessed": v["not_assessed"]}
+        kinds = {k: {"raw": _rates(v["raw"]), "email_2": _rates(v["policy"]), "not_assessed": v["not_assessed"]}
                  for k, v in by_kind.items()}
         allr = [x for v in by_kind.values() for x in v["raw"]]
         allp = [x for v in by_kind.values() for x in v["policy"]]
@@ -117,13 +116,13 @@ def evaluate(cfg: dict, configuration_ids=("lr-full", "rf-full")) -> dict:
         pr, pp, pna = _real(sc, t_raw, t_pol, phish, ph_dec)
         br, bp, bna = _real(sc, t_raw, t_pol, benign, bn_dec)
         results[cid] = {
-            "threshold_raw": t_raw, "threshold_email_1": t_pol,
-            "synthetic_benign_email_links": {"all": {"raw": _rates(allr), "email_1": _rates(allp),
+            "threshold_raw": t_raw, "threshold_email_2": t_pol,
+            "synthetic_benign_email_links": {"all": {"raw": _rates(allr), "email_2": _rates(allp),
                                                      "not_assessed": sum(v["not_assessed"] for v in by_kind.values())},
                                              "by_kind": kinds},
             "real_test_partition": {
-                "phishing_recall": {"raw": _rates(pr), "email_1": _rates(pp), "not_assessed": pna},
-                "benign_fpr": {"raw": _rates(br), "email_1": _rates(bp), "not_assessed": bna},
+                "phishing_recall": {"raw": _rates(pr), "email_2": _rates(pp), "not_assessed": pna},
+                "benign_fpr": {"raw": _rates(br), "email_2": _rates(bp), "not_assessed": bna},
             },
         }
     return {
@@ -139,18 +138,18 @@ def evaluate(cfg: dict, configuration_ids=("lr-full", "rf-full")) -> dict:
 def main() -> int:
     cfg = load_config(None)
     res = evaluate(cfg)
-    out = repo_path(cfg["paths"]["artifacts_dir"]) / "inbox" / "email_policy_eval.json"
+    out = repo_path(cfg["paths"]["artifacts_dir"]) / "inbox" / "email_policy_eval_email-2.json"
     write_json(out, res)
     for cid, r in res["models"].items():
         a = r["synthetic_benign_email_links"]["all"]
         rt = r["real_test_partition"]
         print(f"{cid}: synthetic benign email links flagged raw {a['raw']['flagged']}/{a['raw']['n']} -> "
-              f"email-1 {a['email_1']['flagged']}/{a['email_1']['n']} (not assessed {a['not_assessed']}); "
-              f"test phishing recall raw {rt['phishing_recall']['raw']['rate']:.3f} -> email-1 {rt['phishing_recall']['email_1']['rate']:.3f} "
+              f"email-2 {a['email_2']['flagged']}/{a['email_2']['n']} (not assessed {a['not_assessed']}); "
+              f"test phishing recall raw {rt['phishing_recall']['raw']['rate']:.3f} -> email-2 {rt['phishing_recall']['email_2']['rate']:.3f} "
               f"(not assessed {rt['phishing_recall']['not_assessed']}); test benign FPR raw {rt['benign_fpr']['raw']['rate']:.4f} -> "
-              f"email-1 {rt['benign_fpr']['email_1']['rate']:.4f}")
+              f"email-2 {rt['benign_fpr']['email_2']['rate']:.4f}")
         for k, v in r["synthetic_benign_email_links"]["by_kind"].items():
-            print(f"   {k}: raw {v['raw']['flagged']}/{v['raw']['n']} -> email-1 {v['email_1']['flagged']} (not assessed {v['not_assessed']})")
+            print(f"   {k}: raw {v['raw']['flagged']}/{v['raw']['n']} -> email-2 {v['email_2']['flagged']} (not assessed {v['not_assessed']})")
     return 0
 
 
