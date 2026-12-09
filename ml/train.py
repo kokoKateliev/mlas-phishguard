@@ -2,21 +2,19 @@
 
     python -m ml.train [--config ...] [--models lr rf] [--feature-set full]
 
-Protocol (PRD A2, fixed in configs/experiment.json before training):
-1. Candidates: LR C in {0.1, 1, 10} (StandardScaler fitted inside each fold);
-   RF 200 trees x max_depth {10, None} x min_samples_leaf {1, 5}.
-   Candidates are listed simplest first.
-2. 3-fold grouped CV inside train (cv_fold from the split). Select by mean F1
-   at threshold 0.5; ties (within 1e-9) go to the simpler, earlier candidate.
-3. Refit the chosen candidate on the whole training partition.
-4. Choose the decision threshold on validation: maximum F1, ties to higher
-   recall. Also record the operating point for the validation FPR target
-   (BE-03): the lowest threshold whose validation FPR stays within the target.
-5. The test partition is not touched here; ml.evaluate (M3) scores it once.
+Protocol (configured in configs/experiment.json):
+1. Candidates (listed simplest first): LR C in {0.1, 1, 10} with StandardScaler;
+   RF 200 trees with max_depth {10, None} and min_samples_leaf {1, 5}.
+2. 3-fold grouped CV inside train using mean F1 at threshold 0.5 (ties within
+   1e-9 go to the simpler candidate).
+3. Refit the winning candidate on all of train.
+4. Pick decision thresholds on validation only: max validation F1 (ties to
+   higher recall) plus the threshold keeping validation FPR within target.
+5. Test split is untouched here; ml.evaluate scores it once.
 
-Outputs
-    <artifacts_dir>/models/<configuration_id>/model.joblib   (git-ignored; trusted local artifact)
-    <artifacts_dir>/models/<configuration_id>/manifest.json  (hash, feature order, class order, threshold, ...)
+Outputs:
+    <artifacts_dir>/models/<configuration_id>/model.joblib   (git-ignored)
+    <artifacts_dir>/models/<configuration_id>/manifest.json  (SHA-256, schema, thresholds)
 """
 
 from __future__ import annotations
@@ -51,7 +49,7 @@ from ml.prepare import resolve_dataset_id
 FAMILY_LABELS = {"lr": ("logistic_regression", "Logistic Regression"), "rf": ("random_forest", "Random Forest")}
 
 
-# ------------------------------------------------------------------ features
+# Feature extraction cache
 
 def feature_matrix(cfg: dict, dataset_id: str, df: pd.DataFrame, normalization: str = "none") -> np.ndarray:
     """Full fs-1 matrix for df's records, cached per dataset, schema and normalization version."""
@@ -70,7 +68,7 @@ def feature_matrix(cfg: dict, dataset_id: str, df: pd.DataFrame, normalization: 
     return X
 
 
-# ---------------------------------------------------------------- candidates
+# Candidate model grids and grouped CV
 
 def candidates(family: str, cfg: dict) -> list[tuple[dict, object]]:
     m = cfg["models"][family]
@@ -103,9 +101,12 @@ def _fit(est, X, y):
 
 
 def grouped_cv(est, X, y, folds) -> dict:
-    scores, secs, warns = [], [], []
+    scores = []
+    secs = []
+    warns = []
     for k in sorted(set(folds[folds >= 0])):
-        tr, va = folds != k, folds == k
+        tr = folds != k
+        va = folds == k
         e = clone(est)
         s, w = _fit(e, X[tr], y[tr])
         scores.append(float(f1_score(y[va], (e.predict_proba(X[va])[:, 1] >= 0.5).astype(int), zero_division=0)))
@@ -115,7 +116,7 @@ def grouped_cv(est, X, y, folds) -> dict:
             "fit_seconds": secs, "convergence_warnings": sorted(set(warns))}
 
 
-# ---------------------------------------------------------------- thresholds
+# Validation threshold selection
 
 def _sweep(y: np.ndarray, s: np.ndarray):
     """For each distinct score t (descending), counts when predicting s >= t."""
@@ -141,7 +142,7 @@ def choose_threshold_fpr(y, s, target: float) -> float | None:
     return float(t[ok[-1]]) if len(ok) else None
 
 
-# ---------------------------------------------------------------------- main
+# Training entry point
 
 def train_family(cfg: dict, family: str, feature_set: str, dataset_id: str, split_id: str,
                  df: pd.DataFrame, X_full: np.ndarray, fpr_target: float) -> dict:
@@ -151,7 +152,8 @@ def train_family(cfg: dict, family: str, feature_set: str, dataset_id: str, spli
     y = df["label"].to_numpy().astype(int)
     part = df["partition"].to_numpy()
     folds = df["cv_fold"].to_numpy()
-    tr, va = part == "train", part == "val"
+    tr = part == "train"
+    va = part == "val"
 
     results = []
     for params, est in candidates(family, cfg):

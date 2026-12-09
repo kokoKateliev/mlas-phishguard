@@ -68,4 +68,5 @@ def test_prefix_only_duplicates_are_removed(pipeline):
 
 def test_www_prefix_is_measured_per_class(pipeline):
     cov = pipeline["audit"]["coverage_after_preparation"]
-    assert "www_host" in cov["kaggle"]["benign"] and "www_host" in cov["phishtank"]["phishing"]
+    assert "www_host" in cov["kaggle"]["benign"]
+    assert "www_host" in cov["phishtank"]["phishing"]

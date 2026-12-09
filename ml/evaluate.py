@@ -1,19 +1,14 @@
-"""Frozen evaluation: one command that rebuilds the results table (BE-02 to BE-04, E1, E2).
+"""Frozen evaluation: scores all saved models once and builds the results tables.
 
     python -m ml.evaluate [--config ...]
 
-It loads every configuration listed in configs/experiment.json
-(evaluation.feature_set_runs x {lr, rf}) from artifacts/models/ and checks
-each file against its manifest hash. The models and thresholds were fixed
-on train and validation (ml.train); this script only scores the frozen models.
-It writes:
+Loads every configuration listed under evaluation.feature_set_runs (both lr
+and rf) from artifacts/models/, verifies each .joblib hash against its
+manifest, and writes:
 
-    <artifacts_dir>/runs/<run_id>/run.json            metrics, curves, comparisons, error cases, provenance
-    <artifacts_dir>/runs/<run_id>/predictions.csv.gz  per record: partition, label, score and 0/1 prediction
-                                                      for every configuration and operating point (no URLs)
-    <artifacts_dir>/results/results_table.md          the tables used in the report
-
-Every count in run.json can be rebuilt from predictions.csv.gz (tests/test_evaluate.py).
+    <artifacts_dir>/runs/<run_id>/run.json            metrics, curves, error cases, metadata
+    <artifacts_dir>/runs/<run_id>/predictions.csv.gz  per-record predictions and scores (no URLs)
+    <artifacts_dir>/results/results_table.md          Markdown tables for the report
 """
 
 from __future__ import annotations
@@ -118,7 +113,8 @@ def evaluate(cfg: dict, dataset_id: str, split_id: str) -> dict:
                 "metrics": {p: binary_metrics(y[m], np.full(m.sum(), majority), np.full(m.sum(), rate))
                             for p, m in parts.items()}}
 
-    models, loaded = [], {}
+    models = []
+    loaded = {}
     for fs in ev["feature_set_runs"]:
         cols = [FEATURE_NAMES.index(n) for n in FEATURE_SETS[fs]]
         for fam in FAMILIES:
@@ -152,7 +148,7 @@ def evaluate(cfg: dict, dataset_id: str, split_id: str) -> dict:
 
     by_id = {m["configuration_id"]: m for m in models}
 
-    # BE-03: host-only vs full at the common validation FPR target
+    # Compare host-only vs full URL at the common validation FPR target
     be03 = []
     for fam in FAMILIES:
         for fs in ("full", "host_only"):
@@ -161,7 +157,8 @@ def evaluate(cfg: dict, dataset_id: str, split_id: str) -> dict:
             if op.get("threshold") is None:
                 be03.append({"configuration_id": m["configuration_id"], "note": op["note"]})
                 continue
-            te, va = op["test"], op["val"]
+            te = op["test"]
+            va = op["val"]
             be03.append({"configuration_id": m["configuration_id"], "family": m["family"], "feature_set": fs,
                          "threshold": op["threshold"], "val_fpr": va["fpr"]["value"], "test_fpr": te["fpr"]["value"],
                          "test_recall": te["recall"]["value"], "test_precision": te["precision"]["value"],
@@ -172,7 +169,7 @@ def evaluate(cfg: dict, dataset_id: str, split_id: str) -> dict:
         be03_note = (f"Achieved test FPRs range from {min(fprs):.2%} to {max(fprs):.2%} (more than {FPR_MISMATCH_PP} "
                      "points apart), so the recall comparison is not at an exactly equal alert burden.")
 
-    # E2: ablation deltas at the primary operating point (test), relative to full
+    # Feature-group ablation deltas at the primary operating point on test
     ablation = []
     for fam in FAMILIES:
         base = by_id[config_id(fam, "full")]["operating_points"]["max_val_f1"]["test"]
@@ -185,8 +182,9 @@ def evaluate(cfg: dict, dataset_id: str, split_id: str) -> dict:
                 row[f"delta_{k}"] = None if v is None or b is None else round(v - b, 6)
             ablation.append(row)
 
-    # BE-04: redacted error cases, full models, primary operating point, test partition
-    lr_id, rf_id = config_id("lr", "full"), config_id("rf", "full")
+    # Deterministically pick redacted error examples from test (full models)
+    lr_id = config_id("lr", "full")
+    rf_id = config_id("rf", "full")
     T = preds[preds["partition"] == "test"]
     lr_p, rf_p = T[f"{lr_id}__max_val_f1"], T[f"{rf_id}__max_val_f1"]
     cases = {}
@@ -272,7 +270,8 @@ def evaluate_openphish(cfg: dict, df: pd.DataFrame, loaded: dict) -> dict:
     lines = [ln.strip() for ln in repo_path(cfg["sources"]["openphish"]["file"]).read_text(encoding="utf-8").splitlines()]
     lines = [ln for ln in lines if ln]
     from ml.groups import group_for_host
-    parsed, invalid = [], 0
+    parsed = []
+    invalid = 0
     for ln in lines:
         p, _ = try_parse(ln, missing_scheme=cfg["parse"]["missing_scheme"], max_length=cfg["parse"]["max_length"])
         if p is None:
@@ -329,7 +328,7 @@ def results_markdown(run: dict) -> str:
     L = [f"# Results: {run['run_id']}", "",
          f"Dataset `{run['dataset_id']}`, split `{run['split_id']}`, seed {run['seed']}, features {run['feature_schema_version']}. "
          "Test partition, thresholds fixed on validation.", "",
-         "## E1: model comparison (test)", "",
+         "## Model comparison (test)", "",
          "| Model | Operating point | Threshold | Precision | Recall | F1 | MCC | FPR | ROC-AUC | AP | TP | FP | TN | FN |",
          "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     b = run["baseline"]["metrics"]["test"]
@@ -349,7 +348,7 @@ def results_markdown(run: dict) -> str:
                      + " | ".join(_f(t[k]["value"], k == "fpr") for k in ("precision", "recall", "f1", "mcc", "fpr", "roc_auc", "average_precision"))
                      + f" | {c['tp']} | {c['fp']} | {c['tn']} | {c['fn']} |")
     be = run["comparisons"]["be03_host_vs_full"]
-    L += ["", f"## BE-03: host-only vs full URL at a {be['fpr_target']:.0%} validation FPR target (test)", "",
+    L += ["", f"## Host-only vs full URL at a {be['fpr_target']:.0%} validation FPR target (test)", "",
           "| Configuration | Threshold | Validation FPR | Test FPR | Test recall | Test precision | TP | FP | TN | FN |",
           "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for r in be["rows"]:
@@ -361,12 +360,12 @@ def results_markdown(run: dict) -> str:
                  f"{_f(r['test_recall'])} | {_f(r['test_precision'])} | {c['tp']} | {c['fp']} | {c['tn']} | {c['fn']} |")
     if be["note"]:
         L += ["", f"Note: {be['note']}"]
-    L += ["", "## E2: feature-group ablation (test, max validation F1 threshold; Δ vs full)", "",
+    L += ["", "## Feature-group ablation (test, max validation F1 threshold; Δ vs full)", "",
           "| Configuration | F1 | ΔF1 | Recall | ΔRecall | FPR | ΔFPR | ROC-AUC | ΔROC-AUC |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for r in run["comparisons"]["ablation"]:
         L.append(f"| {r['configuration_id']} | {_f(r['f1'])} | {_d(r, 'f1')} | {_f(r['recall'])} | {_d(r, 'recall')} | "
                  f"{_f(r['fpr'], True)} | {_d(r, 'fpr', True)} | {_f(r['roc_auc'])} | {_d(r, 'roc_auc')} |")
-    L += ["", "## BE-04: error cases (test, full models, max validation F1 threshold)", ""]
+    L += ["", "## Error cases (test, full models, max validation F1 threshold)", ""]
     for kind, cse in run["error_cases"].items():
         tot = "; ".join(f"{k}: {v['errors']} of {v['of']}" for k, v in cse["totals"].items())
         noun = "missed phishing" if kind == "missed_phishing" else "false alerts on benign"

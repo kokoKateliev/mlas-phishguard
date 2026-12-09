@@ -1,11 +1,11 @@
 """Shared full-URL parser.
 
-One parser is used for dataset preparation, for the scanner API (SC-01) and,
-from M2 on, for feature extraction. It never touches the network: URLs are
-treated as inert strings.
+Used by dataset preparation, feature extraction, and the scanner API so URLs
+are parsed the exact same way everywhere. Never touches the network: URLs are
+handled strictly as text.
 
-`parse_url` returns either a `ParsedURL` or raises `URLRejected` with a stable
-reason code. The reason codes are what the audit counts.
+`parse_url` returns a `ParsedURL` or raises `URLRejected` with a reason code
+that the data audit tracks.
 """
 
 from __future__ import annotations
@@ -135,9 +135,9 @@ def _normalize_host(raw_host: str) -> tuple[str, bool]:
 def parse_url(url: str, *, missing_scheme: str = "reject", max_length: int = MAX_URL_LENGTH) -> ParsedURL:
     """Parse an HTTP(S) URL.
 
-    missing_scheme: "reject" (scanner API, SC-01) or "infer_http" (dataset rows
-    that were stored without a scheme). An inferred scheme is recorded in
-    `scheme_inferred` so the audit can show how often it happened per source.
+    missing_scheme: "reject" (used by the scanner API) or "infer_http" (for
+    dataset rows stored without a scheme). Inferred schemes are flagged in
+    `scheme_inferred` so the audit can track how often it happens per source.
     """
     if url is None or not isinstance(url, str):
         raise URLRejected(EMPTY)
@@ -197,7 +197,8 @@ def parse_url(url: str, *, missing_scheme: str = "reject", max_length: int = MAX
 
     if port == _DEFAULT_PORTS[scheme]:
         port = None
-    path, query = parts.path, parts.query
+    path = parts.path
+    query = parts.query
     has_fragment = bool(parts.fragment) or text.endswith("#")
 
     canonical = f"{scheme}://{host}{'' if port is None else f':{port}'}{path or '/'}"
@@ -229,11 +230,12 @@ def strip_www(host: str, is_ip: bool = False) -> str:
 
 
 def normalized_key(host: str, is_ip: bool, port: int | None, path: str, query: str) -> str:
-    """Prefix normalization (decision of 2026-12-04, configs/experiment.json "normalization").
+    """Prefix-normalized key (configs/experiment.json -> "normalization").
 
-    Almost every Kaggle benign URL carries an added "https://www." prefix, so the scheme and a
-    leading "www." would separate the classes by dataset construction. The key, and from M2
-    the feature extractor, ignore both. Two URLs that differ only in that prefix are duplicates.
+    Nearly all Kaggle benign URLs carry an added "https://www." prefix, which
+    would separate classes by dataset construction. Both this key and the
+    feature extractor strip scheme and one leading "www." so prefix-only
+    variants count as duplicates.
     """
     key = strip_www(host, is_ip) + ("" if port is None else f":{port}") + (path or "/")
     return key + (f"?{query}" if query else "")

@@ -1,12 +1,12 @@
-"""Offline Robustness Lab service (M4).
+"""Offline Robustness Lab API service.
 
-Runs only the allowlisted, versioned synthetic suites in fixtures/lab against
-models from the registry. Request text never forms a path: suite IDs are
-checked against the configured list, run IDs against a strict pattern and the
-directory listing. One run at a time (a second request gets 409). A run that
-passes the deadline is stopped, saved as "incomplete" and reported as 504;
-a run that fails is saved as "failed". API runs are written to
-artifacts/lab/api-runs/ (git-ignored); CLI runs live in artifacts/lab/runs/.
+Runs only the allowlisted synthetic suites in fixtures/lab against loaded models.
+Request parameters never build file paths directly: suite IDs are checked
+against the config allowlist, and run IDs match a strict regex + folder listing.
+Only one run can execute at a time (concurrent calls return 409). Runs that hit
+the deadline save as "incomplete" and return 504; failed runs save as "failed".
+API runs go to artifacts/lab/api-runs/ (git-ignored) and CLI runs go to
+artifacts/lab/runs/.
 """
 
 from __future__ import annotations

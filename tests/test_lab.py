@@ -17,7 +17,10 @@ def cfg():
 
 class Const:
     def __init__(self, cid="const", value=0.9, threshold=0.5):
-        self.configuration_id, self.value, self.threshold, self.calls = cid, value, threshold, 0
+        self.configuration_id = cid
+        self.value = value
+        self.threshold = threshold
+        self.calls = 0
 
     def score_many(self, urls):
         self.calls += 1
@@ -79,7 +82,8 @@ def test_deadline_marks_run_incomplete_and_not_comparable(cfg):
     s = core.load_suite(cfg, "lexical-structure-v1")
     ticks = iter(range(0, 10_000, 100))
     r = core.run_suite(s, [Const()], budget=cfg["lab"]["budget"], deadline_s=30, clock=lambda: next(ticks))
-    assert r["status"] == "incomplete" and r["comparable"] is False
+    assert r["status"] == "incomplete"
+    assert r["comparable"] is False
     assert 0 < r["originals_evaluated"] < len(core.eval_fixtures(s))
     assert "Deadline" in r["incomplete_reason"]
 
@@ -88,16 +92,21 @@ def test_constant_model_has_no_flips_or_violations(cfg):
     s = core.load_suite(cfg, "parser-normalization-v1")
     r = core.run_suite(s, [Const()], budget=cfg["lab"]["budget"], deadline_s=30)
     m = r["models"][0]
-    assert r["status"] == "complete" and r["banner"] == core.BANNER
-    assert m["flip_rate"]["value"] == 0 and m["asr"]["value"]["value"] == 0
-    assert m["invariance"]["violations"] == 0 and m["invariance"]["checked"] == m["variants"]
+    assert r["status"] == "complete"
+    assert r["banner"] == core.BANNER
+    assert m["flip_rate"]["value"] == 0
+    assert m["asr"]["value"]["value"] == 0
+    assert m["invariance"]["violations"] == 0
+    assert m["invariance"]["checked"] == m["variants"]
     assert m["query_count"] == r["originals_evaluated"] + r["variants_valid"]
 
 
 def test_asr_is_na_when_nothing_is_detected(cfg):
     s = core.load_suite(cfg, "lexical-structure-v1")
     m = core.run_suite(s, [Const(value=0.1)], budget=cfg["lab"]["budget"], deadline_s=30)["models"][0]
-    assert m["asr"]["eligible"] == 0 and m["asr"]["value"]["value"] is None and m["asr"]["value"]["reason"]
+    assert m["asr"]["eligible"] == 0
+    assert m["asr"]["value"]["value"] is None
+    assert m["asr"]["value"]["reason"]
 
 
 def test_keyword_model_is_evaded_by_synonyms(cfg):
@@ -108,7 +117,7 @@ def test_keyword_model_is_evaded_by_synonyms(cfg):
     assert per["uppercase_keywords"]["evasions"] == 0  # the stub lowercases, like the feature extractor
 
 
-# ------------------------------------------------------------- defenses + API
+# Defenses and lab API endpoints
 
 @pytest.fixture(scope="module")
 def defended(trained):
@@ -119,9 +128,11 @@ def defended(trained):
 def test_defense_manifests_record_normalization_and_augmentation(defended):
     d = defended["defenses"]
     assert set(d) == {"lr-norm", "rf-norm", "lr-aug", "rf-aug"}
-    assert d["lr-norm"]["normalization"] == "norm-1" and d["lr-norm"]["defense"]["kind"] == "normalization"
+    assert d["lr-norm"]["normalization"] == "norm-1"
+    assert d["lr-norm"]["defense"]["kind"] == "normalization"
     aug = d["rf-aug"]["defense"]
-    assert aug["kind"] == "augmentation" and aug["source_partition"] == "augment"
+    assert aug["kind"] == "augmentation"
+    assert aug["source_partition"] == "augment"
     assert aug["ratio"] in defended["cfg"]["lab"]["defenses"]["augmentation"]["ratios"]
     assert d["rf-aug"]["training"]["synthetic_rows"] == aug["rows_added"] > 0
     assert all(not m["test_partition_used"] for m in d.values())
@@ -156,11 +167,14 @@ def test_api_lab_run_offline(lab_client, monkeypatch):
     suites = lab_client.get("/api/v1/lab/suites").json()
     assert [s["suite_id"] for s in suites["suites"]] == ["lexical-structure-v1", "keyword-dependence-v1", "parser-normalization-v1"]
     infos = {m["configuration_id"]: m for m in lab_client.get("/api/v1/models").json()["models"]}
-    assert infos["lr-norm"]["defense"] == "normalization" and infos["lr-norm"]["normalization"] == "norm-1"
+    assert infos["lr-norm"]["defense"] == "normalization"
+    assert infos["lr-norm"]["normalization"] == "norm-1"
     r = lab_client.post("/api/v1/lab/runs", json={"suite_id": "parser-normalization-v1", "configuration_ids": ["lr-full", "lr-norm"]})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["kind"] == "api" and body["synthetic"] is True and body["status"] == "complete"
+    assert body["kind"] == "api"
+    assert body["synthetic"] is True
+    assert body["status"] == "complete"
     norm = next(m for m in body["models"] if m["configuration_id"] == "lr-norm")
     assert norm["invariance"]["violations"] == 0
     assert lab_client.get(f"/api/v1/lab/runs/{body['run_id']}").status_code == 200
@@ -189,13 +203,17 @@ def test_api_lab_errors(lab_client, monkeypatch):
     # deadline: saved as incomplete, reported as 504, excluded from comparisons
     monkeypatch.setenv("PHISHGUARD_LAB_DEADLINE_S", "0")
     r = lab_client.post("/api/v1/lab/runs", json=ok)
-    assert r.status_code == 504 and r.json()["code"] == "lab_timeout"
+    assert r.status_code == 504
+    assert r.json()["code"] == "lab_timeout"
     run_id = r.json()["message"].split("saved as ")[1].split(" ")[0]
     saved = lab_client.get(f"/api/v1/lab/runs/{run_id}").json()
-    assert saved["status"] == "incomplete" and saved["comparable"] is False
-    assert isinstance(threading.Lock(), type(lab._active)) and not lab._active.locked()
+    assert saved["status"] == "incomplete"
+    assert saved["comparable"] is False
+    assert isinstance(threading.Lock(), type(lab._active))
+    assert not lab._active.locked()
 
 
 def test_api_lab_summary_404_without_summary(lab_client):
     r = lab_client.get("/api/v1/lab/summary")
-    assert r.status_code == 404 and "make lab" in r.json()["message"]
+    assert r.status_code == 404
+    assert "make lab" in r.json()["message"]

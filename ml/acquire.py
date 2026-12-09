@@ -1,27 +1,22 @@
 """Acquire and freeze source snapshots.
 
-Usage
------
-    # after placing a manually downloaded file (Kaggle needs a signed-in browser)
-    python -m ml.acquire snapshot kaggle
-    python -m ml.acquire snapshot phishtank --retrieved-at 2026-12-04T18:00:00Z
+Examples:
+  # After manually downloading Kaggle (requires login):
+  python -m ml.acquire snapshot kaggle
+  python -m ml.acquire snapshot phishtank --retrieved-at 2026-12-04T18:00:00Z
 
-    # keyless downloads
-    python -m ml.acquire fetch phishtank
-    python -m ml.acquire fetch openphish
+  # Keyless downloads:
+  python -m ml.acquire fetch phishtank
+  python -m ml.acquire fetch openphish
 
-    # confirm files still match their frozen hashes
-    python -m ml.acquire verify
+  # Verify files still match their frozen SHA-256 hashes:
+  python -m ml.acquire verify
 
-A snapshot record holds the file name, SHA-256, size, line count, UTC
-retrieval time and access terms. It is written next to the raw file
-(<raw_dir>/<source>/snapshot.json) and, without any URL content, to
-<artifacts_dir>/snapshots/<source>.json so it can be committed.
-
-`prepare` refuses to run if a source file no longer matches its snapshot.
-
-The OpenPhish snapshot is for the external positive-only check only. It is
-never read by `prepare`, and the raw feed must never be committed or packaged.
+Each snapshot saves file name, SHA-256, byte size, line count, UTC retrieval
+time, and terms to <raw_dir>/<source>/snapshot.json and (without any URLs) to
+<artifacts_dir>/snapshots/<source>.json. `prepare` refuses to run if a source
+file changes after being frozen. OpenPhish is only used for the external
+positive-only check and is never committed or packaged.
 """
 
 from __future__ import annotations
@@ -64,10 +59,12 @@ def write_snapshot(cfg: dict, source: str, file: Path, retrieved_at: str | None,
         raise FileNotFoundError(file)
     meta = _sources_meta()[source]
     if retrieved_at:
-        when, when_note = retrieved_at, "given on the command line"
+        when = retrieved_at
+        when_note = "given on the command line"
     else:
         mtime = datetime.fromtimestamp(file.stat().st_mtime, UTC).replace(microsecond=0)
-        when, when_note = mtime.isoformat().replace("+00:00", "Z"), "file modification time (approximate)"
+        when = mtime.isoformat().replace("+00:00", "Z")
+        when_note = "file modification time (approximate)"
     try:
         rel = file.resolve().relative_to(REPO_ROOT).as_posix()
     except ValueError:

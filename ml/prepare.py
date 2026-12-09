@@ -1,23 +1,20 @@
-"""Prepare the grouped benchmark dataset from the frozen Kaggle and PhishTank snapshots.
+"""Build the deduplicated benchmark dataset from frozen Kaggle and PhishTank files.
 
     python -m ml.prepare [--config configs/experiment.json]
 
-Steps
+Steps:
 1. Verify each source file against its frozen snapshot (ml.acquire).
-2. Map labels. Kaggle: only rows labelled "benign" are kept (label 0); its
-   "malicious" class mixes phishing, malware and defacement and is excluded.
-   PhishTank: only rows with verified == "yes" are kept (label 1).
-3. Parse every URL with the shared parser; reject malformed rows with a reason.
-4. Find exact (same string) and canonical duplicates within and across
-   sources. Canonical keys carrying both labels are quarantined (all rows).
-   Otherwise the first row is kept and the rest are dropped as duplicates.
-5. Assign each record its host-family group (ml.groups).
+2. Map labels: keep only Kaggle "benign" (0) since its "malicious" class mixes
+   phishing/malware/defacement; keep only PhishTank verified=="yes" (1).
+3. Parse every URL with ml.parse and log rejected rows with reasons.
+4. Deduplicate on the prefix-normalized key and quarantine cross-label conflicts.
+5. Assign host-family groups (ml.groups).
 
-Outputs (raw URLs stay under data/, which git ignores):
+Outputs (raw URLs remain under git-ignored data/):
     <processed_dir>/<dataset_id>/records.csv.gz      prepared records
-    <processed_dir>/<dataset_id>/rejections.csv.gz   every excluded row + reason
+    <processed_dir>/<dataset_id>/rejections.csv.gz   excluded rows + reason
     <artifacts_dir>/datasets/<dataset_id>.json        dataset manifest (no URLs)
-    <artifacts_dir>/audit/<dataset_id>.json           BE-01 audit (no URLs)
+    <artifacts_dir>/audit/<dataset_id>.json           audit counts (no URLs)
 """
 
 from __future__ import annotations
@@ -156,7 +153,9 @@ def deduplicate(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     first = rest.drop_duplicates("normalized_key", keep="first")
     dupes = rest[~rest.index.isin(first.index)]
     kept = first.set_index("normalized_key")
-    kept_raw, kept_canon, kept_src = kept["_raw_key"], kept["canonical"], kept["source"]
+    kept_raw = kept["_raw_key"]
+    kept_canon = kept["canonical"]
+    kept_src = kept["source"]
     same_raw = dupes["_raw_key"] == dupes["normalized_key"].map(kept_raw)
     same_canon = dupes["canonical"] == dupes["normalized_key"].map(kept_canon)
     dup_reason = pd.Series(

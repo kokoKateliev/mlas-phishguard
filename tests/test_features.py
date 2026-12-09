@@ -1,4 +1,4 @@
-"""SC-09 and feature-contract checks."""
+"""Feature extraction and schema contract checks."""
 
 import pytest
 
@@ -39,7 +39,9 @@ def test_empty_components_are_zero():
 
 def test_known_values():
     v = f("http://sub.login-page.example.co.uk/a/b/c.php?user=1&token=abc")
-    assert v["host_labels"] == 5 and v["host_subdomain_depth"] == 2 and v["host_hyphens"] == 1
+    assert v["host_labels"] == 5
+    assert v["host_subdomain_depth"] == 2
+    assert v["host_hyphens"] == 1
     assert v["path_depth"] == 3 and v["path_has_file_ext"] == 1
     assert v["query_params"] == 2 and v["query_max_value_len"] == 3
     assert v["host_keywords"] == 1  # "login"
@@ -48,7 +50,8 @@ def test_known_values():
 
 def test_ip_host():
     v = f("http://192.0.2.1/x")
-    assert v["host_is_ip"] == 1 and v["host_labels"] == 0
+    assert v["host_is_ip"] == 1
+    assert v["host_labels"] == 0
 
 
 def test_malformed_input_is_rejected_before_features():

@@ -1,17 +1,15 @@
-"""Model registry: loads trusted model artifacts for the scanner.
+"""Model registry: loads and verifies saved model artifacts for the scanner.
 
-A configuration is served only if, in <artifacts>/models/<id>/:
-  * manifest.json exists and names feature schema fs-1, class order [0, 1]
-    and features the shared extractor knows;
-  * model.joblib exists and its SHA-256 equals the manifest's model_sha256.
-joblib files are pickles, so nothing outside the project's own artifact
-directory is ever loaded, and request parameters never form file paths.
-A configuration that fails a check is listed as unavailable with a reason.
+A model under <artifacts>/models/<id>/ is only served if:
+  - manifest.json exists, uses schema fs-1, has class order [0, 1], and only
+    requests features known to ml.features;
+  - model.joblib exists and its SHA-256 matches the manifest's model_sha256.
+Because joblib files are pickles, we never load anything outside the project
+artifacts folder, and request parameters never construct file paths.
 
-The M1 mock models are kept for frontend development only and are listed
-when PHISHGUARD_ENABLE_MOCK=1. Their responses carry mock=true.
-PHISHGUARD_UNAVAILABLE_MODELS=<id>[,<id>] simulates an outage.
-PHISHGUARD_ARTIFACTS_DIR overrides the artifact directory (tests).
+Development mock models can be enabled with PHISHGUARD_ENABLE_MOCK=1.
+PHISHGUARD_UNAVAILABLE_MODELS=<id>[,<id>] simulates unavailable models.
+PHISHGUARD_ARTIFACTS_DIR overrides the artifacts directory in tests.
 """
 
 from __future__ import annotations
@@ -112,7 +110,8 @@ def _load_one(manifest_path: Path) -> ServedModel:
                 raise ValueError("feature count mismatch")
         except Exception as exc:  # corrupt or incompatible artifact
             log.warning("model %s failed to load: %s", sm.configuration_id, type(exc).__name__)
-            sm.estimator, sm.unavailable_reason = None, "Model file could not be loaded."
+            sm.estimator = None
+            sm.unavailable_reason = "Model file could not be loaded."
     return sm
 
 

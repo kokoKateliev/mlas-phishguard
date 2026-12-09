@@ -1,13 +1,16 @@
 # artifacts/
 
-Shareable outputs. Nothing here may contain raw source URLs.
+Committed outputs from our runs. Nothing in this folder contains raw source URLs.
 
 | Folder | Written by | Contents |
 |---|---|---|
-| `snapshots/` | `ml.acquire` | Per-source file hash, line count, retrieval time and terms |
+| `snapshots/` | `ml.acquire` | Per-source file hash, line count, retrieval time, and terms |
 | `datasets/` | `ml.prepare` | Dataset manifest: sources, label map, parse policy, counts, exclusions |
-| `audit/` | `ml.prepare`, `ml.audit` | BE-01 audit JSON and its Markdown tables |
+| `audit/` | `ml.prepare`, `ml.audit` | Data audit JSON and Markdown summary tables |
 | `splits/` | `ml.split` | Split manifest: partition counts, overlap checks, CV folds, FPR target |
-| `runs/` | `ml.baseline` (later `ml.evaluate`) | `run.json` + per-record predictions (record IDs, labels, scores) |
+| `models/` | `ml.train`, `ml.defenses` | Model manifests (`model.joblib` files are git-ignored) |
+| `runs/` | `ml.baseline`, `ml.evaluate` | `run.json` + per-record predictions (record IDs, labels, scores) |
+| `results/` | `ml.evaluate` | Summary Markdown tables (`results_table.md`) |
+| `lab/` | `ml.lab` | Synthetic robustness lab runs and `summary.json` |
 
-Raw and prepared rows live in `data/` (git-ignored). Outputs from the synthetic fixtures go to `data/dev/` so they can never be mistaken for measured results.
+Raw and prepared datasets live in `data/` (git-ignored). Dev-fixture outputs go to `data/dev/` so they don't mix with real benchmark runs.

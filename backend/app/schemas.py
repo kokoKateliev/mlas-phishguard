@@ -76,7 +76,7 @@ class PredictResponse(BaseModel):
     limitation: str
 
 
-# ------------------------------------------------------------- evaluations
+# Evaluation schemas
 
 class Metric(BaseModel):
     value: float | None = Field(description="None when undefined; see reason. Never silently 0.")
@@ -313,7 +313,7 @@ class Evaluation(BaseModel):
     predictions_sha256: str
 
 
-# ------------------------------------------------------------------ lab (M4)
+# Offline Robustness Lab schemas
 
 class LabSuite(BaseModel):
     suite_id: str

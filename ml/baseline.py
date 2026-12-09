@@ -1,12 +1,10 @@
-"""Majority-class baseline (BE-02 context).
+"""Majority-class baseline.
 
     python -m ml.baseline [--config ...] [--dataset-id ...] [--split-id ...]
 
-The majority class is taken from the TRAINING labels only (ties go to
-benign). Every record gets that class; its score is the training phishing
-rate, so ranking metrics reflect a constant score. The run is evaluated on
-validation and test and saved with per-record predictions (record IDs only,
-no URLs):
+Picks the majority class strictly from the training labels (ties go to benign),
+assigns the training phishing rate as a constant score, and evaluates on val
+and test. Outputs go to:
 
     <artifacts_dir>/runs/<run_id>/run.json
     <artifacts_dir>/runs/<run_id>/predictions.csv.gz

@@ -1,5 +1,5 @@
 {
-  "_comment": "Frozen experiment settings. Change only before final evaluation and record every change in docs/experiment_log.md.",
+  "_comment": "Frozen experiment settings. Only change before final evaluation and log any edits in docs/experiment_log.md.",
   "seed": 20261204,
   "paths": {
     "raw_dir": "data/raw",
@@ -55,7 +55,7 @@
       "max_val_f1",
       "val_fpr_target"
     ],
-    "error_cases": "BE-04: among test records, prefer a phishing URL missed by both models (else by either) and a benign URL flagged by both (else by either); pick the one with the smallest sha256(record_id + seed), so the choice cannot be steered by looking at examples",
+    "error_cases": "among test records, prefer a phishing URL missed by both models (else by either) and a benign URL flagged by both (else by either); pick the one with the smallest sha256(record_id + seed), so the choice cannot be steered by looking at examples",
     "openphish": "positive-only recall of the frozen full-feature models at both operating points, after removing normalized-URL and group overlap with the whole benchmark"
   },
   "models": {
@@ -82,10 +82,10 @@
       ],
       "n_jobs": -1
     },
-    "_note": "Candidate grids from PRD A2. No class weighting (optional in the PRD; not added)."
+    "_note": "Baseline candidate grids; no class weighting used."
   },
   "lab": {
-    "_why": "M4 Offline Robustness Lab (PRD C). Synthetic suites only; reserved .example/.test domains; nothing is fetched.",
+    "_why": "Offline Robustness Lab: synthetic suites only using reserved .example/.test domains; nothing is fetched.",
     "suites_dir": "fixtures/lab",
     "suites": [
       "lexical-structure-v1",

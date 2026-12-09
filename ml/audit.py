@@ -1,11 +1,11 @@
-"""BE-01 audit: source, label, rejection, duplicate and coverage counts.
+"""Data audit: source, label, rejection, duplicate, and coverage counts.
 
-`build_data_audit` is called by ml.prepare. The CLI renders the saved audit
-(and the split manifest, if present) as Markdown tables for the dataset card:
+`build_data_audit` is invoked by ml.prepare. Running this module directly
+renders the saved audit (and split manifest, if available) as Markdown tables:
 
     python -m ml.audit [--dataset-id ds-...] [--split-id split-...]
 
-The audit never contains raw URLs. Groups are identified by a short hash.
+No raw URLs are stored here; groups are identified by short hashes.
 """
 
 from __future__ import annotations
@@ -147,7 +147,7 @@ def build_data_audit(dataset_id: str, raw: pd.DataFrame, parsed: pd.DataFrame, k
     }
 
 
-# ----------------------------------------------------------------- rendering
+# Markdown table rendering
 
 def _pct(x) -> str:
     return "n/a" if x is None else f"{100 * x:.1f}%"

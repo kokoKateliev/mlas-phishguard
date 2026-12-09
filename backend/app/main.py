@@ -154,7 +154,7 @@ def get_evaluation(run_id: str) -> Evaluation:
     return run
 
 
-# ---------------------------------------------------------------- lab (M4)
+# Offline Robustness Lab endpoints
 
 LAB_ERRORS = {
     404: {"model": ErrorResponse, "description": "Unknown suite or model configuration"},

@@ -89,8 +89,8 @@ export const api = {
     request<PredictResponse>("/predict", { method: "POST", body: JSON.stringify({ url, configuration_id }) }),
 };
 
-// Model picker groups: the main models first, then the M4 defenses, then the
-// feature-set comparisons, then development mocks.
+// Group models in the picker: main full-feature models, defended lab models,
+// feature-set ablations, and dev mocks.
 const GROUPS: { label: string; test: (m: ModelInfo) => boolean }[] = [
   { label: "Main models (full features)", test: (m) => !m.mock && m.defense === "none" && m.feature_set === "full" },
   { label: "Defended models (Offline Lab)", test: (m) => !m.mock && m.defense !== "none" },

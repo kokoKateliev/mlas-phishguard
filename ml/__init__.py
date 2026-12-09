@@ -1,3 +1,3 @@
-"""PhishGuard offline ML pipeline: acquire, parse, prepare, split, audit, baseline."""
+"""PhishGuard offline ML pipeline."""
 
 PREPARATION_VERSION = "prep-1"

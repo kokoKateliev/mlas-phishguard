@@ -58,7 +58,7 @@ function defenseKind(d: unknown): string {
   return (d as { kind?: string } | null)?.kind ?? "none";
 }
 
-// ------------------------------------------------------------------ summary
+// Summary table across all suites and defended models
 
 function SummaryView({ s }: { s: LabSummary }) {
   const ids = s.configuration_ids;
@@ -151,7 +151,7 @@ function SummaryView({ s }: { s: LabSummary }) {
   );
 }
 
-// ---------------------------------------------------------------- run view
+// Single suite run details
 
 function ModelResult({ m }: { m: LabModelResult }) {
   return (
@@ -248,7 +248,7 @@ function RunView({ run }: { run: LabRun }) {
   );
 }
 
-// -------------------------------------------------------------------- page
+// Main Offline Lab page
 
 type Load<T> = { status: "loading" } | { status: "backend_unavailable" } | { status: "missing" } | { status: "ready"; data: T };
 

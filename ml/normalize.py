@@ -1,15 +1,13 @@
 """Versioned URL normalization applied before feature extraction.
 
-"none"   : the parsed URL as is (prefix-1 is always applied by the extractor).
-"norm-1" : the normalization defense evaluated in the M4 lab. Applied the
-           same way at training and inference. Rules, deliberately narrow
-           (PRD: no blanket lowercasing, no repeated decoding):
-           1. decode percent-encoded UNRESERVED characters (RFC 3986:
-              ALPHA / DIGIT / "-" / "." / "_" / "~") once, in path and query;
-              these encodings are equivalent by the RFC;
-           2. collapse runs of "/" in the path to one;
-           3. drop a single trailing "/" from a non-root path.
-           Case in the path and query is preserved; reserved characters stay encoded.
+"none"   : leave the parsed URL as-is (prefix-1 is still applied by the extractor).
+"norm-1" : normalization defense used in the robustness lab, applied identically
+           during training and inference:
+           1. decode RFC 3986 unreserved percent-encodings once in path and query
+              (ALPHA / DIGIT / "-" / "." / "_" / "~");
+           2. collapse repeated "/" in the path;
+           3. drop a single trailing "/" on non-root paths.
+           Path/query casing is kept and reserved characters stay encoded.
 """
 
 from __future__ import annotations
