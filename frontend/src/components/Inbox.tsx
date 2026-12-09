@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, groupModels, type InboxEmailResult, type InboxScanResponse, type ModelInfo } from "@/api/client";
-import { Mailbox } from "@/components/Mailbox";
+import { Mailbox, TrustedDomainsEditor, defaultInboxModel } from "@/components/Mailbox";
 
 const MAX_FILES = 20;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -47,9 +47,10 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
       </div>
       {e.status === "ok" && (
         <p className="text-sm text-slate-400">
-          {e.links_flagged} of {e.links_scored} scored links flagged
+          {e.links_flagged} of {e.links_scored} assessed links flagged
           {e.max_score != null && ` · highest score ${e.max_score.toFixed(3)} (threshold ${threshold.toFixed(3)})`}
-          {e.links_total > e.links_scored && ` · ${e.links_total - e.links_scored} not scorable`}
+          {e.links_not_assessed > 0 && ` · ${e.links_not_assessed} tracking or trusted link(s) not assessed`}
+          {e.verdict_raw === "flagged" && e.verdict !== "flagged" && " · the raw model alone would have flagged it"}
           {e.anchor_mismatches > 0 && ` · ${e.anchor_mismatches} link(s) whose text shows a different address`}
           {e.links_truncated && " · only the first 100 links were checked"}
           {e.attachments.length > 0 && ` · ${e.attachments.length} attachment(s) not checked`}
@@ -73,6 +74,8 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
                   <tr key={`${l.url}-${i}`} className="border-b border-slate-900 align-top last:border-0">
                     <td className="max-w-xl px-2 py-1.5">
                       <span className="break-all font-mono text-xs">{l.url}</span>
+                      {l.policy_note && <span className="block text-xs text-slate-400">{l.policy_note}</span>}
+                      {l.destination && <span className="block break-all font-mono text-xs text-slate-500">→ {l.destination}</span>}
                       {l.anchor_text && (
                         <span className={`block text-xs ${l.anchor_mismatch ? "text-amber-300" : "text-slate-500"}`}>
                           {l.anchor_mismatch ? "⚠ shown as: " : "shown as: "}
@@ -84,6 +87,10 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
                     <td className="px-2 py-1.5">
                       {l.status === "invalid" ? (
                         <span className="text-slate-400">Not scored ({l.reason})</span>
+                      ) : l.policy === "tracking" ? (
+                        <span className="text-slate-400">Not assessed (tracking)</span>
+                      ) : l.policy === "trusted" ? (
+                        <span className="text-slate-400">Trusted domain</span>
                       ) : l.predicted_class === "phishing" ? (
                         <span className="text-red-300">⚠ Phishing</span>
                       ) : (
@@ -119,14 +126,7 @@ export function Inbox() {
       return;
     }
     setModels(r.data.models);
-    setModel(
-      (cur) =>
-        cur ||
-        groupModels(r.data.models)
-          .flatMap((g) => g.models)
-          .find((m) => m.available)?.configuration_id ||
-        "",
-    );
+    setModel((cur) => cur || defaultInboxModel(r.data.models));
   }, []);
 
   useEffect(() => {
@@ -176,6 +176,7 @@ export function Inbox() {
   return (
     <div className="space-y-6">
       <Mailbox models={models} />
+      <TrustedDomainsEditor />
       <section aria-label="Upload emails" className="space-y-4 rounded-xl border border-slate-800 p-4">
         <h2 className="text-lg font-semibold">Upload .eml files</h2>
         <div className="flex flex-wrap items-end gap-4">
@@ -252,7 +253,10 @@ export function Inbox() {
             </p>
           )}
           <p className="text-sm text-slate-400">
-            Model {result.model_version}, threshold {result.threshold.toFixed(3)}. {result.limitation}
+            Model {result.model_version}. Email policy {result.policy}: tracking links that hide their destination are not assessed, known redirect
+            links are unwrapped, and links are flagged at the strict threshold {result.threshold.toFixed(3)} (the raw model uses{" "}
+            {result.threshold_raw.toFixed(3)}; {result.emails.filter((e) => e.verdict_raw === "flagged").length} of {result.emails.length} would be
+            flagged by it). {result.limitation}
           </p>
           <ul className="space-y-3">
             {result.emails.map((e, i) => (

@@ -1,29 +1,59 @@
-"""Inbox scan: score the links found in uploaded .eml files.
+"""Inbox scan: score the links found in emails (uploaded .eml files or the connected mailbox).
 
 The raw email is decoded in memory, its links are extracted as text
 (ml.email_links), and each http(s) link is parsed and scored by the chosen
-model exactly as the Scanner would. Nothing is fetched, rendered, stored or
-logged. An email is "flagged" when at least one of its links scores at or
-above the model's threshold; the sender, wording and attachments are not
-assessed.
+model. The email link policy (ml.email_policy, "email-1") decides which
+links are assessed and at which threshold; the raw result (every link at the
+max-F1 threshold, as in the Scanner) is reported next to it. Nothing is
+fetched, rendered, stored or logged. An email is "flagged" when at least one
+assessed link reaches the threshold; the sender, wording and attachments are
+not assessed.
 """
 
 from __future__ import annotations
 
 import base64
 import binascii
+import json
+import os
 import re
+from pathlib import Path
 
 from backend.app.models import ServedModel
 from backend.app.schemas import InboxAttachment, InboxEmailIn, InboxEmailResult, InboxLink
+from ml.config import REPO_ROOT
 from ml.email_links import parse_email
+from ml.email_policy import POLICY_VERSION, decide, normalize_domain
 from ml.parse import URLRejected, parse_url
 
 LIMITATION = ("PhishGuard checks only the links in each email, as text. It does not judge the sender, the wording or "
-              "attachments, and it never opens a link. \"Not flagged\" means no link scored above the model's threshold, "
-              "not that the email is safe.")
+              "attachments, and it never opens a link. Click-tracking links that hide their destination cannot be assessed. "
+              "\"Not flagged\" means no assessed link scored above the threshold, not that the email is safe.")
 _HOSTLIKE = re.compile(r"(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?:[/:?#]|$)", re.IGNORECASE)
 
+
+# ------------------------------------------------------------ trusted domains
+
+def _trusted_path() -> Path:
+    return Path(os.environ.get("PHISHGUARD_MAILBOX_DIR", REPO_ROOT / "data" / "mailbox")) / "trusted.json"
+
+
+def trusted_domains() -> list[str]:
+    try:
+        return sorted(set(json.loads(_trusted_path().read_text(encoding="utf-8"))))
+    except (OSError, json.JSONDecodeError, TypeError):
+        return []
+
+
+def set_trusted_domains(domains: list[str]) -> list[str]:
+    clean = sorted({d for d in (normalize_domain(x) for x in domains) if d})
+    p = _trusted_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(clean, indent=1), encoding="utf-8")
+    return clean
+
+
+# ---------------------------------------------------------------- scoring
 
 def _anchor_host(text: str | None) -> str | None:
     if not text:
@@ -45,37 +75,59 @@ def _mismatch(anchor: str | None, host: str | None) -> bool:
 
 
 def unreadable(filename: str) -> InboxEmailResult:
-    return InboxEmailResult(filename=filename, status="unreadable", verdict="unreadable", links_total=0, links_scored=0,
-                            links_flagged=0, links_truncated=False, anchor_mismatches=0, attachments=[], links=[])
+    return InboxEmailResult(filename=filename, status="unreadable", verdict="unreadable", verdict_raw="unreadable", links_total=0,
+                            links_scored=0, links_flagged=0, links_truncated=False, anchor_mismatches=0, attachments=[], links=[])
 
 
-def scan_email(item: InboxEmailIn, model: ServedModel) -> InboxEmailResult:
+def policy_threshold(model: ServedModel) -> float:
+    return model.threshold_low_fpr if model.threshold_low_fpr is not None else model.threshold
+
+
+def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None = None) -> InboxEmailResult:
     try:
         raw = base64.b64decode(item.content_base64, validate=True)
         parsed = parse_email(raw)
     except (binascii.Error, ValueError, UnicodeError):
         return unreadable(item.filename)
-    rows, to_score = [], []
+    trusted = set(trusted_domains()) if trusted is None else trusted
+    t_policy = policy_threshold(model)
+    rows: list[InboxLink] = []
+    raw_targets, policy_targets = [], []
     for link in parsed.links:
         try:
             p = parse_url(link.url, missing_scheme="reject")
         except URLRejected as exc:
             rows.append(InboxLink(url=link.url, source=link.source, anchor_text=link.anchor_text, anchor_mismatch=False,
-                                  status="invalid", reason=exc.reason))
+                                  status="invalid", reason=exc.reason, policy="invalid"))
             continue
+        d = decide(p, trusted)
         rows.append(InboxLink(url=link.url, host=p.host, source=link.source, anchor_text=link.anchor_text,
-                              anchor_mismatch=_mismatch(link.anchor_text, p.host), status="scored"))
-        to_score.append((len(rows) - 1, p))
-    scores = model.score_many([p for _, p in to_score]) if to_score else []
-    for (i, _), s in zip(to_score, scores, strict=True):
+                              anchor_mismatch=_mismatch(link.anchor_text, p.host), status="scored", policy=d.kind,
+                              policy_note=d.note, destination=d.destination))
+        raw_targets.append((len(rows) - 1, p))
+        if d.target is not None:
+            policy_targets.append((len(rows) - 1, d.target))
+    urls = [p for _, p in raw_targets] + [p for _, p in policy_targets]
+    scores = list(model.score_many(urls)) if urls else []
+    for (i, _), s in zip(raw_targets, scores[:len(raw_targets)], strict=True):
+        rows[i].raw_score = round(float(s), 6)
+        rows[i].raw_predicted_class = "phishing" if s >= model.threshold else "benign"
+    for (i, _), s in zip(policy_targets, scores[len(raw_targets):], strict=True):
         rows[i].positive_score = round(float(s), 6)
-        rows[i].predicted_class = "phishing" if s >= model.threshold else "benign"
+        rows[i].predicted_class = "phishing" if s >= t_policy else "benign"
     flagged = sum(r.predicted_class == "phishing" for r in rows)
-    scored = [r.positive_score for r in rows if r.positive_score is not None]
-    rows.sort(key=lambda r: -(r.positive_score if r.positive_score is not None else -1))
+    flagged_raw = sum(r.raw_predicted_class == "phishing" for r in rows)
+    assessed = [r.positive_score for r in rows if r.positive_score is not None]
+    n_raw = sum(r.raw_score is not None for r in rows)
+    rows.sort(key=lambda r: -(r.positive_score if r.positive_score is not None else (r.raw_score or 0) - 2))
     return InboxEmailResult(
         filename=item.filename, status="ok", subject=parsed.subject, sender=parsed.sender, date=parsed.date,
-        verdict="no_links" if not scored else ("flagged" if flagged else "not_flagged"),
-        max_score=max(scored) if scored else None, links_total=len(rows), links_scored=len(scored), links_flagged=flagged,
+        verdict="no_links" if not assessed else ("flagged" if flagged else "not_flagged"),
+        verdict_raw="no_links" if not n_raw else ("flagged" if flagged_raw else "not_flagged"),
+        max_score=max(assessed) if assessed else None, links_total=len(rows), links_scored=len(assessed), links_flagged=flagged,
+        links_flagged_raw=flagged_raw, links_not_assessed=sum(r.policy in ("tracking", "trusted") for r in rows),
         links_truncated=parsed.links_truncated, anchor_mismatches=sum(r.anchor_mismatch for r in rows),
         attachments=[InboxAttachment(**a) for a in parsed.attachments], links=rows)
+
+
+__all__ = ["LIMITATION", "POLICY_VERSION", "policy_threshold", "scan_email", "set_trusted_domains", "trusted_domains"]

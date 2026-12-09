@@ -46,6 +46,7 @@ from backend.app.schemas import (
     ModelList,
     PredictRequest,
     PredictResponse,
+    TrustedDomains,
 )
 from ml.features import FEATURE_SCHEMA_VERSION
 from ml.parse import REASON_MESSAGES, URLRejected, parse_url
@@ -210,9 +211,11 @@ def inbox_scan(body: InboxScanRequest, request: Request) -> InboxScanResponse:
                        [FieldError(field="configuration_id", code="unknown", message="Choose a model from /api/v1/models.")])
     if models.unavailable_reason(model) is not None:
         raise APIError(503, "model_unavailable", "This model is not available right now. Choose another model or try later.")
-    results = [inbox.scan_email(e, model) for e in body.emails]
+    trusted = set(inbox.trusted_domains())
+    results = [inbox.scan_email(e, model, trusted) for e in body.emails]
     return InboxScanResponse(request_id=request.state.request_id, configuration_id=model.configuration_id,
-                             model_version=model.version, threshold=model.threshold, mock=model.mock, emails=results,
+                             model_version=model.version, threshold=inbox.policy_threshold(model), threshold_raw=model.threshold,
+                             policy=inbox.POLICY_VERSION, mock=model.mock, emails=results,
                              processing_ms=round(1000 * (time.perf_counter() - start), 3), limitation=inbox.LIMITATION)
 
 
@@ -284,3 +287,14 @@ def mailbox_alerts(after_id: int = Query(default=0, ge=0)) -> MailboxAlertList:
 def mailbox_alerts_clear() -> MailboxAlertList:
     mailbox.clear_alerts()
     return MailboxAlertList(alerts=[])
+
+
+@app.get("/api/v1/inbox/trusted", response_model=TrustedDomains)
+def inbox_trusted() -> TrustedDomains:
+    """Domains the user trusts: links to them are not flagged. Stored on this machine (data/mailbox, git-ignored)."""
+    return TrustedDomains(domains=inbox.trusted_domains())
+
+
+@app.put("/api/v1/inbox/trusted", response_model=TrustedDomains)
+def inbox_trusted_set(body: TrustedDomains) -> TrustedDomains:
+    return TrustedDomains(domains=inbox.set_trusted_domains(body.domains))

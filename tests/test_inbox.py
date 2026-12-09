@@ -73,3 +73,42 @@ def test_inbox_api_errors(api_client):
     big = "A" * (13 * 1024 * 1024)
     r = api_client.post("/api/v1/inbox/scan", content=big, headers={"Content-Type": "application/json"})
     assert r.status_code == 413
+
+
+# ---------------------------------------------------------------- email policy
+
+def test_policy_unwraps_redirects_and_skips_tracking():
+    from ml.email_policy import decide
+    from ml.parse import parse_url
+
+    g = decide(parse_url("https://www.google.com/url?q=https://docs.example/a%3Fx%3D1&sa=D"), set())
+    assert g.kind == "unwrapped" and g.target.host == "docs.example" and g.destination.startswith("https://docs.example/a")
+    s = decide(parse_url("https://eur02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fnews.example%2Fp&data=x"), set())
+    assert s.kind == "unwrapped" and s.target.host == "news.example"
+    t = decide(parse_url("https://u123.ct.sendgrid.net/ls/click?upn=abcDEF123"), set())
+    assert t.kind == "tracking" and t.target is None and t.provider == "SendGrid"
+    # a redirect to a tracking link is still not assessed
+    w = decide(parse_url("https://www.google.com/url?q=https://x.list-manage.com/track/click?u=1"), set())
+    assert w.kind == "tracking"
+    assert decide(parse_url("https://mail.ua.pt/x"), {"ua.pt"}).kind == "trusted"
+    assert decide(parse_url("https://ua.pt.evil.example/x"), {"ua.pt"}).kind == "scored"  # look-alikes are still checked
+    assert decide(parse_url("https://www.google.com/search?q=x"), set()).kind == "scored"
+    assert decide(parse_url("https://www.google.com/url?q=javascript:alert(1)"), set()).kind == "scored"
+
+
+def test_inbox_reports_policy_and_raw(api_client, tmp_path, monkeypatch):
+    monkeypatch.setenv("PHISHGUARD_MAILBOX_DIR", str(tmp_path))
+    raw = _eml("track: https://u1.ct.sendgrid.net/ls/click?upn=" + "Ab9_" * 60 + "\n"
+               "go: https://www.google.com/url?q=https://docs.example/guide&sa=D\n"
+               "bank: https://login.trusted.example/x")
+    assert api_client.put("/api/v1/inbox/trusted", json={"domains": ["https://www.Trusted.example/", "bad domain", "trusted.example"]}
+                          ).json()["domains"] == ["trusted.example"]
+    r = api_client.post("/api/v1/inbox/scan", json={"configuration_id": "rf-full", "emails": [{"filename": "a.eml", "content_base64": _b64(raw)}]})
+    body = r.json()
+    e = body["emails"][0]
+    kinds = {lnk["policy"] for lnk in e["links"]}
+    assert kinds == {"tracking", "unwrapped", "trusted"}
+    assert e["links_not_assessed"] == 2 and e["links_scored"] == 1
+    assert all(lnk["raw_score"] is not None for lnk in e["links"])
+    assert body["policy"] == "email-1" and body["threshold"] >= body["threshold_raw"]
+    assert api_client.get("/api/v1/inbox/trusted").json()["domains"] == ["trusted.example"]
