@@ -1,0 +1,2 @@
+# Only needed to redraw the report figures (python -m ml.figures). Install after requirements.txt.
+matplotlib==3.10.7
