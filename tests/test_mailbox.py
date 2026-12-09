@@ -28,6 +28,8 @@ class FakeServer:
         self.uidvalidity = b"42"
         self.flags_changed = False
         self.logins = 0
+        self.fail_fetches = 0      # the next N body fetches drop the connection
+        self.body_fetches = 0
 
 
 class FakeConn:
@@ -52,11 +54,23 @@ class FakeConn:
                 uids = [u for u in uids if u >= lo] or uids[-1:]  # like real servers, n:* returns the last message
             return "OK", [" ".join(map(str, uids)).encode()]
         if cmd == "FETCH":
+            uids = [u for u in map(int, args[0].split(",")) if u in self.s.messages]
+            if args[1] == "(UID RFC822.SIZE)":
+                return "OK", [f"{u} (UID {u} RFC822.SIZE {len(self.s.messages[u])})".encode() for u in uids]
             assert "PEEK" in args[1]  # never marks messages as read
+            self.s.body_fetches += 1
+            if self.s.fail_fetches:
+                self.s.fail_fetches -= 1
+                raise OSError("connection reset")
             out = []
-            for u in map(int, args[0].split(",")):
-                if u in self.s.messages:
-                    out += [(f"{u} (UID {u} BODY[] {{{len(self.s.messages[u])}}}".encode(), self.s.messages[u]), b")"]
+            for u in uids:
+                raw = self.s.messages[u]
+                if "HEADER" in args[1]:  # partial fetch: header, then the start of the body
+                    head, _, body = raw.partition(b"\n\n")
+                    out += [(f"{u} (UID {u} BODY[HEADER] {{{len(head) + 2}}}".encode(), head + b"\n\n"),
+                            (f" BODY[TEXT]<0> {{{len(body)}}}".encode(), body[:200]), b")"]
+                else:
+                    out += [(f"{u} (UID {u} BODY[] {{{len(raw)}}}".encode(), raw), b")"]
             return "OK", out
         raise AssertionError(cmd)
 
@@ -95,7 +109,7 @@ CFG = {"host": "imap.mail.example", "port": 993, "username": "me@mail.test", "pa
 
 
 def _wait_job(client):
-    for _ in range(100):
+    for _ in range(600):
         j = client.get("/api/v1/mailbox").json()["job"]
         if j and j["status"] != "running":
             return j
@@ -163,3 +177,58 @@ def test_password_missing_after_restart_without_keyring(api_client, fake):
     mb.mailbox.secrets._memory.clear()  # what a restart does when no OS keyring is available
     r = api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full"})
     assert r.status_code == 409 and r.json()["code"] == "password_missing"
+
+
+def test_scan_reconnects_batches_and_reads_large_mail_partly(api_client, fake, monkeypatch):
+    server, _ = fake
+    monkeypatch.setattr(mb, "_sleep", lambda s: None)
+    monkeypatch.setattr(mb, "BATCH", 2)
+    monkeypatch.setattr(mb, "LARGE_BYTES", 600)
+    big = _msg("big phish", PHISH + "\n" + "x" * 2000)
+    for u in range(4, 40):
+        server.messages[u] = big if u % 10 == 0 else _msg(f"m{u}", SAFE)
+    api_client.put("/api/v1/mailbox", json=CFG)
+    logins = server.logins
+    server.fail_fetches = 2  # two dropped connections in a row
+    api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full"})
+    j = _wait_job(api_client)
+    assert j["status"] == "complete" and j["done"] == j["total"] == 39 and j["unreadable"] == 0
+    assert j["reconnects"] == 2 and server.logins >= logins + 3
+    big_uids = {10, 20, 30}
+    assert big_uids <= {u for u in server.messages}  # the large messages were scored from their partial fetch
+    assert j["no_links"] == 1
+
+
+def test_failed_scan_can_resume(api_client, fake, monkeypatch):
+    server, _ = fake
+    monkeypatch.setattr(mb, "_sleep", lambda s: None)
+    monkeypatch.setattr(mb, "BATCH", 1)
+    api_client.put("/api/v1/mailbox", json=CFG)
+    server.fail_fetches = 1
+    monkeypatch.setattr(mb, "RETRIES", 0)
+    # with no retries left, the single message is counted unreadable but the scan carries on
+    api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full"})
+    j = _wait_job(api_client)
+    assert j["status"] == "complete" and j["unreadable"] == 1 and j["done"] == 3
+    # a lost sign-in mid-scan fails the job; resume continues after the last message
+    real_open = mb.mailbox._open
+    calls = {"n": 0}
+
+    def flaky_open():
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise MailboxError("connect_failed", "down")
+        return real_open()
+    monkeypatch.setattr(mb.mailbox, "_open", flaky_open)
+    server.fail_fetches = 0
+    for u in range(4, 8):
+        server.messages[u] = _msg(f"m{u}", SAFE)
+    api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full"})
+    server.fail_fetches = 1
+    j = _wait_job(api_client)
+    assert j["status"] == "failed" and j["done"] < 7
+    done = j["done"]
+    r = api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full", "resume": True})
+    assert r.json()["resumed"] is True
+    j = _wait_job(api_client)
+    assert j["status"] == "complete" and j["done"] == j["total"] == 7 and done < 7

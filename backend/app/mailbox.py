@@ -27,6 +27,7 @@ import logging
 import os
 import re
 import threading
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -38,9 +39,16 @@ from ml.config import REPO_ROOT
 log = logging.getLogger("phishguard.mailbox")
 SERVICE = "phishguard-imap"
 BATCH = 25
+BATCH_BYTES = 8 * 1024 * 1024      # at most this much mail per fetch
+LARGE_BYTES = 2 * 1024 * 1024      # bigger messages are fetched partly (header + start of body)
+PARTIAL_BYTES = 1024 * 1024
+SOCKET_TIMEOUT = 120
+RETRIES = 4                        # reconnects per batch before a message is counted as unreadable
 MIN_INTERVAL = 30
 MAX_ALERTS = 500
 _UID = re.compile(r"UID (\d+)")
+_sleep = time.sleep  # patched in tests
+_SIZE = re.compile(r"RFC822\.SIZE (\d+)")
 
 
 def _dir() -> Path:
@@ -128,6 +136,10 @@ def _connect(s: dict, password: str):
         except Exception:
             pass
         raise MailboxError("login_failed", "The mail server refused the sign-in. Check the user name and app password.") from None
+    try:
+        conn.sock.settimeout(SOCKET_TIMEOUT)  # reading a batch of large messages can take longer than the connect timeout
+    except (AttributeError, OSError):
+        pass
     typ, _ = conn.select(_quote(s.get("folder") or "INBOX"), readonly=True)
     if typ != "OK":
         conn.logout()
@@ -156,22 +168,71 @@ def _search_uids(conn, since_uid: int | None = None) -> list[int]:
     return [u for u in uids if since_uid is None or u > since_uid]  # "n:*" always returns the last message
 
 
-def _fetch(conn, uids: list[int]) -> dict[int, bytes]:
+def _sizes(conn, uids: list[int]) -> dict[int, int]:
+    """Message sizes (RFC822.SIZE), so large messages can be fetched partly and batches kept small."""
+    out: dict[int, int] = {}
+    for i in range(0, len(uids), 500):
+        typ, data = conn.uid("FETCH", ",".join(map(str, uids[i:i + 500])), "(UID RFC822.SIZE)")
+        if typ != "OK":
+            continue
+        for item in data:
+            line = (item[0] if isinstance(item, tuple) else item or b"").decode(errors="replace")
+            u, z = _UID.search(line), _SIZE.search(line)
+            if u and z:
+                out[int(u.group(1))] = int(z.group(1))
+    return out
+
+
+def _fetch(conn, uids: list[int], partial: bool = False) -> dict[int, bytes]:
+    """Fetch whole messages, or for large ones only the header and the first PARTIAL_BYTES of the body.
+
+    BODY.PEEK never sets the \\Seen flag. Links sit in the text parts, which come before attachments,
+    so a partial body keeps them while skipping most attachment bytes."""
     out: dict[int, bytes] = {}
     if not uids:
         return out
-    typ, data = conn.uid("FETCH", ",".join(map(str, uids)), "(UID BODY.PEEK[])")
+    what = f"(UID BODY.PEEK[HEADER] BODY.PEEK[TEXT]<0.{PARTIAL_BYTES}>)" if partial else "(UID BODY.PEEK[])"
+    typ, data = conn.uid("FETCH", ",".join(map(str, uids)), what)
     if typ != "OK":
         return out
+    cur, pending = None, []
     for i, item in enumerate(data):
         if not (isinstance(item, tuple) and len(item) >= 2):
             continue
         head = item[0].decode(errors="replace")
-        if "UID " not in head and i + 1 < len(data) and isinstance(data[i + 1], bytes):
-            head = data[i + 1].decode(errors="replace")  # some servers send UID after the message literal
         m = _UID.search(head)
+        if not m and i + 1 < len(data) and isinstance(data[i + 1], bytes):
+            m = _UID.search(data[i + 1].decode(errors="replace"))  # some servers send UID after the literal
+        new_message = bool(re.match(r"^\d+ \(", head))
         if m:
-            out[int(m.group(1))] = item[1]
+            cur = int(m.group(1))
+        elif new_message:
+            cur = None
+        if cur is None:
+            pending.append(item[1])
+            continue
+        if pending:
+            out[cur] = b"".join(pending)
+            pending = []
+        out[cur] = out.get(cur, b"") + item[1]
+    return out
+
+
+def _batches(uids: list[int], sizes: dict[int, int]) -> list[tuple[list[int], bool]]:
+    """Group UIDs into fetches of at most BATCH messages and BATCH_BYTES; large messages go alone, partly."""
+    out, cur, cur_bytes = [], [], 0
+    for u in uids:
+        z = sizes.get(u, 0)
+        if z > LARGE_BYTES:
+            out.append(([u], True))
+            continue
+        if cur and (len(cur) >= BATCH or cur_bytes + z > BATCH_BYTES):
+            out.append((cur, False))
+            cur, cur_bytes = [], 0
+        cur.append(u)
+        cur_bytes += z
+    if cur:
+        out.append((cur, False))
     return out
 
 
@@ -301,33 +362,65 @@ class Mailbox:
         return m
 
     # --------------------------------------------------------- full scan job
-    def start_scan(self, configuration_id: str, limit: int | None) -> dict:
+    def start_scan(self, configuration_id: str, limit: int | None, resume: bool = False) -> dict:
         model = self._model(configuration_id)
         with self._lock:
             if self._job and self._job["status"] == "running":
                 raise MailboxError("scan_running", "A mailbox scan is already running.")
+            prev = self._job if resume and self._job and self._job.get("last_uid") and self._job["status"] in ("failed", "cancelled") \
+                and self._job["configuration_id"] == configuration_id else None
             conn = self._open()  # fail fast on bad credentials
             uids = _search_uids(conn)
-            if limit:
+            if limit and not prev:
                 uids = uids[-limit:]  # most recent messages
+            if prev:
+                uids = [u for u in uids if u > prev["last_uid"] and (prev.get("first_uid") is None or u >= prev["first_uid"])]
             self._cancel.clear()
+            base = {k: prev[k] for k in ("done", "flagged", "not_flagged", "no_links", "unreadable", "reconnects")} if prev else {}
             self._job = {"status": "running", "configuration_id": configuration_id, "model_version": model.version,
-                         "started_at_utc": _now(), "finished_at_utc": None, "total": len(uids), "done": 0,
-                         "flagged": 0, "not_flagged": 0, "no_links": 0, "unreadable": 0, "error": None, "results": []}
+                         "started_at_utc": prev["started_at_utc"] if prev else _now(), "finished_at_utc": None,
+                         "total": (prev["done"] if prev else 0) + len(uids), "done": 0, "flagged": 0, "not_flagged": 0,
+                         "no_links": 0, "unreadable": 0, "reconnects": 0, "error": None,
+                         "results": list(prev["results"]) if prev else [], "last_uid": prev["last_uid"] if prev else None,
+                         "first_uid": prev.get("first_uid") if prev else (uids[0] if uids else None), "resumed": bool(prev),
+                         **base}
             self._job_thread = threading.Thread(target=self._run_scan, args=(conn, uids, model), daemon=True)
             self._job_thread.start()
             return self.job()
 
+    def _fetch_retry(self, conn, uids: list[int], partial: bool, job: dict | None = None):
+        """Fetch with reconnects. Returns (conn, {uid: bytes}); a message that still fails is left out."""
+        for attempt in range(RETRIES + 1):
+            try:
+                return conn, _fetch(conn, uids, partial)
+            except (OSError, imaplib.IMAP4.abort, imaplib.IMAP4.error, EOFError) as exc:
+                log.info("mailbox fetch failed (%s), attempt %d", type(exc).__name__, attempt + 1)
+                if job is not None:
+                    job["reconnects"] = job.get("reconnects", 0) + 1
+                _logout(conn)
+                if self._cancel.is_set():
+                    return conn, {}
+                _sleep(min(30, 2 ** attempt))
+                conn = self._open()  # raises MailboxError if the sign-in itself now fails
+        if len(uids) > 1:  # one bad message should not sink the batch: try them one by one
+            out = {}
+            for u in uids:
+                conn, one = self._fetch_retry(conn, [u], True, job)
+                out.update(one)
+            return conn, out
+        return conn, {}
+
     def _run_scan(self, conn, uids: list[int], model) -> None:
         job = self._job
         try:
-            for i in range(0, len(uids), BATCH):
+            sizes = _sizes(conn, uids)
+            for batch, partial in _batches(uids, sizes):
                 if self._cancel.is_set():
                     job["status"] = "cancelled"
                     break
-                raws = _fetch(conn, uids[i:i + BATCH])
+                conn, raws = self._fetch_retry(conn, batch, partial, job)
                 rows = []
-                for uid in uids[i:i + BATCH]:
+                for uid in batch:
                     raw = raws.get(uid)
                     row = self._score(uid, raw, model) if raw is not None else {"uid": uid, "verdict": "unreadable"}
                     job[row["verdict"]] = job.get(row["verdict"], 0) + 1
@@ -335,15 +428,18 @@ class Mailbox:
                         job["results"].append(row)
                         rows.append(row)
                     job["done"] += 1
+                    job["last_uid"] = uid
                 if rows:
                     self._commit(rows, model, "full_scan")
             if job["status"] == "running":
                 job["status"] = "complete"
         except MailboxError as exc:
             job["status"], job["error"] = "failed", exc.message
-        except Exception as exc:  # network drop etc.; no message content in the log
+        except Exception as exc:  # no message content in the log or the job
             log.warning("mailbox scan failed: %s", type(exc).__name__)
-            job["status"], job["error"] = "failed", "The connection to the mail server was lost."
+            job["status"] = "failed"
+            job["error"] = (f"The connection to the mail server was lost ({type(exc).__name__}) after {job['done']} emails "
+                            f"and {RETRIES} reconnect attempts. Start the scan again to continue.")
         finally:
             job["finished_at_utc"] = _now()
             _logout(conn)
@@ -397,10 +493,10 @@ class Mailbox:
                 self._commit([], model, "monitor", last_uid=allu[-1] if allu else 0, uidvalidity=uv, set_uidvalidity=True)
                 return 0
             uids = _search_uids(conn, last)
-            for i in range(0, len(uids), BATCH):
-                raws = _fetch(conn, uids[i:i + BATCH])
-                rows = [self._score(uid, raws[uid], model) for uid in uids[i:i + BATCH] if uid in raws]
-                self._commit(rows, model, "monitor", last_uid=uids[i:i + BATCH][-1], uidvalidity=uv, set_uidvalidity=True)
+            for batch, partial in _batches(uids, _sizes(conn, uids)):
+                conn, raws = self._fetch_retry(conn, batch, partial)
+                rows = [self._score(uid, raws[uid], model) for uid in batch if uid in raws]
+                self._commit(rows, model, "monitor", last_uid=batch[-1], uidvalidity=uv, set_uidvalidity=True)
             return len(uids)
         finally:
             _logout(conn)

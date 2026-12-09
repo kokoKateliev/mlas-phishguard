@@ -306,9 +306,16 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
                 {running ? (
                   <button type="button" className={btn2} onClick={() => act(api.mailboxScanCancel())}>Cancel scan</button>
                 ) : (
-                  <button type="button" className={btn} disabled={!model || !status.password_stored} onClick={() => act(api.mailboxScan(model, Number(limit) || undefined))}>
-                    Scan mailbox
-                  </button>
+                  <>
+                    {job && (job.status === "failed" || job.status === "cancelled") && job.last_uid != null && job.configuration_id === model && (
+                      <button type="button" className={btn} disabled={!status.password_stored} onClick={() => act(api.mailboxScan(model, undefined, true))}>
+                        Resume scan
+                      </button>
+                    )}
+                    <button type="button" className={btn} disabled={!model || !status.password_stored} onClick={() => act(api.mailboxScan(model, Number(limit) || undefined))}>
+                      {job ? "Scan again from the start" : "Scan mailbox"}
+                    </button>
+                  </>
                 )}
               </div>
               {job && (
@@ -320,6 +327,7 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
                     {job.status === "running" ? "Scanning" : job.status === "complete" ? "Finished" : job.status === "cancelled" ? "Cancelled" : "Failed"}: {job.done.toLocaleString()} of{" "}
                     {job.total.toLocaleString()} emails · <strong className="text-red-300">{job.flagged} flagged</strong> · {job.not_flagged} not flagged · {job.no_links} without links
                     {job.unreadable ? ` · ${job.unreadable} unreadable` : ""}
+                    {job.reconnects ? ` · reconnected ${job.reconnects} time(s)` : ""}
                   </p>
                   {job.error && <Alert>{job.error}</Alert>}
                   {job.results.length > 0 && (

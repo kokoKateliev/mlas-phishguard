@@ -3517,6 +3517,27 @@
             "type": "integer",
             "title": "Unreadable"
           },
+          "reconnects": {
+            "type": "integer",
+            "title": "Reconnects",
+            "default": 0
+          },
+          "resumed": {
+            "type": "boolean",
+            "title": "Resumed",
+            "default": false
+          },
+          "last_uid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Uid"
+          },
           "error": {
             "anyOf": [
               {
@@ -3683,6 +3704,12 @@
             ],
             "title": "Limit",
             "description": "Only the most recent N messages; all when empty."
+          },
+          "resume": {
+            "type": "boolean",
+            "title": "Resume",
+            "description": "Continue the last failed or cancelled scan after its last message.",
+            "default": false
           }
         },
         "type": "object",

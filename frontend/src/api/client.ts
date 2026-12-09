@@ -77,8 +77,8 @@ export const api = {
   mailbox: () => request<MailboxStatus>("/mailbox"),
   mailboxConfigure: (body: MailboxConfigRequest) => request<MailboxConfigured>("/mailbox", { method: "PUT", body: JSON.stringify(body) }),
   mailboxForget: () => request<MailboxStatus>("/mailbox", { method: "DELETE" }),
-  mailboxScan: (configuration_id: string, limit?: number) =>
-    request<MailboxJob>("/mailbox/scan", { method: "POST", body: JSON.stringify({ configuration_id, limit: limit || null }) }),
+  mailboxScan: (configuration_id: string, limit?: number, resume = false) =>
+    request<MailboxJob>("/mailbox/scan", { method: "POST", body: JSON.stringify({ configuration_id, limit: limit || null, resume }) }),
   mailboxScanCancel: () => request<MailboxStatus>("/mailbox/scan/cancel", { method: "POST" }),
   mailboxMonitorStart: (configuration_id: string, interval_seconds: number) =>
     request<MailboxMonitor>("/mailbox/monitor", { method: "POST", body: JSON.stringify({ configuration_id, interval_seconds }) }),

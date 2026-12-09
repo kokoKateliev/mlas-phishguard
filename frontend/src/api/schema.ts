@@ -1252,6 +1252,18 @@ export interface components {
             no_links: number;
             /** Unreadable */
             unreadable: number;
+            /**
+             * Reconnects
+             * @default 0
+             */
+            reconnects: number;
+            /**
+             * Resumed
+             * @default false
+             */
+            resumed: boolean;
+            /** Last Uid */
+            last_uid?: number | null;
             /** Error */
             error?: string | null;
             /** Results */
@@ -1295,6 +1307,12 @@ export interface components {
              * @description Only the most recent N messages; all when empty.
              */
             limit?: number | null;
+            /**
+             * Resume
+             * @description Continue the last failed or cancelled scan after its last message.
+             * @default false
+             */
+            resume: boolean;
         };
         /** MailboxStatus */
         MailboxStatus: {

@@ -255,7 +255,7 @@ def mailbox_forget() -> MailboxStatus:
 
 @app.post("/api/v1/mailbox/scan", response_model=MailboxJob, responses=MAILBOX_ERRORS)
 def mailbox_scan(body: MailboxScanRequest) -> MailboxJob:
-    return MailboxJob.model_validate(_mailbox_call(mailbox.start_scan, body.configuration_id, body.limit))
+    return MailboxJob.model_validate(_mailbox_call(mailbox.start_scan, body.configuration_id, body.limit, body.resume))
 
 
 @app.post("/api/v1/mailbox/scan/cancel", response_model=MailboxStatus)

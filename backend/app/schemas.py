@@ -624,6 +624,9 @@ class MailboxJob(BaseModel):
     not_flagged: int
     no_links: int
     unreadable: int
+    reconnects: int = 0
+    resumed: bool = False
+    last_uid: int | None = None
     error: str | None = None
     results: list[MailboxEmail]
 
@@ -650,6 +653,7 @@ class MailboxConfigured(BaseModel):
 class MailboxScanRequest(BaseModel):
     configuration_id: str = Field(max_length=128)
     limit: int | None = Field(default=None, ge=1, le=100_000, description="Only the most recent N messages; all when empty.")
+    resume: bool = Field(default=False, description="Continue the last failed or cancelled scan after its last message.")
 
 
 class MailboxMonitorRequest(BaseModel):
