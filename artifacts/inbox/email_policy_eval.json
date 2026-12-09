@@ -1,0 +1,221 @@
+{
+  "policy": "email-1",
+  "synthetic_sample": {
+    "seed": 20261209,
+    "size": 600,
+    "kinds": [
+      "esp_tracking",
+      "newsletter",
+      "redirect_wrapped",
+      "unsubscribe"
+    ],
+    "note": "Synthetic benign email-link shapes with random tokens; not real email."
+  },
+  "dataset_id": "ds-b7710492a262",
+  "split_id": "split-4b075a1d1ab5",
+  "note": "Post-hoc check added after M3/M4 were frozen. Rules and thresholds were fixed before these numbers were computed.",
+  "models": {
+    "lr-full": {
+      "threshold_raw": 0.3412577269033678,
+      "threshold_email_1": 0.663712189657999,
+      "synthetic_benign_email_links": {
+        "all": {
+          "raw": {
+            "n": 600,
+            "flagged": 557,
+            "rate": 0.9283333333333333
+          },
+          "email_1": {
+            "n": 600,
+            "flagged": 143,
+            "rate": 0.23833333333333334
+          },
+          "not_assessed": 300
+        },
+        "by_kind": {
+          "esp_tracking": {
+            "raw": {
+              "n": 300,
+              "flagged": 300,
+              "rate": 1.0
+            },
+            "email_1": {
+              "n": 300,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "not_assessed": 300
+          },
+          "redirect_wrapped": {
+            "raw": {
+              "n": 120,
+              "flagged": 120,
+              "rate": 1.0
+            },
+            "email_1": {
+              "n": 120,
+              "flagged": 22,
+              "rate": 0.18333333333333332
+            },
+            "not_assessed": 0
+          },
+          "newsletter": {
+            "raw": {
+              "n": 120,
+              "flagged": 78,
+              "rate": 0.65
+            },
+            "email_1": {
+              "n": 120,
+              "flagged": 76,
+              "rate": 0.6333333333333333
+            },
+            "not_assessed": 0
+          },
+          "unsubscribe": {
+            "raw": {
+              "n": 60,
+              "flagged": 59,
+              "rate": 0.9833333333333333
+            },
+            "email_1": {
+              "n": 60,
+              "flagged": 45,
+              "rate": 0.75
+            },
+            "not_assessed": 0
+          }
+        }
+      },
+      "real_test_partition": {
+        "phishing_recall": {
+          "raw": {
+            "n": 4638,
+            "flagged": 2737,
+            "rate": 0.5901250539025442
+          },
+          "email_1": {
+            "n": 4638,
+            "flagged": 1707,
+            "rate": 0.3680465717981889
+          },
+          "not_assessed": 31
+        },
+        "benign_fpr": {
+          "raw": {
+            "n": 51836,
+            "flagged": 944,
+            "rate": 0.01821128173470175
+          },
+          "email_1": {
+            "n": 51836,
+            "flagged": 219,
+            "rate": 0.00422486302955475
+          },
+          "not_assessed": 0
+        }
+      }
+    },
+    "rf-full": {
+      "threshold_raw": 0.225,
+      "threshold_email_1": 0.60025,
+      "synthetic_benign_email_links": {
+        "all": {
+          "raw": {
+            "n": 600,
+            "flagged": 542,
+            "rate": 0.9033333333333333
+          },
+          "email_1": {
+            "n": 600,
+            "flagged": 2,
+            "rate": 0.0033333333333333335
+          },
+          "not_assessed": 300
+        },
+        "by_kind": {
+          "esp_tracking": {
+            "raw": {
+              "n": 300,
+              "flagged": 300,
+              "rate": 1.0
+            },
+            "email_1": {
+              "n": 300,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "not_assessed": 300
+          },
+          "redirect_wrapped": {
+            "raw": {
+              "n": 120,
+              "flagged": 120,
+              "rate": 1.0
+            },
+            "email_1": {
+              "n": 120,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "not_assessed": 0
+          },
+          "newsletter": {
+            "raw": {
+              "n": 120,
+              "flagged": 62,
+              "rate": 0.5166666666666667
+            },
+            "email_1": {
+              "n": 120,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "not_assessed": 0
+          },
+          "unsubscribe": {
+            "raw": {
+              "n": 60,
+              "flagged": 60,
+              "rate": 1.0
+            },
+            "email_1": {
+              "n": 60,
+              "flagged": 2,
+              "rate": 0.03333333333333333
+            },
+            "not_assessed": 0
+          }
+        }
+      },
+      "real_test_partition": {
+        "phishing_recall": {
+          "raw": {
+            "n": 4638,
+            "flagged": 3577,
+            "rate": 0.771237602414834
+          },
+          "email_1": {
+            "n": 4638,
+            "flagged": 1843,
+            "rate": 0.3973695558430358
+          },
+          "not_assessed": 31
+        },
+        "benign_fpr": {
+          "raw": {
+            "n": 51836,
+            "flagged": 952,
+            "rate": 0.018365614630758545
+          },
+          "email_1": {
+            "n": 51836,
+            "flagged": 217,
+            "rate": 0.004186279805540551
+          },
+          "not_assessed": 0
+        }
+      }
+    }
+  }
+}

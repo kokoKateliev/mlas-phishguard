@@ -1,0 +1,14 @@
+{
+  "_comment": "Mirrors experiment.json, but reads the synthetic dev fixtures and writes outputs under data/dev/ so they never mix with real runs.",
+  "extends": "experiment.json",
+  "paths": {
+    "raw_dir": "data/dev/raw",
+    "processed_dir": "data/dev/processed",
+    "artifacts_dir": "data/dev/artifacts"
+  },
+  "sources": {
+    "kaggle": {"file": "fixtures/dev/urldata.csv"},
+    "phishtank": {"file": "fixtures/dev/online-valid.csv"},
+    "openphish": {"file": "fixtures/dev/openphish-feed.txt"}
+  }
+}

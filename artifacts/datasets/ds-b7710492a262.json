@@ -1,0 +1,78 @@
+{
+  "dataset_id": "ds-b7710492a262",
+  "preparation_version": "prep-1",
+  "config_file": "experiment.json",
+  "config_hash": "5fed770d97f1",
+  "sources": {
+    "kaggle": {
+      "name": "Malicious And Benign URLs (Kaggle, siddharthkumar25)",
+      "provider_url": "https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls",
+      "file_name": "urldata.csv",
+      "sha256": "e40f2383fb3542b168087b96e43096de196e14ab049c49092771a31c244f3133",
+      "lines": 450177,
+      "retrieved_at_utc": "2026-12-04T17:18:50Z",
+      "terms": "Check and record the licence shown on the dataset's Kaggle page at download time.",
+      "redistribution": "Do not commit raw rows; ship the link and this acquisition note."
+    },
+    "phishtank": {
+      "name": "PhishTank verified online feed",
+      "provider_url": "http://data.phishtank.com/data/online-valid.csv",
+      "file_name": "verified_online.csv",
+      "sha256": "caa13a8dd380c5008001779f50a11fdd9e3a3167f3a03c5a425c9e3d0a0761f8",
+      "lines": 42209,
+      "retrieved_at_utc": "2026-12-04T17:24:52Z",
+      "terms": "See https://phishtank.org/developer_info.php and record the terms in force at download time.",
+      "redistribution": "Do not commit raw rows; ship the acquisition script."
+    }
+  },
+  "label_map": {
+    "kaggle": "label 'benign' -> 0; 'malicious' excluded (mixes phishing, malware, defacement)",
+    "phishtank": "verified == 'yes' -> 1; other rows excluded",
+    "classes": {
+      "0": "benign",
+      "1": "phishing"
+    }
+  },
+  "parse_policy": {
+    "max_length": 4096,
+    "missing_scheme": "infer_http"
+  },
+  "normalization": {
+    "version": "prefix-1",
+    "drop_scheme": true,
+    "strip_leading_www": true,
+    "_why": "Kaggle benign URLs almost all carry an added https scheme and www. host prefix (decision 2026-12-04). Duplicate detection uses this key now; the M2 feature extractor must apply the same rule."
+  },
+  "grouping": {
+    "by": "registrable_domain",
+    "private": false,
+    "psl": "tldextract==5.4.0 bundled snapshot"
+  },
+  "counts": {
+    "raw": 492384,
+    "label_excluded": 104438,
+    "parse_rejected": 51,
+    "dedup_dropped": 633,
+    "retained": 387262,
+    "retained_benign": 345573,
+    "retained_phishing": 41689,
+    "unique_hosts": 126955,
+    "unique_registrable_domains": 94391,
+    "unique_groups": 94411,
+    "mixed_class_groups": 91
+  },
+  "exclusions": {
+    "dedup/DUPLICATE_CANONICAL": 268,
+    "dedup/DUPLICATE_EXACT": 2,
+    "dedup/DUPLICATE_PREFIX": 359,
+    "dedup/LABEL_CONFLICT": 4,
+    "label/LABEL_EXCLUDED": 104438,
+    "parse/CONTROL_CHARS": 1,
+    "parse/EMBEDDED_CREDENTIALS": 5,
+    "parse/INTERNAL_WHITESPACE": 5,
+    "parse/INVALID_HOST": 1,
+    "parse/TOO_LONG": 3,
+    "parse/UNSUPPORTED_SCHEME": 36
+  },
+  "records_file_sha256": "c0862737a6258f42a4bc941836cf01d85d5703b5e3749e31f456486c14ba46f5"
+}

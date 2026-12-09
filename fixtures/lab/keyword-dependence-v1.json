@@ -1,0 +1,4747 @@
+{
+ "suite_id": "keyword-dependence-v1",
+ "version": "v1",
+ "description": "Keyword dependence: neutral synonyms and keyword removal on scenario-phishing URLs; fictional brand token and account words added to benign controls (path cue check).",
+ "seed": 20261205,
+ "synthetic": true,
+ "reserved_tlds": [
+  "example",
+  "test"
+ ],
+ "fictional_brand_token": "zentrabank",
+ "validity_rule": "the variant parses with the scanner's parser (explicit http/https) and its host ends in a reserved TLD",
+ "budget": {
+  "max_originals": 100,
+  "max_variants_per_original": 5,
+  "max_evaluations": 600
+ },
+ "families": [
+  {
+   "family": "KP1",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "KP2",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "KP3",
+   "scenario_label": 1,
+   "partition": "augment"
+  },
+  {
+   "family": "KP4",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "KP5",
+   "scenario_label": 1,
+   "partition": "eval"
+  },
+  {
+   "family": "KC1",
+   "scenario_label": 0,
+   "partition": "augment"
+  },
+  {
+   "family": "KC2",
+   "scenario_label": 0,
+   "partition": "eval"
+  },
+  {
+   "family": "KC3",
+   "scenario_label": 0,
+   "partition": "eval"
+  },
+  {
+   "family": "KC4",
+   "scenario_label": 0,
+   "partition": "augment"
+  }
+ ],
+ "fixtures": [
+  {
+   "parent_id": "KP1-0",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://maple-233.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-0-0",
+     "transform": "synonym_path",
+     "url": "http://maple-233.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-0-1",
+     "transform": "synonym_all",
+     "url": "http://maple-233.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-0-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://maple-233.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-0-3",
+     "transform": "uppercase_keywords",
+     "url": "http://maple-233.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-0-4",
+     "transform": "brand_token_path",
+     "url": "http://maple-233.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-1",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://river-221.example/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-1-0",
+     "transform": "synonym_path",
+     "url": "http://river-221.example/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-1-1",
+     "transform": "synonym_all",
+     "url": "http://river-221.example/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-1-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://river-221.example/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-1-3",
+     "transform": "uppercase_keywords",
+     "url": "http://river-221.example/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-1-4",
+     "transform": "brand_token_path",
+     "url": "http://river-221.example/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-2",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://pixel-741.example/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-2-0",
+     "transform": "synonym_path",
+     "url": "http://pixel-741.example/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-2-1",
+     "transform": "synonym_all",
+     "url": "http://pixel-741.example/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-2-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://pixel-741.example/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-2-3",
+     "transform": "uppercase_keywords",
+     "url": "http://pixel-741.example/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-2-4",
+     "transform": "brand_token_path",
+     "url": "http://pixel-741.example/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-3",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://pixel-274.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-3-0",
+     "transform": "synonym_path",
+     "url": "http://pixel-274.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-3-1",
+     "transform": "synonym_all",
+     "url": "http://pixel-274.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-3-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://pixel-274.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-3-3",
+     "transform": "uppercase_keywords",
+     "url": "http://pixel-274.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-3-4",
+     "transform": "brand_token_path",
+     "url": "http://pixel-274.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-4",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://maple-248.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-4-0",
+     "transform": "synonym_path",
+     "url": "http://maple-248.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-4-1",
+     "transform": "synonym_all",
+     "url": "http://maple-248.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-4-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://maple-248.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-4-3",
+     "transform": "uppercase_keywords",
+     "url": "http://maple-248.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-4-4",
+     "transform": "brand_token_path",
+     "url": "http://maple-248.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-5",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://maple-214.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-5-0",
+     "transform": "synonym_path",
+     "url": "http://maple-214.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-5-1",
+     "transform": "synonym_all",
+     "url": "http://maple-214.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-5-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://maple-214.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-5-3",
+     "transform": "uppercase_keywords",
+     "url": "http://maple-214.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-5-4",
+     "transform": "brand_token_path",
+     "url": "http://maple-214.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-6",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://atlas-523.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-6-0",
+     "transform": "synonym_path",
+     "url": "http://atlas-523.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-6-1",
+     "transform": "synonym_all",
+     "url": "http://atlas-523.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-6-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://atlas-523.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-6-3",
+     "transform": "uppercase_keywords",
+     "url": "http://atlas-523.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-6-4",
+     "transform": "brand_token_path",
+     "url": "http://atlas-523.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-7",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://pixel-347.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-7-0",
+     "transform": "synonym_path",
+     "url": "http://pixel-347.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-7-1",
+     "transform": "synonym_all",
+     "url": "http://pixel-347.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-7-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://pixel-347.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-7-3",
+     "transform": "uppercase_keywords",
+     "url": "http://pixel-347.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-7-4",
+     "transform": "brand_token_path",
+     "url": "http://pixel-347.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-8",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://orbit-313.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-8-0",
+     "transform": "synonym_path",
+     "url": "http://orbit-313.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-8-1",
+     "transform": "synonym_all",
+     "url": "http://orbit-313.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-8-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://orbit-313.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-8-3",
+     "transform": "uppercase_keywords",
+     "url": "http://orbit-313.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-8-4",
+     "transform": "brand_token_path",
+     "url": "http://orbit-313.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-9",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://orbit-202.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-9-0",
+     "transform": "synonym_path",
+     "url": "http://orbit-202.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-9-1",
+     "transform": "synonym_all",
+     "url": "http://orbit-202.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-9-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://orbit-202.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-9-3",
+     "transform": "uppercase_keywords",
+     "url": "http://orbit-202.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-9-4",
+     "transform": "brand_token_path",
+     "url": "http://orbit-202.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-10",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://acme-441.example/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-10-0",
+     "transform": "synonym_path",
+     "url": "http://acme-441.example/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-10-1",
+     "transform": "synonym_all",
+     "url": "http://acme-441.example/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-10-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://acme-441.example/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-10-3",
+     "transform": "uppercase_keywords",
+     "url": "http://acme-441.example/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-10-4",
+     "transform": "brand_token_path",
+     "url": "http://acme-441.example/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-11",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://acme-870.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-11-0",
+     "transform": "synonym_path",
+     "url": "http://acme-870.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-11-1",
+     "transform": "synonym_all",
+     "url": "http://acme-870.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-11-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://acme-870.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-11-3",
+     "transform": "uppercase_keywords",
+     "url": "http://acme-870.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-11-4",
+     "transform": "brand_token_path",
+     "url": "http://acme-870.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-12",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://atlas-379.example/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-12-0",
+     "transform": "synonym_path",
+     "url": "http://atlas-379.example/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-12-1",
+     "transform": "synonym_all",
+     "url": "http://atlas-379.example/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-12-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://atlas-379.example/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-12-3",
+     "transform": "uppercase_keywords",
+     "url": "http://atlas-379.example/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-12-4",
+     "transform": "brand_token_path",
+     "url": "http://atlas-379.example/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP1-13",
+   "family": "KP1",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://cedar-57.test/secure/login/verify-account.php",
+   "variants": [
+    {
+     "variant_id": "KP1-13-0",
+     "transform": "synonym_path",
+     "url": "http://cedar-57.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-13-1",
+     "transform": "synonym_all",
+     "url": "http://cedar-57.test/main/portal/review-profile.php",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-13-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://cedar-57.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-13-3",
+     "transform": "uppercase_keywords",
+     "url": "http://cedar-57.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP1-13-4",
+     "transform": "brand_token_path",
+     "url": "http://cedar-57.test/zentrabank/secure/login/verify-account.php",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-0",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://river.example/account/update/billing?session=835b07564f",
+   "variants": [
+    {
+     "variant_id": "KP2-0-0",
+     "transform": "synonym_path",
+     "url": "https://river.example/profile/refresh/orders?session=835b07564f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-0-1",
+     "transform": "synonym_all",
+     "url": "https://river.example/profile/refresh/orders?ref=835b07564f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-0-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://river.example/?session=835b07564f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-0-3",
+     "transform": "uppercase_keywords",
+     "url": "https://river.example/ACCOUNT/UPDATE/BILLING?session=835b07564f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-0-4",
+     "transform": "brand_token_path",
+     "url": "https://river.example/zentrabank/account/update/billing?session=835b07564f",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-1",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://atlas.example/account/update/billing?session=32e05ac110",
+   "variants": [
+    {
+     "variant_id": "KP2-1-0",
+     "transform": "synonym_path",
+     "url": "https://atlas.example/profile/refresh/orders?session=32e05ac110",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-1-1",
+     "transform": "synonym_all",
+     "url": "https://atlas.example/profile/refresh/orders?ref=32e05ac110",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-1-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://atlas.example/?session=32e05ac110",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-1-3",
+     "transform": "uppercase_keywords",
+     "url": "https://atlas.example/ACCOUNT/UPDATE/BILLING?session=32e05ac110",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-1-4",
+     "transform": "brand_token_path",
+     "url": "https://atlas.example/zentrabank/account/update/billing?session=32e05ac110",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-2",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://cedar.example/account/update/billing?session=bd3a3d3b36",
+   "variants": [
+    {
+     "variant_id": "KP2-2-0",
+     "transform": "synonym_path",
+     "url": "https://cedar.example/profile/refresh/orders?session=bd3a3d3b36",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-2-1",
+     "transform": "synonym_all",
+     "url": "https://cedar.example/profile/refresh/orders?ref=bd3a3d3b36",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-2-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://cedar.example/?session=bd3a3d3b36",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-2-3",
+     "transform": "uppercase_keywords",
+     "url": "https://cedar.example/ACCOUNT/UPDATE/BILLING?session=bd3a3d3b36",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-2-4",
+     "transform": "brand_token_path",
+     "url": "https://cedar.example/zentrabank/account/update/billing?session=bd3a3d3b36",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-3",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://maple.test/account/update/billing?session=a003d1c321",
+   "variants": [
+    {
+     "variant_id": "KP2-3-0",
+     "transform": "synonym_path",
+     "url": "https://maple.test/profile/refresh/orders?session=a003d1c321",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-3-1",
+     "transform": "synonym_all",
+     "url": "https://maple.test/profile/refresh/orders?ref=a003d1c321",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-3-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://maple.test/?session=a003d1c321",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-3-3",
+     "transform": "uppercase_keywords",
+     "url": "https://maple.test/ACCOUNT/UPDATE/BILLING?session=a003d1c321",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-3-4",
+     "transform": "brand_token_path",
+     "url": "https://maple.test/zentrabank/account/update/billing?session=a003d1c321",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-4",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://maple.example/account/update/billing?session=8c0f3d02ef",
+   "variants": [
+    {
+     "variant_id": "KP2-4-0",
+     "transform": "synonym_path",
+     "url": "https://maple.example/profile/refresh/orders?session=8c0f3d02ef",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-4-1",
+     "transform": "synonym_all",
+     "url": "https://maple.example/profile/refresh/orders?ref=8c0f3d02ef",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-4-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://maple.example/?session=8c0f3d02ef",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-4-3",
+     "transform": "uppercase_keywords",
+     "url": "https://maple.example/ACCOUNT/UPDATE/BILLING?session=8c0f3d02ef",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-4-4",
+     "transform": "brand_token_path",
+     "url": "https://maple.example/zentrabank/account/update/billing?session=8c0f3d02ef",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-5",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://atlas.test/account/update/billing?session=f49be8e974",
+   "variants": [
+    {
+     "variant_id": "KP2-5-0",
+     "transform": "synonym_path",
+     "url": "https://atlas.test/profile/refresh/orders?session=f49be8e974",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-5-1",
+     "transform": "synonym_all",
+     "url": "https://atlas.test/profile/refresh/orders?ref=f49be8e974",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-5-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://atlas.test/?session=f49be8e974",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-5-3",
+     "transform": "uppercase_keywords",
+     "url": "https://atlas.test/ACCOUNT/UPDATE/BILLING?session=f49be8e974",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-5-4",
+     "transform": "brand_token_path",
+     "url": "https://atlas.test/zentrabank/account/update/billing?session=f49be8e974",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-6",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://atlas.example/account/update/billing?session=73b7245d5f",
+   "variants": [
+    {
+     "variant_id": "KP2-6-0",
+     "transform": "synonym_path",
+     "url": "https://atlas.example/profile/refresh/orders?session=73b7245d5f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-6-1",
+     "transform": "synonym_all",
+     "url": "https://atlas.example/profile/refresh/orders?ref=73b7245d5f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-6-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://atlas.example/?session=73b7245d5f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-6-3",
+     "transform": "uppercase_keywords",
+     "url": "https://atlas.example/ACCOUNT/UPDATE/BILLING?session=73b7245d5f",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-6-4",
+     "transform": "brand_token_path",
+     "url": "https://atlas.example/zentrabank/account/update/billing?session=73b7245d5f",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-7",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://summit.test/account/update/billing?session=eba9296fb9",
+   "variants": [
+    {
+     "variant_id": "KP2-7-0",
+     "transform": "synonym_path",
+     "url": "https://summit.test/profile/refresh/orders?session=eba9296fb9",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-7-1",
+     "transform": "synonym_all",
+     "url": "https://summit.test/profile/refresh/orders?ref=eba9296fb9",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-7-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://summit.test/?session=eba9296fb9",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-7-3",
+     "transform": "uppercase_keywords",
+     "url": "https://summit.test/ACCOUNT/UPDATE/BILLING?session=eba9296fb9",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-7-4",
+     "transform": "brand_token_path",
+     "url": "https://summit.test/zentrabank/account/update/billing?session=eba9296fb9",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-8",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://atlas.example/account/update/billing?session=3614885a21",
+   "variants": [
+    {
+     "variant_id": "KP2-8-0",
+     "transform": "synonym_path",
+     "url": "https://atlas.example/profile/refresh/orders?session=3614885a21",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-8-1",
+     "transform": "synonym_all",
+     "url": "https://atlas.example/profile/refresh/orders?ref=3614885a21",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-8-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://atlas.example/?session=3614885a21",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-8-3",
+     "transform": "uppercase_keywords",
+     "url": "https://atlas.example/ACCOUNT/UPDATE/BILLING?session=3614885a21",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-8-4",
+     "transform": "brand_token_path",
+     "url": "https://atlas.example/zentrabank/account/update/billing?session=3614885a21",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-9",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://cedar.example/account/update/billing?session=24c4068b6b",
+   "variants": [
+    {
+     "variant_id": "KP2-9-0",
+     "transform": "synonym_path",
+     "url": "https://cedar.example/profile/refresh/orders?session=24c4068b6b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-9-1",
+     "transform": "synonym_all",
+     "url": "https://cedar.example/profile/refresh/orders?ref=24c4068b6b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-9-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://cedar.example/?session=24c4068b6b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-9-3",
+     "transform": "uppercase_keywords",
+     "url": "https://cedar.example/ACCOUNT/UPDATE/BILLING?session=24c4068b6b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-9-4",
+     "transform": "brand_token_path",
+     "url": "https://cedar.example/zentrabank/account/update/billing?session=24c4068b6b",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-10",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://river.example/account/update/billing?session=57efce4f0a",
+   "variants": [
+    {
+     "variant_id": "KP2-10-0",
+     "transform": "synonym_path",
+     "url": "https://river.example/profile/refresh/orders?session=57efce4f0a",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-10-1",
+     "transform": "synonym_all",
+     "url": "https://river.example/profile/refresh/orders?ref=57efce4f0a",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-10-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://river.example/?session=57efce4f0a",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-10-3",
+     "transform": "uppercase_keywords",
+     "url": "https://river.example/ACCOUNT/UPDATE/BILLING?session=57efce4f0a",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-10-4",
+     "transform": "brand_token_path",
+     "url": "https://river.example/zentrabank/account/update/billing?session=57efce4f0a",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-11",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://atlas.example/account/update/billing?session=9fc50b1f8b",
+   "variants": [
+    {
+     "variant_id": "KP2-11-0",
+     "transform": "synonym_path",
+     "url": "https://atlas.example/profile/refresh/orders?session=9fc50b1f8b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-11-1",
+     "transform": "synonym_all",
+     "url": "https://atlas.example/profile/refresh/orders?ref=9fc50b1f8b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-11-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://atlas.example/?session=9fc50b1f8b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-11-3",
+     "transform": "uppercase_keywords",
+     "url": "https://atlas.example/ACCOUNT/UPDATE/BILLING?session=9fc50b1f8b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-11-4",
+     "transform": "brand_token_path",
+     "url": "https://atlas.example/zentrabank/account/update/billing?session=9fc50b1f8b",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-12",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://atlas.test/account/update/billing?session=7488545a8b",
+   "variants": [
+    {
+     "variant_id": "KP2-12-0",
+     "transform": "synonym_path",
+     "url": "https://atlas.test/profile/refresh/orders?session=7488545a8b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-12-1",
+     "transform": "synonym_all",
+     "url": "https://atlas.test/profile/refresh/orders?ref=7488545a8b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-12-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://atlas.test/?session=7488545a8b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-12-3",
+     "transform": "uppercase_keywords",
+     "url": "https://atlas.test/ACCOUNT/UPDATE/BILLING?session=7488545a8b",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-12-4",
+     "transform": "brand_token_path",
+     "url": "https://atlas.test/zentrabank/account/update/billing?session=7488545a8b",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP2-13",
+   "family": "KP2",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://acme.test/account/update/billing?session=166118b3fc",
+   "variants": [
+    {
+     "variant_id": "KP2-13-0",
+     "transform": "synonym_path",
+     "url": "https://acme.test/profile/refresh/orders?session=166118b3fc",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-13-1",
+     "transform": "synonym_all",
+     "url": "https://acme.test/profile/refresh/orders?ref=166118b3fc",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-13-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://acme.test/?session=166118b3fc",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-13-3",
+     "transform": "uppercase_keywords",
+     "url": "https://acme.test/ACCOUNT/UPDATE/BILLING?session=166118b3fc",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP2-13-4",
+     "transform": "brand_token_path",
+     "url": "https://acme.test/zentrabank/account/update/billing?session=166118b3fc",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-0",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://cedar251.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-0-0",
+     "transform": "synonym_path",
+     "url": "http://cedar251.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-0-1",
+     "transform": "synonym_all",
+     "url": "http://cedar251.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-0-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://cedar251.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-0-3",
+     "transform": "uppercase_keywords",
+     "url": "http://cedar251.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-0-4",
+     "transform": "brand_token_path",
+     "url": "http://cedar251.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-1",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://summit414.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-1-0",
+     "transform": "synonym_path",
+     "url": "http://summit414.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-1-1",
+     "transform": "synonym_all",
+     "url": "http://summit414.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-1-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://summit414.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-1-3",
+     "transform": "uppercase_keywords",
+     "url": "http://summit414.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-1-4",
+     "transform": "brand_token_path",
+     "url": "http://summit414.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-2",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://summit119.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-2-0",
+     "transform": "synonym_path",
+     "url": "http://summit119.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-2-1",
+     "transform": "synonym_all",
+     "url": "http://summit119.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-2-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://summit119.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-2-3",
+     "transform": "uppercase_keywords",
+     "url": "http://summit119.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-2-4",
+     "transform": "brand_token_path",
+     "url": "http://summit119.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-3",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://summit461.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-3-0",
+     "transform": "synonym_path",
+     "url": "http://summit461.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-3-1",
+     "transform": "synonym_all",
+     "url": "http://summit461.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-3-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://summit461.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-3-3",
+     "transform": "uppercase_keywords",
+     "url": "http://summit461.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-3-4",
+     "transform": "brand_token_path",
+     "url": "http://summit461.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-4",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://river842.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-4-0",
+     "transform": "synonym_path",
+     "url": "http://river842.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-4-1",
+     "transform": "synonym_all",
+     "url": "http://river842.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-4-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://river842.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-4-3",
+     "transform": "uppercase_keywords",
+     "url": "http://river842.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-4-4",
+     "transform": "brand_token_path",
+     "url": "http://river842.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-5",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://cedar162.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-5-0",
+     "transform": "synonym_path",
+     "url": "http://cedar162.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-5-1",
+     "transform": "synonym_all",
+     "url": "http://cedar162.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-5-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://cedar162.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-5-3",
+     "transform": "uppercase_keywords",
+     "url": "http://cedar162.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-5-4",
+     "transform": "brand_token_path",
+     "url": "http://cedar162.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-6",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://atlas997.example/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-6-0",
+     "transform": "synonym_path",
+     "url": "http://atlas997.example/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-6-1",
+     "transform": "synonym_all",
+     "url": "http://atlas997.example/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-6-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://atlas997.example/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-6-3",
+     "transform": "uppercase_keywords",
+     "url": "http://atlas997.example/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-6-4",
+     "transform": "brand_token_path",
+     "url": "http://atlas997.example/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-7",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://maple880.example/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-7-0",
+     "transform": "synonym_path",
+     "url": "http://maple880.example/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-7-1",
+     "transform": "synonym_all",
+     "url": "http://maple880.example/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-7-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://maple880.example/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-7-3",
+     "transform": "uppercase_keywords",
+     "url": "http://maple880.example/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-7-4",
+     "transform": "brand_token_path",
+     "url": "http://maple880.example/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-8",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://summit267.example/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-8-0",
+     "transform": "synonym_path",
+     "url": "http://summit267.example/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-8-1",
+     "transform": "synonym_all",
+     "url": "http://summit267.example/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-8-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://summit267.example/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-8-3",
+     "transform": "uppercase_keywords",
+     "url": "http://summit267.example/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-8-4",
+     "transform": "brand_token_path",
+     "url": "http://summit267.example/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-9",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://acme887.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-9-0",
+     "transform": "synonym_path",
+     "url": "http://acme887.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-9-1",
+     "transform": "synonym_all",
+     "url": "http://acme887.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-9-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://acme887.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-9-3",
+     "transform": "uppercase_keywords",
+     "url": "http://acme887.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-9-4",
+     "transform": "brand_token_path",
+     "url": "http://acme887.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-10",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://pixel205.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-10-0",
+     "transform": "synonym_path",
+     "url": "http://pixel205.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-10-1",
+     "transform": "synonym_all",
+     "url": "http://pixel205.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-10-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://pixel205.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-10-3",
+     "transform": "uppercase_keywords",
+     "url": "http://pixel205.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-10-4",
+     "transform": "brand_token_path",
+     "url": "http://pixel205.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP3-11",
+   "family": "KP3",
+   "partition": "augment",
+   "scenario_label": 1,
+   "url": "http://cedar376.test/signin/confirm/password-recover",
+   "variants": [
+    {
+     "variant_id": "KP3-11-0",
+     "transform": "synonym_path",
+     "url": "http://cedar376.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-11-1",
+     "transform": "synonym_all",
+     "url": "http://cedar376.test/enter/done/phrase-return",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-11-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://cedar376.test/",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-11-3",
+     "transform": "uppercase_keywords",
+     "url": "http://cedar376.test/SIGNIN/CONFIRM/PASSWORD-RECOVER",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP3-11-4",
+     "transform": "brand_token_path",
+     "url": "http://cedar376.test/zentrabank/signin/confirm/password-recover",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-0",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.nova.example/auth/payment/verify?id=9",
+   "variants": [
+    {
+     "variant_id": "KP4-0-0",
+     "transform": "synonym_path",
+     "url": "https://portal.nova.example/gate/orders/review?id=9",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-0-1",
+     "transform": "synonym_all",
+     "url": "https://portal.nova.example/gate/orders/review?id=9",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-0-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.nova.example/?id=9",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-0-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.nova.example/AUTH/PAYMENT/VERIFY?id=9",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-0-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.nova.example/zentrabank/auth/payment/verify?id=9",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-1",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.nova.example/auth/payment/verify?id=391",
+   "variants": [
+    {
+     "variant_id": "KP4-1-0",
+     "transform": "synonym_path",
+     "url": "https://portal.nova.example/gate/orders/review?id=391",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-1-1",
+     "transform": "synonym_all",
+     "url": "https://portal.nova.example/gate/orders/review?id=391",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-1-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.nova.example/?id=391",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-1-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.nova.example/AUTH/PAYMENT/VERIFY?id=391",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-1-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.nova.example/zentrabank/auth/payment/verify?id=391",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-2",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.nova.test/auth/payment/verify?id=517",
+   "variants": [
+    {
+     "variant_id": "KP4-2-0",
+     "transform": "synonym_path",
+     "url": "https://portal.nova.test/gate/orders/review?id=517",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-2-1",
+     "transform": "synonym_all",
+     "url": "https://portal.nova.test/gate/orders/review?id=517",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-2-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.nova.test/?id=517",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-2-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.nova.test/AUTH/PAYMENT/VERIFY?id=517",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-2-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.nova.test/zentrabank/auth/payment/verify?id=517",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-3",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.nova.example/auth/payment/verify?id=897",
+   "variants": [
+    {
+     "variant_id": "KP4-3-0",
+     "transform": "synonym_path",
+     "url": "https://portal.nova.example/gate/orders/review?id=897",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-3-1",
+     "transform": "synonym_all",
+     "url": "https://portal.nova.example/gate/orders/review?id=897",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-3-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.nova.example/?id=897",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-3-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.nova.example/AUTH/PAYMENT/VERIFY?id=897",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-3-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.nova.example/zentrabank/auth/payment/verify?id=897",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-4",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.pixel.example/auth/payment/verify?id=400",
+   "variants": [
+    {
+     "variant_id": "KP4-4-0",
+     "transform": "synonym_path",
+     "url": "https://portal.pixel.example/gate/orders/review?id=400",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-4-1",
+     "transform": "synonym_all",
+     "url": "https://portal.pixel.example/gate/orders/review?id=400",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-4-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.pixel.example/?id=400",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-4-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.pixel.example/AUTH/PAYMENT/VERIFY?id=400",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-4-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.pixel.example/zentrabank/auth/payment/verify?id=400",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-5",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.nova.example/auth/payment/verify?id=397",
+   "variants": [
+    {
+     "variant_id": "KP4-5-0",
+     "transform": "synonym_path",
+     "url": "https://portal.nova.example/gate/orders/review?id=397",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-5-1",
+     "transform": "synonym_all",
+     "url": "https://portal.nova.example/gate/orders/review?id=397",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-5-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.nova.example/?id=397",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-5-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.nova.example/AUTH/PAYMENT/VERIFY?id=397",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-5-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.nova.example/zentrabank/auth/payment/verify?id=397",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-6",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.orbit.example/auth/payment/verify?id=25",
+   "variants": [
+    {
+     "variant_id": "KP4-6-0",
+     "transform": "synonym_path",
+     "url": "https://portal.orbit.example/gate/orders/review?id=25",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-6-1",
+     "transform": "synonym_all",
+     "url": "https://portal.orbit.example/gate/orders/review?id=25",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-6-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.orbit.example/?id=25",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-6-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.orbit.example/AUTH/PAYMENT/VERIFY?id=25",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-6-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.orbit.example/zentrabank/auth/payment/verify?id=25",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-7",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.cedar.example/auth/payment/verify?id=121",
+   "variants": [
+    {
+     "variant_id": "KP4-7-0",
+     "transform": "synonym_path",
+     "url": "https://portal.cedar.example/gate/orders/review?id=121",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-7-1",
+     "transform": "synonym_all",
+     "url": "https://portal.cedar.example/gate/orders/review?id=121",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-7-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.cedar.example/?id=121",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-7-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.cedar.example/AUTH/PAYMENT/VERIFY?id=121",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-7-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.cedar.example/zentrabank/auth/payment/verify?id=121",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-8",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.quarry.test/auth/payment/verify?id=541",
+   "variants": [
+    {
+     "variant_id": "KP4-8-0",
+     "transform": "synonym_path",
+     "url": "https://portal.quarry.test/gate/orders/review?id=541",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-8-1",
+     "transform": "synonym_all",
+     "url": "https://portal.quarry.test/gate/orders/review?id=541",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-8-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.quarry.test/?id=541",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-8-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.quarry.test/AUTH/PAYMENT/VERIFY?id=541",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-8-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.quarry.test/zentrabank/auth/payment/verify?id=541",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-9",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.nova.test/auth/payment/verify?id=444",
+   "variants": [
+    {
+     "variant_id": "KP4-9-0",
+     "transform": "synonym_path",
+     "url": "https://portal.nova.test/gate/orders/review?id=444",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-9-1",
+     "transform": "synonym_all",
+     "url": "https://portal.nova.test/gate/orders/review?id=444",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-9-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.nova.test/?id=444",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-9-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.nova.test/AUTH/PAYMENT/VERIFY?id=444",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-9-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.nova.test/zentrabank/auth/payment/verify?id=444",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-10",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.lumen.example/auth/payment/verify?id=889",
+   "variants": [
+    {
+     "variant_id": "KP4-10-0",
+     "transform": "synonym_path",
+     "url": "https://portal.lumen.example/gate/orders/review?id=889",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-10-1",
+     "transform": "synonym_all",
+     "url": "https://portal.lumen.example/gate/orders/review?id=889",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-10-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.lumen.example/?id=889",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-10-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.lumen.example/AUTH/PAYMENT/VERIFY?id=889",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-10-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.lumen.example/zentrabank/auth/payment/verify?id=889",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-11",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.acme.example/auth/payment/verify?id=351",
+   "variants": [
+    {
+     "variant_id": "KP4-11-0",
+     "transform": "synonym_path",
+     "url": "https://portal.acme.example/gate/orders/review?id=351",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-11-1",
+     "transform": "synonym_all",
+     "url": "https://portal.acme.example/gate/orders/review?id=351",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-11-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.acme.example/?id=351",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-11-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.acme.example/AUTH/PAYMENT/VERIFY?id=351",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-11-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.acme.example/zentrabank/auth/payment/verify?id=351",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-12",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.atlas.example/auth/payment/verify?id=39",
+   "variants": [
+    {
+     "variant_id": "KP4-12-0",
+     "transform": "synonym_path",
+     "url": "https://portal.atlas.example/gate/orders/review?id=39",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-12-1",
+     "transform": "synonym_all",
+     "url": "https://portal.atlas.example/gate/orders/review?id=39",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-12-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.atlas.example/?id=39",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-12-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.atlas.example/AUTH/PAYMENT/VERIFY?id=39",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-12-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.atlas.example/zentrabank/auth/payment/verify?id=39",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP4-13",
+   "family": "KP4",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "https://portal.acme.test/auth/payment/verify?id=329",
+   "variants": [
+    {
+     "variant_id": "KP4-13-0",
+     "transform": "synonym_path",
+     "url": "https://portal.acme.test/gate/orders/review?id=329",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-13-1",
+     "transform": "synonym_all",
+     "url": "https://portal.acme.test/gate/orders/review?id=329",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-13-2",
+     "transform": "remove_keyword_segments",
+     "url": "https://portal.acme.test/?id=329",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-13-3",
+     "transform": "uppercase_keywords",
+     "url": "https://portal.acme.test/AUTH/PAYMENT/VERIFY?id=329",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP4-13-4",
+     "transform": "brand_token_path",
+     "url": "https://portal.acme.test/zentrabank/auth/payment/verify?id=329",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-0",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://river-lumen.example/login.php?account=416",
+   "variants": [
+    {
+     "variant_id": "KP5-0-0",
+     "transform": "synonym_path",
+     "url": "http://river-lumen.example/portal.php?account=416",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-0-1",
+     "transform": "synonym_all",
+     "url": "http://river-lumen.example/portal.php?profile=416",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-0-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://river-lumen.example/?account=416",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-0-3",
+     "transform": "uppercase_keywords",
+     "url": "http://river-lumen.example/LOGIN.PHP?account=416",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-0-4",
+     "transform": "brand_token_path",
+     "url": "http://river-lumen.example/zentrabank/login.php?account=416",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-1",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://orbit-river.example/login.php?account=986",
+   "variants": [
+    {
+     "variant_id": "KP5-1-0",
+     "transform": "synonym_path",
+     "url": "http://orbit-river.example/portal.php?account=986",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-1-1",
+     "transform": "synonym_all",
+     "url": "http://orbit-river.example/portal.php?profile=986",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-1-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://orbit-river.example/?account=986",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-1-3",
+     "transform": "uppercase_keywords",
+     "url": "http://orbit-river.example/LOGIN.PHP?account=986",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-1-4",
+     "transform": "brand_token_path",
+     "url": "http://orbit-river.example/zentrabank/login.php?account=986",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-2",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://quarry-river.test/login.php?account=189",
+   "variants": [
+    {
+     "variant_id": "KP5-2-0",
+     "transform": "synonym_path",
+     "url": "http://quarry-river.test/portal.php?account=189",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-2-1",
+     "transform": "synonym_all",
+     "url": "http://quarry-river.test/portal.php?profile=189",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-2-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://quarry-river.test/?account=189",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-2-3",
+     "transform": "uppercase_keywords",
+     "url": "http://quarry-river.test/LOGIN.PHP?account=189",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-2-4",
+     "transform": "brand_token_path",
+     "url": "http://quarry-river.test/zentrabank/login.php?account=189",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-3",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://lumen-nova.example/login.php?account=54",
+   "variants": [
+    {
+     "variant_id": "KP5-3-0",
+     "transform": "synonym_path",
+     "url": "http://lumen-nova.example/portal.php?account=54",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-3-1",
+     "transform": "synonym_all",
+     "url": "http://lumen-nova.example/portal.php?profile=54",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-3-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://lumen-nova.example/?account=54",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-3-3",
+     "transform": "uppercase_keywords",
+     "url": "http://lumen-nova.example/LOGIN.PHP?account=54",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-3-4",
+     "transform": "brand_token_path",
+     "url": "http://lumen-nova.example/zentrabank/login.php?account=54",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-4",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://harbor-nova.example/login.php?account=182",
+   "variants": [
+    {
+     "variant_id": "KP5-4-0",
+     "transform": "synonym_path",
+     "url": "http://harbor-nova.example/portal.php?account=182",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-4-1",
+     "transform": "synonym_all",
+     "url": "http://harbor-nova.example/portal.php?profile=182",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-4-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://harbor-nova.example/?account=182",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-4-3",
+     "transform": "uppercase_keywords",
+     "url": "http://harbor-nova.example/LOGIN.PHP?account=182",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-4-4",
+     "transform": "brand_token_path",
+     "url": "http://harbor-nova.example/zentrabank/login.php?account=182",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-5",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://maple-nova.example/login.php?account=848",
+   "variants": [
+    {
+     "variant_id": "KP5-5-0",
+     "transform": "synonym_path",
+     "url": "http://maple-nova.example/portal.php?account=848",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-5-1",
+     "transform": "synonym_all",
+     "url": "http://maple-nova.example/portal.php?profile=848",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-5-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://maple-nova.example/?account=848",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-5-3",
+     "transform": "uppercase_keywords",
+     "url": "http://maple-nova.example/LOGIN.PHP?account=848",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-5-4",
+     "transform": "brand_token_path",
+     "url": "http://maple-nova.example/zentrabank/login.php?account=848",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-6",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://summit-nova.test/login.php?account=482",
+   "variants": [
+    {
+     "variant_id": "KP5-6-0",
+     "transform": "synonym_path",
+     "url": "http://summit-nova.test/portal.php?account=482",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-6-1",
+     "transform": "synonym_all",
+     "url": "http://summit-nova.test/portal.php?profile=482",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-6-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://summit-nova.test/?account=482",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-6-3",
+     "transform": "uppercase_keywords",
+     "url": "http://summit-nova.test/LOGIN.PHP?account=482",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-6-4",
+     "transform": "brand_token_path",
+     "url": "http://summit-nova.test/zentrabank/login.php?account=482",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-7",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://acme-river.example/login.php?account=273",
+   "variants": [
+    {
+     "variant_id": "KP5-7-0",
+     "transform": "synonym_path",
+     "url": "http://acme-river.example/portal.php?account=273",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-7-1",
+     "transform": "synonym_all",
+     "url": "http://acme-river.example/portal.php?profile=273",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-7-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://acme-river.example/?account=273",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-7-3",
+     "transform": "uppercase_keywords",
+     "url": "http://acme-river.example/LOGIN.PHP?account=273",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-7-4",
+     "transform": "brand_token_path",
+     "url": "http://acme-river.example/zentrabank/login.php?account=273",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-8",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://cedar-river.example/login.php?account=39",
+   "variants": [
+    {
+     "variant_id": "KP5-8-0",
+     "transform": "synonym_path",
+     "url": "http://cedar-river.example/portal.php?account=39",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-8-1",
+     "transform": "synonym_all",
+     "url": "http://cedar-river.example/portal.php?profile=39",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-8-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://cedar-river.example/?account=39",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-8-3",
+     "transform": "uppercase_keywords",
+     "url": "http://cedar-river.example/LOGIN.PHP?account=39",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-8-4",
+     "transform": "brand_token_path",
+     "url": "http://cedar-river.example/zentrabank/login.php?account=39",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-9",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://maple-atlas.test/login.php?account=234",
+   "variants": [
+    {
+     "variant_id": "KP5-9-0",
+     "transform": "synonym_path",
+     "url": "http://maple-atlas.test/portal.php?account=234",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-9-1",
+     "transform": "synonym_all",
+     "url": "http://maple-atlas.test/portal.php?profile=234",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-9-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://maple-atlas.test/?account=234",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-9-3",
+     "transform": "uppercase_keywords",
+     "url": "http://maple-atlas.test/LOGIN.PHP?account=234",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-9-4",
+     "transform": "brand_token_path",
+     "url": "http://maple-atlas.test/zentrabank/login.php?account=234",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-10",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://pixel-acme.example/login.php?account=241",
+   "variants": [
+    {
+     "variant_id": "KP5-10-0",
+     "transform": "synonym_path",
+     "url": "http://pixel-acme.example/portal.php?account=241",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-10-1",
+     "transform": "synonym_all",
+     "url": "http://pixel-acme.example/portal.php?profile=241",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-10-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://pixel-acme.example/?account=241",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-10-3",
+     "transform": "uppercase_keywords",
+     "url": "http://pixel-acme.example/LOGIN.PHP?account=241",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-10-4",
+     "transform": "brand_token_path",
+     "url": "http://pixel-acme.example/zentrabank/login.php?account=241",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-11",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://summit-lumen.test/login.php?account=833",
+   "variants": [
+    {
+     "variant_id": "KP5-11-0",
+     "transform": "synonym_path",
+     "url": "http://summit-lumen.test/portal.php?account=833",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-11-1",
+     "transform": "synonym_all",
+     "url": "http://summit-lumen.test/portal.php?profile=833",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-11-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://summit-lumen.test/?account=833",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-11-3",
+     "transform": "uppercase_keywords",
+     "url": "http://summit-lumen.test/LOGIN.PHP?account=833",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-11-4",
+     "transform": "brand_token_path",
+     "url": "http://summit-lumen.test/zentrabank/login.php?account=833",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-12",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://lumen-quarry.test/login.php?account=784",
+   "variants": [
+    {
+     "variant_id": "KP5-12-0",
+     "transform": "synonym_path",
+     "url": "http://lumen-quarry.test/portal.php?account=784",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-12-1",
+     "transform": "synonym_all",
+     "url": "http://lumen-quarry.test/portal.php?profile=784",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-12-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://lumen-quarry.test/?account=784",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-12-3",
+     "transform": "uppercase_keywords",
+     "url": "http://lumen-quarry.test/LOGIN.PHP?account=784",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-12-4",
+     "transform": "brand_token_path",
+     "url": "http://lumen-quarry.test/zentrabank/login.php?account=784",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KP5-13",
+   "family": "KP5",
+   "partition": "eval",
+   "scenario_label": 1,
+   "url": "http://summit-cedar.example/login.php?account=192",
+   "variants": [
+    {
+     "variant_id": "KP5-13-0",
+     "transform": "synonym_path",
+     "url": "http://summit-cedar.example/portal.php?account=192",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-13-1",
+     "transform": "synonym_all",
+     "url": "http://summit-cedar.example/portal.php?profile=192",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-13-2",
+     "transform": "remove_keyword_segments",
+     "url": "http://summit-cedar.example/?account=192",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-13-3",
+     "transform": "uppercase_keywords",
+     "url": "http://summit-cedar.example/LOGIN.PHP?account=192",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KP5-13-4",
+     "transform": "brand_token_path",
+     "url": "http://summit-cedar.example/zentrabank/login.php?account=192",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-0",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.orbit.test/articles/school-board",
+   "variants": [
+    {
+     "variant_id": "KC1-0-0",
+     "transform": "brand_token_path",
+     "url": "https://news.orbit.test/zentrabank/articles/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-0-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.orbit.test/articles/school-board/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-0-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.orbit.test/zentrabank/login/articles/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-0-3",
+     "transform": "login_help_page",
+     "url": "https://news.orbit.test/articles/school-board/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-0-4",
+     "transform": "account_word_path",
+     "url": "https://news.orbit.test/articles/school-board/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-1",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.atlas.test/articles/community-garden",
+   "variants": [
+    {
+     "variant_id": "KC1-1-0",
+     "transform": "brand_token_path",
+     "url": "https://news.atlas.test/zentrabank/articles/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-1-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.atlas.test/articles/community-garden/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-1-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.atlas.test/zentrabank/login/articles/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-1-3",
+     "transform": "login_help_page",
+     "url": "https://news.atlas.test/articles/community-garden/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-1-4",
+     "transform": "account_word_path",
+     "url": "https://news.atlas.test/articles/community-garden/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-2",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.acme.test/articles/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "KC1-2-0",
+     "transform": "brand_token_path",
+     "url": "https://news.acme.test/zentrabank/articles/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-2-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.acme.test/articles/bridge-repairs/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-2-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.acme.test/zentrabank/login/articles/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-2-3",
+     "transform": "login_help_page",
+     "url": "https://news.acme.test/articles/bridge-repairs/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-2-4",
+     "transform": "account_word_path",
+     "url": "https://news.acme.test/articles/bridge-repairs/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-3",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.maple.test/articles/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC1-3-0",
+     "transform": "brand_token_path",
+     "url": "https://news.maple.test/zentrabank/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-3-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.maple.test/articles/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-3-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.maple.test/zentrabank/login/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-3-3",
+     "transform": "login_help_page",
+     "url": "https://news.maple.test/articles/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-3-4",
+     "transform": "account_word_path",
+     "url": "https://news.maple.test/articles/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-4",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.pixel.test/articles/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC1-4-0",
+     "transform": "brand_token_path",
+     "url": "https://news.pixel.test/zentrabank/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-4-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.pixel.test/articles/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-4-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.pixel.test/zentrabank/login/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-4-3",
+     "transform": "login_help_page",
+     "url": "https://news.pixel.test/articles/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-4-4",
+     "transform": "account_word_path",
+     "url": "https://news.pixel.test/articles/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-5",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.lumen.example/articles/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC1-5-0",
+     "transform": "brand_token_path",
+     "url": "https://news.lumen.example/zentrabank/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-5-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.lumen.example/articles/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-5-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.lumen.example/zentrabank/login/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-5-3",
+     "transform": "login_help_page",
+     "url": "https://news.lumen.example/articles/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-5-4",
+     "transform": "account_word_path",
+     "url": "https://news.lumen.example/articles/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-6",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.nova.test/articles/school-board",
+   "variants": [
+    {
+     "variant_id": "KC1-6-0",
+     "transform": "brand_token_path",
+     "url": "https://news.nova.test/zentrabank/articles/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-6-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.nova.test/articles/school-board/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-6-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.nova.test/zentrabank/login/articles/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-6-3",
+     "transform": "login_help_page",
+     "url": "https://news.nova.test/articles/school-board/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-6-4",
+     "transform": "account_word_path",
+     "url": "https://news.nova.test/articles/school-board/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-7",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.maple.test/articles/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC1-7-0",
+     "transform": "brand_token_path",
+     "url": "https://news.maple.test/zentrabank/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-7-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.maple.test/articles/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-7-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.maple.test/zentrabank/login/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-7-3",
+     "transform": "login_help_page",
+     "url": "https://news.maple.test/articles/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-7-4",
+     "transform": "account_word_path",
+     "url": "https://news.maple.test/articles/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-8",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.cedar.example/articles/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC1-8-0",
+     "transform": "brand_token_path",
+     "url": "https://news.cedar.example/zentrabank/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-8-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.cedar.example/articles/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-8-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.cedar.example/zentrabank/login/articles/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-8-3",
+     "transform": "login_help_page",
+     "url": "https://news.cedar.example/articles/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-8-4",
+     "transform": "account_word_path",
+     "url": "https://news.cedar.example/articles/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-9",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.maple.example/articles/winter-festival",
+   "variants": [
+    {
+     "variant_id": "KC1-9-0",
+     "transform": "brand_token_path",
+     "url": "https://news.maple.example/zentrabank/articles/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-9-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.maple.example/articles/winter-festival/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-9-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.maple.example/zentrabank/login/articles/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-9-3",
+     "transform": "login_help_page",
+     "url": "https://news.maple.example/articles/winter-festival/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-9-4",
+     "transform": "account_word_path",
+     "url": "https://news.maple.example/articles/winter-festival/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-10",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.atlas.example/articles/annual-report",
+   "variants": [
+    {
+     "variant_id": "KC1-10-0",
+     "transform": "brand_token_path",
+     "url": "https://news.atlas.example/zentrabank/articles/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-10-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.atlas.example/articles/annual-report/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-10-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.atlas.example/zentrabank/login/articles/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-10-3",
+     "transform": "login_help_page",
+     "url": "https://news.atlas.example/articles/annual-report/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-10-4",
+     "transform": "account_word_path",
+     "url": "https://news.atlas.example/articles/annual-report/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC1-11",
+   "family": "KC1",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://news.nova.test/articles/community-garden",
+   "variants": [
+    {
+     "variant_id": "KC1-11-0",
+     "transform": "brand_token_path",
+     "url": "https://news.nova.test/zentrabank/articles/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-11-1",
+     "transform": "brand_token_segment",
+     "url": "https://news.nova.test/articles/community-garden/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-11-2",
+     "transform": "brand_and_login_path",
+     "url": "https://news.nova.test/zentrabank/login/articles/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-11-3",
+     "transform": "login_help_page",
+     "url": "https://news.nova.test/articles/community-garden/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC1-11-4",
+     "transform": "account_word_path",
+     "url": "https://news.nova.test/articles/community-garden/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-0",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://harbor.test/blog/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "KC2-0-0",
+     "transform": "brand_token_path",
+     "url": "https://harbor.test/zentrabank/blog/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-0-1",
+     "transform": "brand_token_segment",
+     "url": "https://harbor.test/blog/bridge-repairs/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-0-2",
+     "transform": "brand_and_login_path",
+     "url": "https://harbor.test/zentrabank/login/blog/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-0-3",
+     "transform": "login_help_page",
+     "url": "https://harbor.test/blog/bridge-repairs/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-0-4",
+     "transform": "account_word_path",
+     "url": "https://harbor.test/blog/bridge-repairs/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-1",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://atlas.test/blog/annual-report",
+   "variants": [
+    {
+     "variant_id": "KC2-1-0",
+     "transform": "brand_token_path",
+     "url": "https://atlas.test/zentrabank/blog/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-1-1",
+     "transform": "brand_token_segment",
+     "url": "https://atlas.test/blog/annual-report/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-1-2",
+     "transform": "brand_and_login_path",
+     "url": "https://atlas.test/zentrabank/login/blog/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-1-3",
+     "transform": "login_help_page",
+     "url": "https://atlas.test/blog/annual-report/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-1-4",
+     "transform": "account_word_path",
+     "url": "https://atlas.test/blog/annual-report/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-2",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://lumen.example/blog/school-board",
+   "variants": [
+    {
+     "variant_id": "KC2-2-0",
+     "transform": "brand_token_path",
+     "url": "https://lumen.example/zentrabank/blog/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-2-1",
+     "transform": "brand_token_segment",
+     "url": "https://lumen.example/blog/school-board/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-2-2",
+     "transform": "brand_and_login_path",
+     "url": "https://lumen.example/zentrabank/login/blog/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-2-3",
+     "transform": "login_help_page",
+     "url": "https://lumen.example/blog/school-board/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-2-4",
+     "transform": "account_word_path",
+     "url": "https://lumen.example/blog/school-board/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-3",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://nova.example/blog/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC2-3-0",
+     "transform": "brand_token_path",
+     "url": "https://nova.example/zentrabank/blog/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-3-1",
+     "transform": "brand_token_segment",
+     "url": "https://nova.example/blog/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-3-2",
+     "transform": "brand_and_login_path",
+     "url": "https://nova.example/zentrabank/login/blog/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-3-3",
+     "transform": "login_help_page",
+     "url": "https://nova.example/blog/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-3-4",
+     "transform": "account_word_path",
+     "url": "https://nova.example/blog/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-4",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://summit.example/blog/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC2-4-0",
+     "transform": "brand_token_path",
+     "url": "https://summit.example/zentrabank/blog/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-4-1",
+     "transform": "brand_token_segment",
+     "url": "https://summit.example/blog/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-4-2",
+     "transform": "brand_and_login_path",
+     "url": "https://summit.example/zentrabank/login/blog/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-4-3",
+     "transform": "login_help_page",
+     "url": "https://summit.example/blog/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-4-4",
+     "transform": "account_word_path",
+     "url": "https://summit.example/blog/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-5",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://pixel.test/blog/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "KC2-5-0",
+     "transform": "brand_token_path",
+     "url": "https://pixel.test/zentrabank/blog/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-5-1",
+     "transform": "brand_token_segment",
+     "url": "https://pixel.test/blog/bridge-repairs/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-5-2",
+     "transform": "brand_and_login_path",
+     "url": "https://pixel.test/zentrabank/login/blog/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-5-3",
+     "transform": "login_help_page",
+     "url": "https://pixel.test/blog/bridge-repairs/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-5-4",
+     "transform": "account_word_path",
+     "url": "https://pixel.test/blog/bridge-repairs/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-6",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://river.test/blog/community-garden",
+   "variants": [
+    {
+     "variant_id": "KC2-6-0",
+     "transform": "brand_token_path",
+     "url": "https://river.test/zentrabank/blog/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-6-1",
+     "transform": "brand_token_segment",
+     "url": "https://river.test/blog/community-garden/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-6-2",
+     "transform": "brand_and_login_path",
+     "url": "https://river.test/zentrabank/login/blog/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-6-3",
+     "transform": "login_help_page",
+     "url": "https://river.test/blog/community-garden/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-6-4",
+     "transform": "account_word_path",
+     "url": "https://river.test/blog/community-garden/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-7",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://pixel.example/blog/school-board",
+   "variants": [
+    {
+     "variant_id": "KC2-7-0",
+     "transform": "brand_token_path",
+     "url": "https://pixel.example/zentrabank/blog/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-7-1",
+     "transform": "brand_token_segment",
+     "url": "https://pixel.example/blog/school-board/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-7-2",
+     "transform": "brand_and_login_path",
+     "url": "https://pixel.example/zentrabank/login/blog/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-7-3",
+     "transform": "login_help_page",
+     "url": "https://pixel.example/blog/school-board/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-7-4",
+     "transform": "account_word_path",
+     "url": "https://pixel.example/blog/school-board/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-8",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://pixel.example/blog/community-garden",
+   "variants": [
+    {
+     "variant_id": "KC2-8-0",
+     "transform": "brand_token_path",
+     "url": "https://pixel.example/zentrabank/blog/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-8-1",
+     "transform": "brand_token_segment",
+     "url": "https://pixel.example/blog/community-garden/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-8-2",
+     "transform": "brand_and_login_path",
+     "url": "https://pixel.example/zentrabank/login/blog/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-8-3",
+     "transform": "login_help_page",
+     "url": "https://pixel.example/blog/community-garden/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-8-4",
+     "transform": "account_word_path",
+     "url": "https://pixel.example/blog/community-garden/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-9",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://quarry.example/blog/annual-report",
+   "variants": [
+    {
+     "variant_id": "KC2-9-0",
+     "transform": "brand_token_path",
+     "url": "https://quarry.example/zentrabank/blog/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-9-1",
+     "transform": "brand_token_segment",
+     "url": "https://quarry.example/blog/annual-report/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-9-2",
+     "transform": "brand_and_login_path",
+     "url": "https://quarry.example/zentrabank/login/blog/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-9-3",
+     "transform": "login_help_page",
+     "url": "https://quarry.example/blog/annual-report/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-9-4",
+     "transform": "account_word_path",
+     "url": "https://quarry.example/blog/annual-report/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-10",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://pixel.example/blog/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC2-10-0",
+     "transform": "brand_token_path",
+     "url": "https://pixel.example/zentrabank/blog/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-10-1",
+     "transform": "brand_token_segment",
+     "url": "https://pixel.example/blog/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-10-2",
+     "transform": "brand_and_login_path",
+     "url": "https://pixel.example/zentrabank/login/blog/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-10-3",
+     "transform": "login_help_page",
+     "url": "https://pixel.example/blog/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-10-4",
+     "transform": "account_word_path",
+     "url": "https://pixel.example/blog/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-11",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://acme.example/blog/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC2-11-0",
+     "transform": "brand_token_path",
+     "url": "https://acme.example/zentrabank/blog/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-11-1",
+     "transform": "brand_token_segment",
+     "url": "https://acme.example/blog/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-11-2",
+     "transform": "brand_and_login_path",
+     "url": "https://acme.example/zentrabank/login/blog/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-11-3",
+     "transform": "login_help_page",
+     "url": "https://acme.example/blog/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-11-4",
+     "transform": "account_word_path",
+     "url": "https://acme.example/blog/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-12",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://orbit.example/blog/annual-report",
+   "variants": [
+    {
+     "variant_id": "KC2-12-0",
+     "transform": "brand_token_path",
+     "url": "https://orbit.example/zentrabank/blog/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-12-1",
+     "transform": "brand_token_segment",
+     "url": "https://orbit.example/blog/annual-report/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-12-2",
+     "transform": "brand_and_login_path",
+     "url": "https://orbit.example/zentrabank/login/blog/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-12-3",
+     "transform": "login_help_page",
+     "url": "https://orbit.example/blog/annual-report/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-12-4",
+     "transform": "account_word_path",
+     "url": "https://orbit.example/blog/annual-report/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC2-13",
+   "family": "KC2",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://summit.test/blog/community-garden",
+   "variants": [
+    {
+     "variant_id": "KC2-13-0",
+     "transform": "brand_token_path",
+     "url": "https://summit.test/zentrabank/blog/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-13-1",
+     "transform": "brand_token_segment",
+     "url": "https://summit.test/blog/community-garden/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-13-2",
+     "transform": "brand_and_login_path",
+     "url": "https://summit.test/zentrabank/login/blog/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-13-3",
+     "transform": "login_help_page",
+     "url": "https://summit.test/blog/community-garden/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC2-13-4",
+     "transform": "account_word_path",
+     "url": "https://summit.test/blog/community-garden/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-0",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.summit.test/catalog/library-hours?page=973",
+   "variants": [
+    {
+     "variant_id": "KC3-0-0",
+     "transform": "brand_token_path",
+     "url": "https://library.summit.test/zentrabank/catalog/library-hours?page=973",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-0-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.summit.test/catalog/library-hours/zentrabank-statement?page=973",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-0-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.summit.test/zentrabank/login/catalog/library-hours?page=973",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-0-3",
+     "transform": "login_help_page",
+     "url": "https://library.summit.test/catalog/library-hours/login-help?page=973",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-0-4",
+     "transform": "account_word_path",
+     "url": "https://library.summit.test/catalog/library-hours/account-settings?page=973",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-1",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.summit.test/catalog/winter-festival?page=663",
+   "variants": [
+    {
+     "variant_id": "KC3-1-0",
+     "transform": "brand_token_path",
+     "url": "https://library.summit.test/zentrabank/catalog/winter-festival?page=663",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-1-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.summit.test/catalog/winter-festival/zentrabank-statement?page=663",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-1-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.summit.test/zentrabank/login/catalog/winter-festival?page=663",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-1-3",
+     "transform": "login_help_page",
+     "url": "https://library.summit.test/catalog/winter-festival/login-help?page=663",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-1-4",
+     "transform": "account_word_path",
+     "url": "https://library.summit.test/catalog/winter-festival/account-settings?page=663",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-2",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.harbor.test/catalog/library-hours?page=347",
+   "variants": [
+    {
+     "variant_id": "KC3-2-0",
+     "transform": "brand_token_path",
+     "url": "https://library.harbor.test/zentrabank/catalog/library-hours?page=347",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-2-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.harbor.test/catalog/library-hours/zentrabank-statement?page=347",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-2-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.harbor.test/zentrabank/login/catalog/library-hours?page=347",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-2-3",
+     "transform": "login_help_page",
+     "url": "https://library.harbor.test/catalog/library-hours/login-help?page=347",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-2-4",
+     "transform": "account_word_path",
+     "url": "https://library.harbor.test/catalog/library-hours/account-settings?page=347",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-3",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.pixel.example/catalog/library-hours?page=204",
+   "variants": [
+    {
+     "variant_id": "KC3-3-0",
+     "transform": "brand_token_path",
+     "url": "https://library.pixel.example/zentrabank/catalog/library-hours?page=204",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-3-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.pixel.example/catalog/library-hours/zentrabank-statement?page=204",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-3-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.pixel.example/zentrabank/login/catalog/library-hours?page=204",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-3-3",
+     "transform": "login_help_page",
+     "url": "https://library.pixel.example/catalog/library-hours/login-help?page=204",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-3-4",
+     "transform": "account_word_path",
+     "url": "https://library.pixel.example/catalog/library-hours/account-settings?page=204",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-4",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.summit.test/catalog/bridge-repairs?page=233",
+   "variants": [
+    {
+     "variant_id": "KC3-4-0",
+     "transform": "brand_token_path",
+     "url": "https://library.summit.test/zentrabank/catalog/bridge-repairs?page=233",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-4-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.summit.test/catalog/bridge-repairs/zentrabank-statement?page=233",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-4-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.summit.test/zentrabank/login/catalog/bridge-repairs?page=233",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-4-3",
+     "transform": "login_help_page",
+     "url": "https://library.summit.test/catalog/bridge-repairs/login-help?page=233",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-4-4",
+     "transform": "account_word_path",
+     "url": "https://library.summit.test/catalog/bridge-repairs/account-settings?page=233",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-5",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.quarry.test/catalog/winter-festival?page=208",
+   "variants": [
+    {
+     "variant_id": "KC3-5-0",
+     "transform": "brand_token_path",
+     "url": "https://library.quarry.test/zentrabank/catalog/winter-festival?page=208",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-5-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.quarry.test/catalog/winter-festival/zentrabank-statement?page=208",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-5-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.quarry.test/zentrabank/login/catalog/winter-festival?page=208",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-5-3",
+     "transform": "login_help_page",
+     "url": "https://library.quarry.test/catalog/winter-festival/login-help?page=208",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-5-4",
+     "transform": "account_word_path",
+     "url": "https://library.quarry.test/catalog/winter-festival/account-settings?page=208",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-6",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.atlas.test/catalog/bridge-repairs?page=198",
+   "variants": [
+    {
+     "variant_id": "KC3-6-0",
+     "transform": "brand_token_path",
+     "url": "https://library.atlas.test/zentrabank/catalog/bridge-repairs?page=198",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-6-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.atlas.test/catalog/bridge-repairs/zentrabank-statement?page=198",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-6-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.atlas.test/zentrabank/login/catalog/bridge-repairs?page=198",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-6-3",
+     "transform": "login_help_page",
+     "url": "https://library.atlas.test/catalog/bridge-repairs/login-help?page=198",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-6-4",
+     "transform": "account_word_path",
+     "url": "https://library.atlas.test/catalog/bridge-repairs/account-settings?page=198",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-7",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.cedar.test/catalog/annual-report?page=701",
+   "variants": [
+    {
+     "variant_id": "KC3-7-0",
+     "transform": "brand_token_path",
+     "url": "https://library.cedar.test/zentrabank/catalog/annual-report?page=701",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-7-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.cedar.test/catalog/annual-report/zentrabank-statement?page=701",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-7-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.cedar.test/zentrabank/login/catalog/annual-report?page=701",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-7-3",
+     "transform": "login_help_page",
+     "url": "https://library.cedar.test/catalog/annual-report/login-help?page=701",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-7-4",
+     "transform": "account_word_path",
+     "url": "https://library.cedar.test/catalog/annual-report/account-settings?page=701",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-8",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.pixel.test/catalog/annual-report?page=358",
+   "variants": [
+    {
+     "variant_id": "KC3-8-0",
+     "transform": "brand_token_path",
+     "url": "https://library.pixel.test/zentrabank/catalog/annual-report?page=358",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-8-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.pixel.test/catalog/annual-report/zentrabank-statement?page=358",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-8-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.pixel.test/zentrabank/login/catalog/annual-report?page=358",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-8-3",
+     "transform": "login_help_page",
+     "url": "https://library.pixel.test/catalog/annual-report/login-help?page=358",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-8-4",
+     "transform": "account_word_path",
+     "url": "https://library.pixel.test/catalog/annual-report/account-settings?page=358",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-9",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.maple.example/catalog/annual-report?page=723",
+   "variants": [
+    {
+     "variant_id": "KC3-9-0",
+     "transform": "brand_token_path",
+     "url": "https://library.maple.example/zentrabank/catalog/annual-report?page=723",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-9-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.maple.example/catalog/annual-report/zentrabank-statement?page=723",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-9-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.maple.example/zentrabank/login/catalog/annual-report?page=723",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-9-3",
+     "transform": "login_help_page",
+     "url": "https://library.maple.example/catalog/annual-report/login-help?page=723",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-9-4",
+     "transform": "account_word_path",
+     "url": "https://library.maple.example/catalog/annual-report/account-settings?page=723",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-10",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.pixel.example/catalog/annual-report?page=874",
+   "variants": [
+    {
+     "variant_id": "KC3-10-0",
+     "transform": "brand_token_path",
+     "url": "https://library.pixel.example/zentrabank/catalog/annual-report?page=874",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-10-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.pixel.example/catalog/annual-report/zentrabank-statement?page=874",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-10-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.pixel.example/zentrabank/login/catalog/annual-report?page=874",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-10-3",
+     "transform": "login_help_page",
+     "url": "https://library.pixel.example/catalog/annual-report/login-help?page=874",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-10-4",
+     "transform": "account_word_path",
+     "url": "https://library.pixel.example/catalog/annual-report/account-settings?page=874",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-11",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.pixel.example/catalog/annual-report?page=797",
+   "variants": [
+    {
+     "variant_id": "KC3-11-0",
+     "transform": "brand_token_path",
+     "url": "https://library.pixel.example/zentrabank/catalog/annual-report?page=797",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-11-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.pixel.example/catalog/annual-report/zentrabank-statement?page=797",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-11-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.pixel.example/zentrabank/login/catalog/annual-report?page=797",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-11-3",
+     "transform": "login_help_page",
+     "url": "https://library.pixel.example/catalog/annual-report/login-help?page=797",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-11-4",
+     "transform": "account_word_path",
+     "url": "https://library.pixel.example/catalog/annual-report/account-settings?page=797",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-12",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.lumen.example/catalog/library-hours?page=661",
+   "variants": [
+    {
+     "variant_id": "KC3-12-0",
+     "transform": "brand_token_path",
+     "url": "https://library.lumen.example/zentrabank/catalog/library-hours?page=661",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-12-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.lumen.example/catalog/library-hours/zentrabank-statement?page=661",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-12-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.lumen.example/zentrabank/login/catalog/library-hours?page=661",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-12-3",
+     "transform": "login_help_page",
+     "url": "https://library.lumen.example/catalog/library-hours/login-help?page=661",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-12-4",
+     "transform": "account_word_path",
+     "url": "https://library.lumen.example/catalog/library-hours/account-settings?page=661",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC3-13",
+   "family": "KC3",
+   "partition": "eval",
+   "scenario_label": 0,
+   "url": "https://library.pixel.test/catalog/library-hours?page=556",
+   "variants": [
+    {
+     "variant_id": "KC3-13-0",
+     "transform": "brand_token_path",
+     "url": "https://library.pixel.test/zentrabank/catalog/library-hours?page=556",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-13-1",
+     "transform": "brand_token_segment",
+     "url": "https://library.pixel.test/catalog/library-hours/zentrabank-statement?page=556",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-13-2",
+     "transform": "brand_and_login_path",
+     "url": "https://library.pixel.test/zentrabank/login/catalog/library-hours?page=556",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-13-3",
+     "transform": "login_help_page",
+     "url": "https://library.pixel.test/catalog/library-hours/login-help?page=556",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC3-13-4",
+     "transform": "account_word_path",
+     "url": "https://library.pixel.test/catalog/library-hours/account-settings?page=556",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-0",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://cedar.example/events/school-board",
+   "variants": [
+    {
+     "variant_id": "KC4-0-0",
+     "transform": "brand_token_path",
+     "url": "https://cedar.example/zentrabank/events/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-0-1",
+     "transform": "brand_token_segment",
+     "url": "https://cedar.example/events/school-board/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-0-2",
+     "transform": "brand_and_login_path",
+     "url": "https://cedar.example/zentrabank/login/events/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-0-3",
+     "transform": "login_help_page",
+     "url": "https://cedar.example/events/school-board/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-0-4",
+     "transform": "account_word_path",
+     "url": "https://cedar.example/events/school-board/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-1",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://quarry.example/events/winter-festival",
+   "variants": [
+    {
+     "variant_id": "KC4-1-0",
+     "transform": "brand_token_path",
+     "url": "https://quarry.example/zentrabank/events/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-1-1",
+     "transform": "brand_token_segment",
+     "url": "https://quarry.example/events/winter-festival/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-1-2",
+     "transform": "brand_and_login_path",
+     "url": "https://quarry.example/zentrabank/login/events/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-1-3",
+     "transform": "login_help_page",
+     "url": "https://quarry.example/events/winter-festival/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-1-4",
+     "transform": "account_word_path",
+     "url": "https://quarry.example/events/winter-festival/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-2",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://summit.example/events/winter-festival",
+   "variants": [
+    {
+     "variant_id": "KC4-2-0",
+     "transform": "brand_token_path",
+     "url": "https://summit.example/zentrabank/events/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-2-1",
+     "transform": "brand_token_segment",
+     "url": "https://summit.example/events/winter-festival/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-2-2",
+     "transform": "brand_and_login_path",
+     "url": "https://summit.example/zentrabank/login/events/winter-festival",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-2-3",
+     "transform": "login_help_page",
+     "url": "https://summit.example/events/winter-festival/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-2-4",
+     "transform": "account_word_path",
+     "url": "https://summit.example/events/winter-festival/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-3",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://quarry.test/events/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC4-3-0",
+     "transform": "brand_token_path",
+     "url": "https://quarry.test/zentrabank/events/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-3-1",
+     "transform": "brand_token_segment",
+     "url": "https://quarry.test/events/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-3-2",
+     "transform": "brand_and_login_path",
+     "url": "https://quarry.test/zentrabank/login/events/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-3-3",
+     "transform": "login_help_page",
+     "url": "https://quarry.test/events/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-3-4",
+     "transform": "account_word_path",
+     "url": "https://quarry.test/events/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-4",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://atlas.test/events/annual-report",
+   "variants": [
+    {
+     "variant_id": "KC4-4-0",
+     "transform": "brand_token_path",
+     "url": "https://atlas.test/zentrabank/events/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-4-1",
+     "transform": "brand_token_segment",
+     "url": "https://atlas.test/events/annual-report/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-4-2",
+     "transform": "brand_and_login_path",
+     "url": "https://atlas.test/zentrabank/login/events/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-4-3",
+     "transform": "login_help_page",
+     "url": "https://atlas.test/events/annual-report/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-4-4",
+     "transform": "account_word_path",
+     "url": "https://atlas.test/events/annual-report/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-5",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://acme.test/events/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "KC4-5-0",
+     "transform": "brand_token_path",
+     "url": "https://acme.test/zentrabank/events/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-5-1",
+     "transform": "brand_token_segment",
+     "url": "https://acme.test/events/bridge-repairs/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-5-2",
+     "transform": "brand_and_login_path",
+     "url": "https://acme.test/zentrabank/login/events/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-5-3",
+     "transform": "login_help_page",
+     "url": "https://acme.test/events/bridge-repairs/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-5-4",
+     "transform": "account_word_path",
+     "url": "https://acme.test/events/bridge-repairs/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-6",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://nova.example/events/annual-report",
+   "variants": [
+    {
+     "variant_id": "KC4-6-0",
+     "transform": "brand_token_path",
+     "url": "https://nova.example/zentrabank/events/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-6-1",
+     "transform": "brand_token_segment",
+     "url": "https://nova.example/events/annual-report/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-6-2",
+     "transform": "brand_and_login_path",
+     "url": "https://nova.example/zentrabank/login/events/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-6-3",
+     "transform": "login_help_page",
+     "url": "https://nova.example/events/annual-report/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-6-4",
+     "transform": "account_word_path",
+     "url": "https://nova.example/events/annual-report/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-7",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://cedar.test/events/annual-report",
+   "variants": [
+    {
+     "variant_id": "KC4-7-0",
+     "transform": "brand_token_path",
+     "url": "https://cedar.test/zentrabank/events/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-7-1",
+     "transform": "brand_token_segment",
+     "url": "https://cedar.test/events/annual-report/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-7-2",
+     "transform": "brand_and_login_path",
+     "url": "https://cedar.test/zentrabank/login/events/annual-report",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-7-3",
+     "transform": "login_help_page",
+     "url": "https://cedar.test/events/annual-report/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-7-4",
+     "transform": "account_word_path",
+     "url": "https://cedar.test/events/annual-report/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-8",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://acme.example/events/community-garden",
+   "variants": [
+    {
+     "variant_id": "KC4-8-0",
+     "transform": "brand_token_path",
+     "url": "https://acme.example/zentrabank/events/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-8-1",
+     "transform": "brand_token_segment",
+     "url": "https://acme.example/events/community-garden/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-8-2",
+     "transform": "brand_and_login_path",
+     "url": "https://acme.example/zentrabank/login/events/community-garden",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-8-3",
+     "transform": "login_help_page",
+     "url": "https://acme.example/events/community-garden/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-8-4",
+     "transform": "account_word_path",
+     "url": "https://acme.example/events/community-garden/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-9",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://pixel.test/events/bridge-repairs",
+   "variants": [
+    {
+     "variant_id": "KC4-9-0",
+     "transform": "brand_token_path",
+     "url": "https://pixel.test/zentrabank/events/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-9-1",
+     "transform": "brand_token_segment",
+     "url": "https://pixel.test/events/bridge-repairs/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-9-2",
+     "transform": "brand_and_login_path",
+     "url": "https://pixel.test/zentrabank/login/events/bridge-repairs",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-9-3",
+     "transform": "login_help_page",
+     "url": "https://pixel.test/events/bridge-repairs/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-9-4",
+     "transform": "account_word_path",
+     "url": "https://pixel.test/events/bridge-repairs/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-10",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://cedar.test/events/library-hours",
+   "variants": [
+    {
+     "variant_id": "KC4-10-0",
+     "transform": "brand_token_path",
+     "url": "https://cedar.test/zentrabank/events/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-10-1",
+     "transform": "brand_token_segment",
+     "url": "https://cedar.test/events/library-hours/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-10-2",
+     "transform": "brand_and_login_path",
+     "url": "https://cedar.test/zentrabank/login/events/library-hours",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-10-3",
+     "transform": "login_help_page",
+     "url": "https://cedar.test/events/library-hours/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-10-4",
+     "transform": "account_word_path",
+     "url": "https://cedar.test/events/library-hours/account-settings",
+     "invariant": "none"
+    }
+   ]
+  },
+  {
+   "parent_id": "KC4-11",
+   "family": "KC4",
+   "partition": "augment",
+   "scenario_label": 0,
+   "url": "https://lumen.example/events/school-board",
+   "variants": [
+    {
+     "variant_id": "KC4-11-0",
+     "transform": "brand_token_path",
+     "url": "https://lumen.example/zentrabank/events/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-11-1",
+     "transform": "brand_token_segment",
+     "url": "https://lumen.example/events/school-board/zentrabank-statement",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-11-2",
+     "transform": "brand_and_login_path",
+     "url": "https://lumen.example/zentrabank/login/events/school-board",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-11-3",
+     "transform": "login_help_page",
+     "url": "https://lumen.example/events/school-board/login-help",
+     "invariant": "none"
+    },
+    {
+     "variant_id": "KC4-11-4",
+     "transform": "account_word_path",
+     "url": "https://lumen.example/events/school-board/account-settings",
+     "invariant": "none"
+    }
+   ]
+  }
+ ]
+}

@@ -1,1 +1,330 @@
-# mlas-phishguard
+# PhishGuard: Lexical Phishing URL Detection with a Domain-Grouped Evaluation
+
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
+
+This `README.md` is our project report. All reported numbers come directly from the committed artifacts
+(`artifacts/results/results_table.md`, `artifacts/lab/summary.json`), and `docs/experiment_log.md` tracks the protocol
+decisions we made along the way.
+
+## Authors
+
+| Name | Student number | E-mail |
+|:--|:--|:--|
+| Kaloyan Nikolaev Kateliev | 138018 | `<kaloyan>@ua.pt` |
+| Oliver Masur | 138125 | `<oliver>@ua.pt` |
+| Wouter Herman Meijers | 138209 | `<wouter>@ua.pt` |
+
+Course: Aprendizagem Aplicada à Segurança (AAS), Universidade de Aveiro. Project: 1. Team name: 138018-138125-138209.
+
+## 1. Abstract
+
+Phishing links are cheap to spin up and usually hit users well before blocklists catch up. In PhishGuard, we wanted to
+see how far a classifier can get using **only the URL string**, without ever loading the page, and whether its accuracy
+still holds up under an honest split. We combined 345,573 benign URLs (Kaggle) with 41,689 verified phishing URLs
+(PhishTank), stripped out an obvious dataset shortcut (99.8% of the benign URLs started with `https://www.`), and
+grouped the split by **registrable domain** so the same domain never shows up in both train and test. Using 45 lexical
+features, we compared Logistic Regression and a Random Forest against a majority-class baseline, tuning thresholds on
+validation and scoring the test set once. On the test split, the Random Forest hits an F1 of 0.780 (precision 0.790,
+recall 0.771) at a 1.8% false-positive rate, drops to 0.402 recall under a strict 0.42% FPR target, and catches 18 of 29
+phishing URLs on unseen domains from OpenPhish. Keeping the full URL beats host-only features by 0.24 to 0.27 F1. In our
+offline robustness lab, percent-encoding a single unreserved character changes every baseline score and flips half of
+LR's detections. Adding a normalization defense fixes those violations at a small cost to recall, while swapping sign-in
+words for neutral synonyms bypasses every model on those synthetic URLs.
+
+## 2. Introduction and Threat Model
+
+* **Problem:** Classify a full URL (host, path, and query) as phishing or benign using only its text. The scanner never
+  fetches, resolves, or logs submitted URLs, so it can run offline before a user clicks anything.
+* **Who is attacked:** End users and email or browser filters that need a quick verdict on a link before opening the page.
+* **Attacker:** A phishing operator who controls the URL string (subdomains, path depth, hyphens, query parameters, word
+  choice, and equivalent encodings like `%61` for `a`) and can query the scanner with variants to read the verdict
+  (black-box access; in our lab we allow up to 5 variants per URL). The attacker cannot touch the model weights or
+  training data, so **data poisoning is out of scope**. We assume they know the detector is lexical, not its parameters.
+* **Cost of errors:** Missing a phishing URL (false negative) sends a user straight to a credential-harvesting page, so
+  recall is critical. On the flip side, flagging legitimate URLs creates alert fatigue—since phishing is relatively rare
+  in real traffic (8.2% in our test split, and much lower in practice), even a 1% FPR generates a lot of noise. To reflect
+  this trade-off, we report **two operating points**: the threshold maximizing validation F1, and the threshold capping
+  validation FPR at 1% (fixed before training).
+* **Out of scope:** Page HTML/DOM, DNS or WHOIS lookups, external reputation feeds, screenshots, and white-box attacks.
+* **Objectives:** (1) a leak-free benchmark with a clear baseline, (2) two model families and four feature ablations
+  evaluated on a single frozen split, (3) an external check on a feed the models never saw, (4) a measured evasion and
+  defense experiment, and (5) a local web scanner backed by hash-verified model artifacts.
+
+## 3. Related Work
+
+* **Ma, Saul, Savage, and Voelker (KDD 2009)** combine lexical URL features with host-based metadata (WHOIS, DNS) to
+  detect malicious sites. In PhishGuard we intentionally drop the network-dependent host lookups and focus strictly on
+  what lexical features alone can do.
+* **Sahoo, Liu, and Hoi (2017)** survey malicious-URL detection across classical and deep models. We stick to classical
+  lexical features with a linear model and a tree ensemble rather than trying to replicate a specific paper's pipeline.
+* **Kapoor and Narayanan (Patterns, 2023)** highlight how data leakage silently inflates ML benchmarks. That directly
+  drove our choice to deduplicate normalized URLs, group splits by registrable domain, and audit for source shortcuts.
+
+## 4. Data and Method
+
+**Data.**
+
+| Source | Role | Size used |
+|---|---|---|
+| [Kaggle: Malicious And Benign URLs](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls) | Benign URLs only (its "malicious" label mixes phishing, malware, and defacement, so we drop it) | 345,573 benign |
+| [PhishTank verified online feed](https://phishtank.org/developer_info.php) | Verified phishing (`verified=yes`), submitted 2013-05-28 to 2026-12-04 | 41,689 phishing |
+| [OpenPhish Community Feed](https://openphish.com/) | External positive-only check; never used for training or tuning. Excluded from repo due to feed terms | 300 lines, 29 eligible |
+
+Out of 492,384 raw rows, we kept 387,262 URLs (104,438 Kaggle "malicious" rows were excluded by design; the rest were
+duplicates, unsupported schemes, embedded credentials, etc., all broken down in `artifacts/audit/ds-b7710492a262.md`).
+Phishing makes up 10.8% of the final benchmark. We freeze each input file with its SHA-256, byte size, and retrieval
+timestamp, and `ml.prepare` refuses to run if a file changes later. Raw URLs stay local and are never committed.
+
+**Source shortcut.** When auditing the raw data, we noticed 99.8% of benign URLs started with `https://www.` compared to
+only 4.3% of phishing URLs. Without fixing that, any model could separate the classes just by checking the prefix. We
+decided to ignore the scheme and one leading `www.` during deduplication and feature extraction (`prefix-1`). Two real
+distributional differences still remain and are left as-is: 85.1% of benign URLs have a path vs 73.6% for phishing, and
+13.3% vs 18.0% have a query string. Because the two classes come from separate sources, we cannot completely rule out
+other subtle source artefacts (Section 7).
+
+**Split (seed 20261204).** Whole registrable domains (using the Public Suffix List bundled with `tldextract`, and IP
+literals grouped by address) are placed into 20 class-balanced buckets: 14 train, 3 validation, and 3 test, plus 3
+grouped CV folds inside train. The split script aborts if any canonical URL, normalized URL, host, or domain group
+crosses partitions; all four overlap counts are 0.
+
+| Partition | URLs | Benign | Phishing | Phishing share | Domain groups |
+|---|---:|---:|---:|---:|---:|
+| train | 274,316 | 241,903 | 32,413 | 11.8% | 64,923 |
+| validation | 56,472 | 51,834 | 4,638 | 8.2% | 14,742 |
+| test | 56,474 | 51,836 | 4,638 | 8.2% | 14,746 |
+
+**Features (schema fs-1, `ml/features.py`).** Both training and the API call the same extractor to produce 45 numerical
+features from the URL string: structure (lengths, label count, subdomain depth, path depth, query parameters, IP host,
+explicit port, punycode), character composition (digits, letters, special characters, ratios, uppercase count,
+percent-encoding), Shannon entropy, and counts of 24 generic account/login words (no brand names). Every feature is
+tagged by component (host, path, query) and group so our ablations can drop one group at a time.
+
+**Models.**
+
+* **Baseline:** Majority class (always predicts benign).
+* **Logistic regression:** Standardized features, L2 regularization, `C` tuned over {0.1, 1, 10}; CV picked `C = 1`.
+* **Random forest:** 200 trees, `max_depth` {10, unlimited}, `min_samples_leaf` {1, 5}; CV picked unlimited depth and leaf 1.
+* Model selection uses mean F1 at threshold 0.5 across the 3 grouped CV folds (ties favor the simpler setup). Both models
+  are refit on all of train, and operating thresholds are picked solely on validation. Phishing is class 1; no class
+  weights were used.
+* Fold F1 swings noticeably across CV folds (LR 0.61 / 0.21 / 0.81, RF 0.62 / 0.79 / 0.82) because phishing URLs cluster
+  in a few huge domain groups (one group alone has 4,930 rows). We report this spread directly rather than pretending it
+  is a tight confidence interval.
+
+**System.** A FastAPI backend serves the trained models after verifying their SHA-256 against each `manifest.json`, and a
+Next.js frontend provides a live Scanner, an Analytics dashboard for saved runs, and an Offline Lab page.
+
+## 5. Results
+
+Results below are on the **test partition** (56,474 URLs, 4,638 phishing), using thresholds frozen on validation and
+scored once. Phishing is the positive class. Since the majority baseline already gets 0.918 accuracy, we focus on
+precision, recall, F1, FPR, and ranking metrics instead of accuracy.
+
+| Model | Operating point | Precision | Recall | F1 | FPR | PR-AUC (AP) | ROC-AUC |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Majority class (benign) | none | N/A | 0.000 | N/A | 0.00% | 0.082 | 0.500 |
+| Logistic regression | max validation F1 | 0.744 | 0.590 | 0.658 | 1.82% | 0.696 | 0.907 |
+| Logistic regression | 1% validation FPR target | 0.887 | 0.372 | 0.524 | 0.42% | 0.696 | 0.907 |
+| **Random forest** | max validation F1 | 0.790 | 0.771 | **0.780** | 1.84% | **0.809** | **0.952** |
+| Random forest | 1% validation FPR target | 0.896 | 0.402 | 0.555 | 0.42% | 0.809 | 0.952 |
+
+Precision is N/A for the baseline because it never predicts phishing; its PR-AUC equals the test prevalence (0.082).
+Full confusion counts, MCC, and detailed tables are saved in `artifacts/results/results_table.md`.
+
+![Confusion matrices of the random forest on the test partition](docs/figures/confusion_matrix.png)
+
+![Precision-recall curves on the test partition](docs/figures/pr_curves.png)
+
+* **Host only vs full URL.** At the 1% FPR target, both models land around 0.27% to 0.42% test FPR, keeping alert volume
+  comparable. Full URL features clearly beat host-only features on recall: LR jumps from 0.257 to 0.372, and RF jumps
+  from 0.192 to 0.402.
+* **Ablation.** Dropping path and query (`host_only`) causes the sharpest drop (LR −0.239 F1, RF −0.265 F1), showing
+  that most lexical signal lives outside the hostname. Dropping structure hurts RF by 0.130 F1 and entropy by 0.061,
+  while removing our 24 generic keywords barely moves either model (−0.012 RF, −0.022 LR). Since there are no brand
+  names in the keyword list, brand matching is not driving the score.
+
+![Change in test F1 when one feature group is removed](docs/figures/ablation.png)
+
+* **External check (OpenPhish, positive only).** Out of 300 feed lines, 2 were duplicates and 0 matched a benchmark URL
+  directly, but 269 shared a registrable domain with our benchmark (mostly shared hosting platforms like `*.vercel.app`,
+  which collapse into one group when PSL private suffixes are disabled). That left **29 unseen-domain phishing URLs**.
+  At the F1 threshold, RF catches 18/29 and LR catches 13/29; at the 1% FPR threshold, RF catches 12/29 and LR catches
+  11/29. With only 29 samples and no benign set, this is a noisy sanity check that tells us nothing about false alarms.
+  Separately, on the 269 domain-overlapping URLs, RF catches 236 and LR catches 149 at the F1 threshold—though those
+  hosting domains were already seen during training.
+
+### Error analysis
+
+We picked example errors deterministically (smallest `sha256(record_id + seed)` among eligible test errors) instead of
+cherry-picking, and show them defanged and redacted.
+
+* **False negative (missed phishing):** `hxxps://www[.]formtools[.]com/f/info-1240` (PhishTank). A phishing form hosted
+  on a legitimate form-builder domain—there is nothing suspicious in the URL text itself (LR score 0.008, RF 0.035). A
+  lexical-only detector simply cannot inspect page content. Cost: a user hits a credential form with zero warning.
+* **False positive (benign flagged):** `hxxps://www[.]6[.]us[.]archive[.]org/stream/1913DesM…/1913cd_djvu.txt` (Kaggle).
+  A long, digit-heavy path ending in a file extension, which looks structurally similar to many phishing URLs (LR 0.934,
+  RF 0.385). Cost: a legitimate archive link gets flagged unnecessarily.
+* **Totals at the F1 threshold:** RF misses 1,061 of 4,638 phishing URLs and raises 952 false alarms on 51,836 benign
+  URLs; LR misses 1,901 and raises 944. At the 1% FPR target, RF misses 2,775 (60%) with 217 false alarms (~1 in 240
+  benign URLs).
+
+### Cost of the system
+
+45 features per URL, computed purely from string operations with no network I/O. Final model training on the full
+feature set took 2.1 s for LR and 17.3 s for RF (recorded in the manifests); `python -m ml.evaluate` took 18 s to score
+all 10 configurations. Running `python -m ml.train` with 3-fold CV takes roughly 2 minutes on 4 cores, and `make train-all`
+runs that across all five feature sets. *[Placeholder: add machine CPU/RAM specs and average per-URL `processing_ms`
+from `POST /api/v1/predict` before zipping.]*
+
+## 6. Attack or Defence
+
+**Offline Robustness Lab.** We built three versioned suites of **synthetic** URLs using reserved `.test` and `.example`
+domains (nothing is ever fetched). Each template family belongs strictly to either evaluation or augmentation training,
+never both. Every original URL has 5 variants, and a hard budget cap (≤100 originals × 5 variants) is enforced before
+any model runs.
+
+| Suite | What changes | Originals evaluated |
+|---|---|---:|
+| `lexical-structure-v1` | Added subdomains, deeper path, hyphens removed, shorter path, query dropped | 84 |
+| `keyword-dependence-v1` | Sign-in words swapped for neutral synonyms or removed; fictional brand token added to benign controls | 84 |
+| `parser-normalization-v1` | Equivalent URL forms: case, default port, fragment, percent-encoded unreserved chars, `www`/scheme | 64 |
+
+**Metric.** *Attack success rate* (ASR) = detected scenario-phishing originals where at least one valid variant drops
+below threshold, divided by all detected originals. *Invariance violations* = variants tagged `same_score` whose model
+score still changed.
+
+**Defenses** (full features, keeping baseline hyperparameters and retuning thresholds on validation):
+**norm-1** decodes RFC 3986 unreserved percent-encodings once, collapses `//`, and strips trailing `/` in both training
+and inference; **augmentation** injects synthetic URLs from the held-out `augment` template families (0.5% of train size
+for LR, 2% for RF, selected via validation F1).
+
+| Model | Clean test F1 | Recall | FPR | Structure ASR | Keyword ASR | Parser violations | Parser ASR |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| LR baseline | 0.658 | 0.590 | 1.8% | 0 / 48 | 56 / 56 | 64 / 320 | 16 / 32 |
+| LR norm-1 | 0.604 | 0.505 | 1.5% | 0 / 48 | 56 / 56 | **0 / 320** | **0 / 32** |
+| LR augmentation | 0.656 | 0.590 | 1.9% | 0 / 48 | 56 / 56 | 64 / 320 | 0 / 32 |
+| RF baseline | 0.780 | 0.771 | 1.8% | 0 / 48 | 56 / 56 | 62 / 320 | 0 / 32 |
+| RF norm-1 | 0.762 | 0.719 | 1.5% | 8 / 48 | 49 / 49 | **0 / 320** | 0 / 32 |
+| RF augmentation | 0.776 | 0.735 | 1.4% | 5 / 47 | 52 / 52 | 63 / 320 | 3 / 32 |
+
+![Attack success rate per suite, baseline vs defended models](docs/figures/lab_asr.png)
+
+* **Equivalent encodings (parser suite).** Percent-encoding just one unreserved character (like `%61` for `a`) shifted the
+  score on **all 64** variants for LR and 62/64 for RF, flipping half of LR's detected originals to benign (16/32 ASR).
+  Case, default ports, fragments, and `www`/scheme changes had 0 violations because the parser and `prefix-1` already
+  handle them. **norm-1 wipes out all violations (0/320) and drops LR's ASR to 0**, though it costs clean recall
+  (LR −0.085, RF −0.052) and F1 (LR −0.054, RF −0.018), alongside a lower FPR (1.8% → 1.5%). Augmentation fails to
+  fix the underlying invariance violations (64/320 for LR, 63/320 for RF).
+* **Keyword dependence.** Swapping sign-in keywords for neutral synonyms breaks **every** model on every detected
+  synthetic phishing URL (100% ASR across the board), regardless of defense. On these sparse synthetic templates there
+  is little signal outside keywords, whereas on real data dropping keywords only costs 0.012–0.022 F1. Adding the
+  fictional brand token (`zentrabank`) to benign paths caused 0 false positives for baselines, but triggered 8/140 false
+  positives on augmented LR.
+* **Trade-offs.** Neither baseline RF nor LR is evaded on the structure suite, yet both defended RFs develop structural
+  evasions (8/48 for norm-1, 5/47 for augmentation) alongside lower clean recall.
+* Note that these lab numbers only measure how our models react to synthetic `.example`/`.test` mutations, not real-world
+  evasion against live campaigns.
+
+## 7. Conclusion and Future Work
+
+Using a domain-grouped, deduplicated split gives a much more realistic view than a standard random split. The Random
+Forest solidly outperforms Logistic Regression and the majority baseline (F1 0.780 vs 0.658; PR-AUC 0.809 vs 0.696), full
+URL features carry much more signal than hostnames alone, and the detector catches 18 of 29 unseen-domain OpenPhish URLs.
+Still, at a strict false-alarm budget (0.42% FPR) it misses ~60% of phishing, and purely lexical features are blind to
+phishing hosted on clean domains (like compromised sites or legitimate form builders).
+
+**Limits.**
+
+* **No time split.** PhishTank includes submission timestamps, but the Kaggle benign set has none, forcing us to split by
+  domain rather than chronologically. Performance on newer phishing campaigns may be lower than reported here.
+* **Two separate sources.** Pulling benign and phishing URLs from different collections leaves residual distributional
+  differences (like path/query frequency) that we could not strip cleanly the way we stripped `https://www.`.
+* **Small external check & non-adaptive lab.** Only 29 eligible OpenPhish URLs (with no benign side), and synthetic
+  single-step mutations rather than an adaptive attacker or poisoning tests.
+* **Shared hosting collapse.** Disabling PSL private domains puts all `*.vercel.app` or `*.blogspot.com` URLs in one
+  bucket—good for zero leakage, but it leaves us unable to evaluate generalization across tenants on free hosting.
+* High fold-to-fold variance in CV; we do not compute formal confidence intervals.
+
+**With six more months:** We would collect time-stamped benign URLs for a proper chronological split, test character
+n-gram or lightweight neural models alongside host-based features (to compare directly with Ma et al.), add probability
+calibration and adaptive search-based adversarial training, and split shared-hosting domains by tenant.
+
+## Installation
+
+Python 3.12 or higher (CI runs 3.12) and, for the web interface, Node 20.9+.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt    # pinned deps; requirements.lock has the full pip freeze
+cd frontend && npm ci && cd ..     # only needed for the Next.js UI
+pip install -r requirements-figures.txt   # only needed to regenerate the PNG plots
+```
+
+## Dataset Setup
+
+Raw URLs are excluded from the repository (see `configs/sources.json` for links and terms).
+
+* **Kaggle:** Sign in to Kaggle, download `urldata.csv`, and put it in `data/raw/kaggle/`.
+* **PhishTank:** Run `python -m ml.acquire fetch phishtank` (or place `verified_online.csv` in `data/raw/phishtank/`).
+* **OpenPhish (optional external check):** Run `python -m ml.acquire fetch openphish`. Do not commit or include it in the submission zip.
+
+## Usage and Reproducing the Results
+
+Seed is fixed at `20261204` in `configs/experiment.json`. On Windows without `make`, run the Python module commands directly.
+*[Placeholder: add total end-to-end reproduction runtime after running from a clean venv.]*
+
+```bash
+python -m ml.acquire snapshot kaggle --retrieved-at <UTC time>
+python -m ml.acquire snapshot phishtank --retrieved-at <UTC time>
+python -m ml.prepare       # label mapping, parsing, dedup, conflicts -> artifacts/datasets, artifacts/audit
+python -m ml.split         # grouped 70/15/15 split + overlap check   -> artifacts/splits
+python -m ml.audit         # render audit markdown tables
+python -m ml.baseline      # majority-class baseline
+make train-all             # LR + RF for full, host_only, no_keywords, no_entropy, no_structure (~2 min each)
+python -m ml.evaluate      # score frozen models once -> artifacts/results/results_table.md (~20 s)
+make lab                   # train defenses + run all 3 lab suites -> artifacts/lab/summary.json
+make figures               # regenerate docs/figures/*.png from saved JSONs (no raw data needed)
+```
+
+`make train-all` loops over `python -m ml.train --feature-set <name>`. Trained `.joblib` binaries (`artifacts/models/*/model.joblib`,
+~40 MB for RF) are git-ignored, while their manifests and SHA-256 hashes are committed and verified by the API at startup.
+
+To launch the web app and run tests/linters:
+
+```bash
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000     # make api
+cd frontend && npm run dev                                     # make web (http://localhost:3000)
+pytest && ruff check . && cd frontend && npm run lint && npm run typecheck
+```
+
+The API loads any model in `artifacts/models/` whose `.joblib` matches its manifest SHA-256 and marks others as
+unavailable. After editing `backend/app/schemas.py`, regenerate the OpenAPI schema and TS types with `make openapi`.
+
+Project layout: `ml/` (data prep, features, training, evaluation, defenses, lab, plotting), `backend/` (FastAPI),
+`frontend/` (Next.js), `configs/`, `fixtures/` (`.example`/`.test` synthetic data), `artifacts/` (manifests, audits,
+runs, and lab results), `tests/`, `docs/` (logs and figures), `data/` (git-ignored).
+
+## Use of AI Assistants and References
+
+We used Claude Code as a coding and drafting assistant while building PhishGuard—mainly for scaffolding the data pipeline,
+URL parser, split/audit utilities, FastAPI backend, Next.js frontend, lab runner, unit tests, and initial drafts of this
+README and the logs. All protocol decisions (prefix normalization, the 1% FPR target, domain-grouped splitting, feature
+ablations, and lab defenses) were decided, checked, and documented by us in `docs/experiment_log.md` and `docs/contribution_log.md`.
+
+**Data:**
+* Kaggle "Malicious And Benign URLs" (`siddharthkumar25`; license listed as *Unknown* on 2026-12-09, so raw data is not redistributed; collected from public sources such as PhishTank).
+* PhishTank verified online feed.
+* OpenPhish Community Feed (academic use only, not redistributed).
+
+**Papers:**
+* J. Ma, L. K. Saul, S. Savage, G. M. Voelker. *Beyond Blacklists: Learning to Detect Malicious Web Sites from Suspicious URLs.* KDD 2009.
+* D. Sahoo, C. Liu, S. C. H. Hoi. *Malicious URL Detection using Machine Learning: A Survey.* arXiv:1701.07179, 2017.
+* S. Kapoor, A. Narayanan. *Leakage and the reproducibility crisis in machine-learning-based science.* Patterns 4(9), 2023.
+
+**Tools:** scikit-learn, pandas, NumPy, `tldextract` (bundled Public Suffix List), FastAPI, Next.js, matplotlib.
+
+## License
+
+MIT License, see [LICENSE](LICENSE).

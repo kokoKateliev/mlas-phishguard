@@ -1,0 +1,185 @@
+{
+  "configuration_id": "lr-norm",
+  "family": "logistic_regression",
+  "label": "Logistic Regression (full features, norm-1 normalization defense)",
+  "version": "lr-norm@d3d5c59fc9",
+  "model_file": "model.joblib",
+  "model_sha256": "d3d5c59fc935950778cecb0e7f33d9735c9aac29c4a093dd618c216b1ed8f434",
+  "trained_at_utc": "2026-12-05T16:15:14Z",
+  "sklearn_version": "1.9.1",
+  "feature_schema_version": "fs-1",
+  "feature_set": "full",
+  "normalization": "norm-1",
+  "defense": {
+    "kind": "normalization",
+    "version": "norm-1"
+  },
+  "feature_order": [
+    "host_len",
+    "host_labels",
+    "host_subdomain_depth",
+    "host_max_label_len",
+    "host_hyphens",
+    "host_is_ip",
+    "host_explicit_port",
+    "host_punycode",
+    "path_len",
+    "path_depth",
+    "path_max_segment_len",
+    "path_has_file_ext",
+    "path_double_slash",
+    "path_at_sign",
+    "query_len",
+    "query_params",
+    "query_max_value_len",
+    "query_has_url",
+    "host_digits",
+    "host_letters",
+    "host_special",
+    "host_digit_ratio",
+    "host_special_ratio",
+    "host_upper",
+    "host_pct_encoded",
+    "host_entropy",
+    "host_keywords",
+    "path_digits",
+    "path_letters",
+    "path_special",
+    "path_digit_ratio",
+    "path_special_ratio",
+    "path_upper",
+    "path_pct_encoded",
+    "path_entropy",
+    "path_keywords",
+    "query_digits",
+    "query_letters",
+    "query_special",
+    "query_digit_ratio",
+    "query_special_ratio",
+    "query_upper",
+    "query_pct_encoded",
+    "query_entropy",
+    "query_keywords"
+  ],
+  "class_order": [
+    0,
+    1
+  ],
+  "positive_class": 1,
+  "threshold": 0.4001047663783621,
+  "threshold_rule": "max_val_f1_ties_to_higher_recall",
+  "operating_points": {
+    "max_val_f1": {
+      "threshold": 0.4001047663783621,
+      "validation": {
+        "n": 56472,
+        "confusion": {
+          "tp": 2383,
+          "fp": 1232,
+          "tn": 50602,
+          "fn": 2255
+        },
+        "accuracy": {
+          "value": 0.938253,
+          "reason": null
+        },
+        "precision": {
+          "value": 0.659198,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.513799,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.577487,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.549656,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.023768,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.899477,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.639685,
+          "reason": null
+        }
+      }
+    },
+    "val_fpr_target": {
+      "target": 0.01,
+      "threshold": 0.6615902888569243,
+      "validation": {
+        "n": 56472,
+        "confusion": {
+          "tp": 1992,
+          "fp": 517,
+          "tn": 51317,
+          "fn": 2646
+        },
+        "accuracy": {
+          "value": 0.94399,
+          "reason": null
+        },
+        "precision": {
+          "value": 0.793942,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.429495,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.557437,
+          "reason": null
+        },
+        "mcc": {
+          "value": 0.559021,
+          "reason": null
+        },
+        "fpr": {
+          "value": 0.009974,
+          "reason": null
+        },
+        "roc_auc": {
+          "value": 0.899477,
+          "reason": null
+        },
+        "average_precision": {
+          "value": 0.639685,
+          "reason": null
+        }
+      }
+    }
+  },
+  "calibrated": false,
+  "dataset_id": "ds-b7710492a262",
+  "split_id": "split-4b075a1d1ab5",
+  "seed": 20261204,
+  "config_hash": "f59801de2658",
+  "params": {
+    "C": 1
+  },
+  "class_weight": null,
+  "selection": {
+    "rule": "hyperparameters copied from lr-full (lr-full@b280309389)",
+    "params": {
+      "C": 1
+    }
+  },
+  "training": {
+    "rows": 274316,
+    "phishing": 32413,
+    "fit_seconds": 2.06,
+    "convergence_warnings": []
+  },
+  "test_partition_used": false,
+  "mock": false
+}

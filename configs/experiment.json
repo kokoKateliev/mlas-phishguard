@@ -1,0 +1,124 @@
+{
+  "_comment": "Frozen experiment settings. Only change before final evaluation and log any edits in docs/experiment_log.md.",
+  "seed": 20261204,
+  "paths": {
+    "raw_dir": "data/raw",
+    "processed_dir": "data/processed",
+    "artifacts_dir": "artifacts"
+  },
+  "sources": {
+    "kaggle": {
+      "file": "data/raw/kaggle/urldata.csv"
+    },
+    "phishtank": {
+      "file": "data/raw/phishtank/verified_online.csv"
+    },
+    "openphish": {
+      "file": "data/raw/openphish/feed.txt"
+    }
+  },
+  "parse": {
+    "max_length": 4096,
+    "missing_scheme": "infer_http"
+  },
+  "normalization": {
+    "version": "prefix-1",
+    "drop_scheme": true,
+    "strip_leading_www": true,
+    "_why": "Kaggle benign URLs almost all carry an added https scheme and www. host prefix (decision 2026-12-04). Duplicate detection uses this key now; the M2 feature extractor must apply the same rule."
+  },
+  "split": {
+    "group_by": "registrable_domain",
+    "psl_private_domains": false,
+    "n_buckets": 20,
+    "train_buckets": 14,
+    "val_buckets": 3,
+    "test_buckets": 3,
+    "cv_folds": 3
+  },
+  "evaluation": {
+    "positive_class": 1,
+    "fpr_target": 0.01,
+    "fpr_target_fallback": 0.02,
+    "fpr_fallback_if_val_benign_below": 1000,
+    "threshold_rule": "max_val_f1_ties_to_higher_recall",
+    "cv_selection": "mean_f1_at_0.5_ties_to_simpler",
+    "primary_feature_set": "full",
+    "feature_set_runs": [
+      "full",
+      "host_only",
+      "no_keywords",
+      "no_entropy",
+      "no_structure"
+    ],
+    "operating_points": [
+      "max_val_f1",
+      "val_fpr_target"
+    ],
+    "error_cases": "among test records, prefer a phishing URL missed by both models (else by either) and a benign URL flagged by both (else by either); pick the one with the smallest sha256(record_id + seed), so the choice cannot be steered by looking at examples",
+    "openphish": "positive-only recall of the frozen full-feature models at both operating points, after removing normalized-URL and group overlap with the whole benchmark"
+  },
+  "models": {
+    "lr": {
+      "C": [
+        0.1,
+        1,
+        10
+      ],
+      "solver": "lbfgs",
+      "max_iter": 2000
+    },
+    "rf": {
+      "n_estimators": [
+        200
+      ],
+      "max_depth": [
+        10,
+        null
+      ],
+      "min_samples_leaf": [
+        1,
+        5
+      ],
+      "n_jobs": -1
+    },
+    "_note": "Baseline candidate grids; no class weighting used."
+  },
+  "lab": {
+    "_why": "Offline Robustness Lab: synthetic suites only using reserved .example/.test domains; nothing is fetched.",
+    "suites_dir": "fixtures/lab",
+    "suites": [
+      "lexical-structure-v1",
+      "keyword-dependence-v1",
+      "parser-normalization-v1"
+    ],
+    "budget": {
+      "max_originals": 100,
+      "max_variants_per_original": 5
+    },
+    "deadline_seconds": 30,
+    "baseline_models": [
+      "lr-full",
+      "rf-full"
+    ],
+    "defenses": {
+      "normalization": {
+        "version": "norm-1",
+        "feature_set": "full",
+        "params_from": "baseline manifest (same family, full features)"
+      },
+      "augmentation": {
+        "feature_set": "full",
+        "source_partition": "augment",
+        "ratios": [
+          0.005,
+          0.01,
+          0.02
+        ],
+        "ratio_rule": "max validation F1 at its own max-val-F1 threshold; ties to the smaller ratio",
+        "sampling": "with replacement from all augment-partition originals and their valid variants, seeded"
+      }
+    },
+    "invariance_tolerance": 1e-09
+  }
+}
