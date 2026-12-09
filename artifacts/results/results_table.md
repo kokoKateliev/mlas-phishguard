@@ -2,7 +2,7 @@
 
 Dataset `ds-b7710492a262`, split `split-4b075a1d1ab5`, seed 20261204, features fs-1. Test partition, thresholds fixed on validation.
 
-## E1: model comparison (test)
+## Model comparison (test)
 
 | Model | Operating point | Threshold | Precision | Recall | F1 | MCC | FPR | ROC-AUC | AP | TP | FP | TN | FN |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -12,7 +12,7 @@ Dataset `ds-b7710492a262`, split `split-4b075a1d1ab5`, seed 20261204, features f
 | Random Forest (full features) | max validation F1 | 0.225 | 0.790 | 0.771 | 0.780 | 0.761 | 1.84% | 0.952 | 0.809 | 3577 | 952 | 50884 | 1061 |
 | Random Forest (full features) | validation FPR target | 0.600 | 0.896 | 0.402 | 0.555 | 0.579 | 0.42% | 0.952 | 0.809 | 1863 | 217 | 51619 | 2775 |
 
-## BE-03: host-only vs full URL at a 1% validation FPR target (test)
+## Host-only vs full URL at a 1% validation FPR target (test)
 
 | Configuration | Threshold | Validation FPR | Test FPR | Test recall | Test precision | TP | FP | TN | FN |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -21,7 +21,7 @@ Dataset `ds-b7710492a262`, split `split-4b075a1d1ab5`, seed 20261204, features f
 | rf-full | 0.600 | 1.00% | 0.42% | 0.402 | 0.896 | 1863 | 217 | 51619 | 2775 |
 | rf-host-only | 0.810 | 0.97% | 0.36% | 0.192 | 0.829 | 890 | 184 | 51652 | 3748 |
 
-## E2: feature-group ablation (test, max validation F1 threshold; Δ vs full)
+## Feature-group ablation (test, max validation F1 threshold; Δ vs full)
 
 | Configuration | F1 | ΔF1 | Recall | ΔRecall | FPR | ΔFPR | ROC-AUC | ΔROC-AUC |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -36,7 +36,7 @@ Dataset `ds-b7710492a262`, split `split-4b075a1d1ab5`, seed 20261204, features f
 | rf-no-entropy | 0.720 | -0.061 | 0.625 | -0.146 | 1.01% | -0.83 | 0.945 | -0.007 |
 | rf-no-structure | 0.650 | -0.130 | 0.550 | -0.221 | 1.27% | -0.57 | 0.938 | -0.014 |
 
-## BE-04: error cases (test, full models, max validation F1 threshold)
+## Error cases (test, full models, max validation F1 threshold)
 
 - **missed_phishing** `hxxps://www[.]formtools[.]com/f/info-1240` (record phishtank:6761829, phishtank, wrong for both model(s)): lr-full score 0.008 vs threshold 0.341 → benign; rf-full score 0.035 vs threshold 0.225 → benign. Totals (missed phishing): lr-full: 1901 of 4638; rf-full: 1061 of 4638.
 - **benign_false_alert** `hxxps://www[.]6[.]us[.]archive[.]org/stream/1913DesM…/1913cd_djvu.txt` (record kaggle:339900, kaggle, wrong for both model(s)): lr-full score 0.934 vs threshold 0.341 → phishing; rf-full score 0.385 vs threshold 0.225 → phishing. Totals (false alerts on benign): lr-full: 944 of 51836; rf-full: 952 of 51836.

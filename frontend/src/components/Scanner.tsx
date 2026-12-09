@@ -63,7 +63,7 @@ export function Scanner() {
   }, []);
 
   useEffect(() => {
-    // Initial fetch of the model list from the backend (SC-03).
+    // Load available models on mount
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadModels();
   }, [loadModels]);
@@ -74,7 +74,7 @@ export function Scanner() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (inFlight.current) return; // SC-07: no duplicate requests while submitting
+    if (inFlight.current) return; // avoid duplicate requests while submitting
     const local = validateLocally(url);
     if (local) {
       setScan({ status: "invalid", message: local });

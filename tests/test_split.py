@@ -20,7 +20,8 @@ def test_zero_overlap_on_fixtures(pipeline):
 
 def test_every_partition_has_both_classes(pipeline):
     for p in pipeline["split"]["partitions"].values():
-        assert p["benign"] > 0 and p["phishing"] > 0
+        assert p["benign"] > 0
+        assert p["phishing"] > 0
 
 
 def test_cv_folds_only_in_train(pipeline):
@@ -42,7 +43,8 @@ def test_split_is_deterministic_and_roughly_70_15_15():
     a, b = assign_partitions(df, cfg, 1), assign_partitions(df, cfg, 1)
     assert a.equals(b)
     shares = a["partition"].value_counts(normalize=True)
-    assert abs(shares["train"] - 0.70) < 0.02 and abs(shares["val"] - 0.15) < 0.02
+    assert abs(shares["train"] - 0.70) < 0.02
+    assert abs(shares["val"] - 0.15) < 0.02
     merged = df.merge(a, on="record_id")
     assert (merged.groupby("group_id")["partition"].nunique() == 1).all()
     assert assign_partitions(df, cfg, 2)["partition"].tolist() != a["partition"].tolist()

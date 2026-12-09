@@ -7,7 +7,9 @@ from ml.parse import URLRejected, parse_url
 def test_components_are_separated():
     u = parse_url("https://Login.Example.COM:8443/a/B.php?x=1&y=2#frag")
     assert (u.scheme, u.host, u.port, u.path, u.query) == ("https", "login.example.com", 8443, "/a/B.php", "x=1&y=2")
-    assert u.has_fragment and not u.is_ip and not u.scheme_inferred
+    assert u.has_fragment
+    assert not u.is_ip
+    assert not u.scheme_inferred
 
 
 def test_canonical_key_is_conservative():
@@ -21,7 +23,9 @@ def test_canonical_key_is_conservative():
 
 def test_empty_path_and_query():
     u = parse_url("http://example.com")
-    assert u.path == "" and u.query == "" and u.canonical == "http://example.com/"
+    assert u.path == ""
+    assert u.query == ""
+    assert u.canonical == "http://example.com/"
 
 
 @pytest.mark.parametrize("url,reason", [
@@ -49,7 +53,9 @@ def test_rejections(url, reason):
 
 def test_missing_scheme_policy_infers_http():
     u = parse_url("www.example.com/x", missing_scheme="infer_http")
-    assert u.scheme == "http" and u.scheme_inferred and u.host == "www.example.com"
+    assert u.scheme == "http"
+    assert u.scheme_inferred
+    assert u.host == "www.example.com"
 
 
 @pytest.mark.parametrize("host,canonical", [
@@ -63,7 +69,8 @@ def test_missing_scheme_policy_infers_http():
 ])
 def test_ip_literals_are_canonicalized(host, canonical):
     u = parse_url(f"http://{host}/login")
-    assert u.is_ip and u.host == canonical
+    assert u.is_ip
+    assert u.host == canonical
 
 
 def test_idn_host_is_punycoded():

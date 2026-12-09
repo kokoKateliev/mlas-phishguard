@@ -1,4 +1,4 @@
-"""BE-02: the saved predictions rebuild every reported count; the API serves the saved run."""
+"""Check that saved predictions rebuild every reported count and the API serves saved runs."""
 
 import pandas as pd
 
@@ -42,14 +42,17 @@ def test_comparisons_are_complete(evaluated):
 
 def test_openphish_is_positive_only(evaluated):
     op = evaluated["run"]["openphish"]
-    assert op["status"] == "measured" and op["positive_only"] is True
+    assert op["status"] == "measured"
+    assert op["positive_only"] is True
     assert op["eligible"] == op["lines"] - op["invalid"] - op["duplicates"] - op["removed_url_overlap"] - op["removed_group_overlap"]
 
 
 def test_redaction_is_defanged_and_hides_query_values():
     r = redact("https://login.bank.example/verify/abcdefghijklmnopqrstuvwxyz0123/x.php?user=alice&token=s3cret", "reject")
     assert r.startswith("hxxps://login[.]bank[.]example/")
-    assert "alice" not in r and "s3cret" not in r and "user=…" in r
+    assert "alice" not in r
+    assert "s3cret" not in r
+    assert "user=…" in r
     assert "abcdefghijklmnopqrstuvwxyz0123" not in r
 
 
@@ -64,7 +67,8 @@ def test_api_serves_saved_runs(evaluated, monkeypatch):
         runs = c.get("/api/v1/evaluations").json()["runs"]
         assert [r["run_id"] for r in runs] == [evaluated["run"]["run_id"]]
         b = c.get(f"/api/v1/evaluations/{runs[0]['run_id']}").json()
-        assert b["measured"] is True and len(b["models"]) == 10
+        assert b["measured"] is True
+        assert len(b["models"]) == 10
         assert b["models"][0]["operating_points"]["max_val_f1"]["test"]["confusion"] == \
             evaluated["run"]["models"][0]["operating_points"]["max_val_f1"]["test"]["confusion"]
         for bad in ("../etc", "run-x", "run-20261205T000000Z-eval-zzzzzz", "run-20991231T000000Z-eval-abcdef"):

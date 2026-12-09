@@ -1,7 +1,7 @@
-"""Binary classification metrics with explicit "not applicable" values.
+"""Binary classification metrics with explicit N/A handling.
 
-An undefined metric (zero denominator, single-class ground truth) is returned
-as {"value": None, "reason": "..."} and never as 0 (PRD AN-04).
+Undefined metrics (zero denominator or single-class ground truth) are returned
+as {"value": None, "reason": "..."} instead of silently falling back to 0.
 """
 
 from __future__ import annotations

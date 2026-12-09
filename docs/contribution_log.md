@@ -2,11 +2,10 @@
 
 | Date | Who | Work | Evidence |
 |---|---|---|---|
-| 2026-12-04 | Student B (AI-assisted) | M1 data pipeline: acquire, parse, prepare, grouped split, audit, majority baseline, synthetic fixtures, tests | PR "M1: repo scaffold, data pipeline, grouped split and baseline" |
-| 2026-12-04 | Student A (AI-assisted) | M1 app skeleton: FastAPI mock contract and Next.js Scanner states | same PR |
-| 2026-12-04 | Student B (AI-assisted) | M1 on real data: snapshots frozen, prefix-1 normalization, BE-01 audit, split, baseline | artifacts/audit, artifacts/splits, artifacts/runs |
-| 2026-12-04 | Student B (AI-assisted) | M2: feature schema fs-1, LR/RF training with grouped CV and validation thresholds | artifacts/models/*/manifest.json |
-| 2026-12-04 | Student A (AI-assisted) | M2: API loads hash-checked models, mock removed from the default path; Scanner shows real results | tests/test_api.py |
-| 2026-12-05 | Student B (AI-assisted) | M4: synthetic lab suites, lab runner, norm-1 and augmentation defenses, lab summary | fixtures/lab, artifacts/lab, tests/test_lab.py |
-| 2026-12-05 | Student A (AI-assisted) | M4: lab API (suites, bounded runs, 409/504), Offline Lab page, grouped model picker | backend/app/lab.py, frontend/src/components/Lab.tsx |
-| | Student A | Review the BE-01 audit and split; sign off the M1 gate | pending |
+| 2026-12-04 | Kaloyan, Oliver, Wouter (with Claude Code) | Repo setup, experiment config, synthetic dev fixtures, and initial pipeline/app skeleton | `configs/experiment.json`, `ml/synthetic.py`, `tests/conftest.py` |
+| 2026-12-04 | Kaloyan (with Claude Code) | Data acquisition, snapshot hashing, URL parser, `prefix-1` normalization decision, data audit, and domain-grouped split | `ml/acquire.py`, `ml/parse.py`, `ml/prepare.py`, `ml/split.py`, `artifacts/audit/`, `artifacts/splits/` |
+| 2026-12-04 | Oliver (with Claude Code) | Majority baseline, shared `fs-1` feature extractor, LR/RF training with grouped CV and validation thresholds | `ml/baseline.py`, `ml/features.py`, `ml/train.py`, `artifacts/models/*/manifest.json` |
+| 2026-12-04 | Wouter (with Claude Code) | FastAPI model registry & prediction API, Next.js Scanner UI, and API/feature unit tests | `backend/app/main.py`, `backend/app/models.py`, `frontend/src/components/Scanner.tsx`, `tests/test_api.py` |
+| 2026-12-05 | Kaloyan & Oliver (with Claude Code) | Frozen test evaluation, ablation runs, OpenPhish snapshot & external check, and Analytics UI | `ml/evaluate.py`, `artifacts/results/results_table.md`, `frontend/src/components/Analytics.tsx` |
+| 2026-12-05 | Oliver & Wouter (with Claude Code) | Offline robustness lab suites, `norm-1` & augmentation defenses, lab API endpoints, and Offline Lab UI | `ml/lab.py`, `ml/lab_fixtures.py`, `ml/defenses.py`, `backend/app/lab.py`, `frontend/src/components/Lab.tsx`, `tests/test_lab.py` |
+| 2026-12-05 | Kaloyan, Oliver, Wouter | Report figures, `README.md` report write-up, and cross-checking all committed numbers against artifacts | `ml/figures.py`, `docs/figures/`, `README.md`, `docs/experiment_log.md` |

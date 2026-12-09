@@ -1,27 +1,20 @@
 """Shared lexical feature extractor (schema fs-1).
 
-The scanner API and the training scripts both import `extract`, so features
-computed at inference and at training time cannot drift apart.
+Both training scripts and the FastAPI backend import `extract` from here so
+inference and training features stay identical.
 
-Definitions
------------
-* Input is a `ParsedURL` from ml.parse. Lengths count Unicode code points of
-  the strings as stored: the host is IDNA/punycode ASCII, the path and query
-  are the raw (still percent-encoded) text. Nothing is decoded.
-* Prefix normalization prefix-1 (decision 2026-12-04): the scheme is not a
-  feature, and one leading "www." is removed from the host before any host
-  feature is computed. Kaggle benign URLs almost all carry an added
-  "https://www." prefix, which would otherwise label the data by itself.
-* Every component always yields every column. An empty component gives
-  0 for counts, lengths, ratios and entropy.
-* Entropy is Shannon entropy in bits over the characters of one component.
-* Keyword indicators count occurrences of a fixed list of generic action
-  words (no brand names) in the lowercased component.
-* No feature depends on the label, the source, timestamps or anything except
-  the URL string.
+Notes:
+- Input is a `ParsedURL` from ml.parse. Lengths count code points of the stored
+  strings (IDNA ASCII host, raw percent-encoded path and query).
+- Prefix normalization (prefix-1): scheme is excluded and one leading "www." is
+  stripped before computing host features, since ~99.8% of Kaggle benign URLs
+  carry an added "https://www." prefix.
+- Empty components (like missing path or query) produce 0 for all counts,
+  ratios, and Shannon entropy.
+- Keyword features count generic account/sign-in words (no brand names).
 
-Each feature belongs to one component (host, path, query) and one group
-(structure, composition, entropy, keywords). Ablations select by these tags.
+Each feature belongs to a component (host, path, query) and a group (structure,
+composition, entropy, keywords) so ablations can drop one group at a time.
 """
 
 from __future__ import annotations
@@ -78,7 +71,8 @@ def extract(url: ParsedURL) -> dict[str, float]:
     labels = [] if url.is_ip else host.split(".")
     reg = registrable_domain(host, url.is_ip)
     sub_depth = max(0, len(labels) - len(reg.split("."))) if reg else 0
-    path, query = url.path, url.query
+    path = url.path
+    query = url.query
     segments = [p for p in path.split("/") if p]
     params = [p for p in query.split("&") if p] if query else []
     values = [p.split("=", 1)[1] if "=" in p else "" for p in params]
@@ -135,7 +129,7 @@ FEATURE_NAMES: tuple[str, ...] = (
 )
 FEATURE_TAGS: dict[str, tuple[str, str]] = {n: _tag(n) for n in FEATURE_NAMES}
 
-# Named feature sets. "full" is the primary configuration; the rest are fixed in advance for M3 (E2 / BE-03).
+# Pre-registered feature subsets for full, host-only, and single-group ablations.
 FEATURE_SETS: dict[str, tuple[str, ...]] = {
     "full": FEATURE_NAMES,
     "host_only": tuple(n for n in FEATURE_NAMES if FEATURE_TAGS[n][0] == "host"),

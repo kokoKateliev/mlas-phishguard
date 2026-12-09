@@ -2,18 +2,16 @@
 
     python -m ml.split [--config ...] [--dataset-id ds-...]
 
-Every record's group (registrable domain, canonical IP, see ml.groups) is
-assigned as a unit. Groups are dealt into `n_buckets` buckets by a seeded,
-class-balancing greedy rule (see _bucket_assign) that keeps each group whole. Buckets 0-13 form train, 14-16 validation and
-17-19 test, i.e. about 70/15/15 by rows. Inside train, the same rule
-assigns the 3 grouped CV folds used for tuning in M2.
+Each record's group (registrable domain or canonical IP via ml.groups) is
+assigned as one unit into `n_buckets` class-balanced buckets (buckets 0-13
+train, 14-16 val, 17-19 test -> ~70/15/15). The same rule assigns 3 grouped
+CV folds inside train.
 
-The split fails loudly if any canonical URL, hostname or group appears in
-more than one partition.
+Fails if any canonical URL, normalized URL, host, or group crosses partitions.
 
-Outputs
+Outputs:
     <processed_dir>/<dataset_id>/<split_id>.assignments.csv.gz  record_id, partition, cv_fold
-    <artifacts_dir>/splits/<split_id>.json                       split manifest and audit (no URLs)
+    <artifacts_dir>/splits/<split_id>.json                       split manifest and overlap checks
 """
 
 from __future__ import annotations
@@ -67,7 +65,9 @@ def _bucket_assign(y: np.ndarray, groups: np.ndarray, n: int, seed: int) -> np.n
 
 def assign_partitions(df: pd.DataFrame, split_cfg: dict, seed: int) -> pd.DataFrame:
     n = split_cfg["n_buckets"]
-    tr, va, te = split_cfg["train_buckets"], split_cfg["val_buckets"], split_cfg["test_buckets"]
+    tr = split_cfg["train_buckets"]
+    va = split_cfg["val_buckets"]
+    te = split_cfg["test_buckets"]
     if tr + va + te != n:
         raise SystemExit("train_buckets + val_buckets + test_buckets must equal n_buckets")
     n_groups = df["group_id"].nunique()

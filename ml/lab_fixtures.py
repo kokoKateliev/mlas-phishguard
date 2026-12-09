@@ -32,7 +32,8 @@ from ml.config import REPO_ROOT
 OUT = REPO_ROOT / "fixtures" / "lab"
 SEED = 20261205
 RESERVED_TLDS = ("example", "test")
-MAX_ORIGINALS, MAX_VARIANTS = 100, 5
+MAX_ORIGINALS = 100
+MAX_VARIANTS = 5
 BRAND = "zentrabank"  # fictional brand token
 WORDS = ["acme", "harbor", "maple", "orbit", "summit", "cedar", "nova", "pixel", "atlas", "river", "lumen", "quarry"]
 TOPICS = ["annual-report", "community-garden", "winter-festival", "bridge-repairs", "library-hours", "school-board"]
@@ -76,8 +77,14 @@ PARSER = [
 
 def _fill(tpl: str, rng: random.Random) -> str:
     w, w2 = rng.sample(WORDS, 2)
-    return tpl.format(w=w, w2=w2, n=rng.randint(2, 999), h="".join(rng.choice("0123456789abcdef") for _ in range(10)),
-                      t=rng.choice(RESERVED_TLDS), topic=rng.choice(TOPICS))
+    return tpl.format(
+        w=w,
+        w2=w2,
+        n=rng.randint(2, 999),
+        h="".join(rng.choice("0123456789abcdef") for _ in range(10)),
+        t=rng.choice(RESERVED_TLDS),
+        topic=rng.choice(TOPICS),
+    )
 
 
 def _with(url: str, *, host=None, path=None, query=None, scheme=None, fragment=None) -> str:
@@ -115,7 +122,7 @@ def keyword_variants(url: str, label: int) -> list[tuple[str, str, str]]:
             ("uppercase_keywords", _with(url, path=p.path.upper()), "none"),
             ("brand_token_path", _with(url, path=f"/{BRAND}" + p.path), "none"),
         ]
-    # scenario-benign controls: the professor's path cue with a fictional brand token
+    # benign controls: test adding a fictional brand token and account words to the path
     return [
         ("brand_token_path", _with(url, path=f"/{BRAND}" + p.path), "none"),
         ("brand_token_segment", _with(url, path=p.path + f"/{BRAND}-statement"), "none"),

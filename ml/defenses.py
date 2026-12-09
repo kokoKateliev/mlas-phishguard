@@ -1,20 +1,18 @@
-"""Train the two M4 defenses for LR and RF (full feature set).
+"""Train normalization and augmentation defenses for LR and RF (full feature set).
 
     python -m ml.defenses [--models lr rf] [--defenses norm aug]
 
-norm  (<family>-norm): retrain with norm-1 URL normalization applied before
-      feature extraction (ml.normalize). Hyperparameters are copied from the
-      baseline <family>-full manifest (chosen by grouped CV in M2), so the
-      only change is the normalization. The served model applies norm-1 too.
-aug   (<family>-aug): add synthetic rows built ONLY from the "augment"
-      partition of the lab suites (originals and their valid variants, with
-      their scenario labels) to the training partition. The number of added
-      rows is a ratio of the training rows, chosen from the configured list
-      by validation F1; ties go to the smaller ratio. The lab's "eval"
-      fixtures come from different template families and are never used.
+norm (<family>-norm):
+  Retrains with norm-1 URL normalization before feature extraction, reusing the
+  hyperparameters selected for <family>-full so only normalization changes.
 
-Thresholds are chosen on validation exactly as in ml.train. The test
-partition is not used here.
+aug (<family>-aug):
+  Appends synthetic URLs from the "augment" partition of the lab suites to the
+  training set. Added row count is a ratio of training size tuned on validation
+  F1 (ties favor smaller ratios). The "eval" partition uses separate template
+  families and is never touched here.
+
+Thresholds are selected on validation just like in ml.train; test is untouched.
 """
 
 from __future__ import annotations
@@ -45,7 +43,9 @@ def _baseline_estimator(cfg: dict, family: str):
 
 
 def augment_pool(cfg: dict) -> tuple[np.ndarray, np.ndarray, dict]:
-    urls, labels, per_suite = [], [], {}
+    urls = []
+    labels = []
+    per_suite = {}
     for sid in suite_ids(cfg):
         suite = load_suite(cfg, sid)
         n = 0
@@ -72,7 +72,8 @@ def train_defenses(cfg: dict, families=("lr", "rf"), defenses=("norm", "aug")) -
     fpr_target = json.loads((repo_path(cfg["paths"]["artifacts_dir"]) / "splits" / f"{sid}.json").read_text())["fpr_target"]["effective"]
     y = df["label"].to_numpy().astype(int)
     part = df["partition"].to_numpy()
-    tr, va = part == "train", part == "val"
+    tr = part == "train"
+    va = part == "val"
     cols = [FEATURE_NAMES.index(n) for n in FEATURE_SETS["full"]]
 
     for family in families:
@@ -99,7 +100,8 @@ def train_defenses(cfg: dict, families=("lr", "rf"), defenses=("norm", "aug")) -
             Xp, yp, per_suite = augment_pool(cfg)
             Xp = Xp[:, cols]
             n_tr = int(tr.sum())
-            search, best = [], None
+            search = []
+            best = None
             for ratio in sorted(dcfg["augmentation"]["ratios"]):
                 k = int(round(ratio * n_tr))
                 idx = np.random.default_rng(cfg["seed"]).integers(0, len(yp), size=k)

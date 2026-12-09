@@ -1,17 +1,16 @@
-"""Report figures, drawn only from committed artifacts (no data, no trained models needed).
+"""Report plots generated from committed artifacts (no raw data or .joblib models needed).
 
     python -m ml.figures [--out docs/figures]
 
-Reads the newest evaluation run in artifacts/runs/ and artifacts/lab/summary.json and writes four PNGs:
+Reads the latest evaluation run in artifacts/runs/ and artifacts/lab/summary.json
+and writes four PNGs:
 
     confusion_matrix.png   RF (full features) on test at both operating points
-    pr_curves.png          precision-recall curves on test, LR vs RF, with the majority-class baseline
-    ablation.png           change in test F1 when one feature group is removed
-    lab_asr.png            Offline Lab: attack success rate per suite for baseline, norm-1 and augmentation
+    pr_curves.png          test precision-recall curves, LR vs RF, with baseline
+    ablation.png           test F1 drop when removing each feature group
+    lab_asr.png            Offline Lab attack success rate across suites
 
-Needs matplotlib (requirements-figures.txt); the rest of the project does not.
-Colours: categorical slots 1-3 of the course palette check (blue, orange, aqua), validated for colour-blind separation;
-every mark also carries its value as text, so colour never carries meaning alone.
+Requires matplotlib (requirements-figures.txt).
 """
 
 from __future__ import annotations
@@ -62,7 +61,7 @@ def _save(fig, out: Path, name: str) -> Path:
     return path
 
 
-# ------------------------------------------------------------------ figures
+# Plot helpers and individual figures
 
 def confusion_matrix(run: dict, out: Path) -> Path:
     m = _model(run, "rf-full")

@@ -19,7 +19,10 @@ log = logging.getLogger("phishguard.api")
 
 class APIError(Exception):
     def __init__(self, status: int, code: str, message: str, field_errors: list[FieldError] | None = None):
-        self.status, self.code, self.message, self.field_errors = status, code, message, field_errors
+        self.status = status
+        self.code = code
+        self.message = message
+        self.field_errors = field_errors
 
 
 def _request_id(request: Request) -> str:

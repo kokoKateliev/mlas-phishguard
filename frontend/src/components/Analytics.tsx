@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api, type EvaluatedModel, type Evaluation, type EvaluationSummary, type Metric, type Metrics } from "@/api/client";
 
-// Categorical slots 1-2 (blue, orange), dark-surface steps, validated against #0f172a.
+// Chart colors for Logistic Regression and Random Forest
 const FAMILY_COLOR: Record<string, string> = { logistic_regression: "#338ced", random_forest: "#e76624" };
 const OP_LABEL: Record<string, string> = { max_val_f1: "Max validation F1", val_fpr_target: "1% validation FPR target" };
 
@@ -265,7 +265,7 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
         <PRChart models={run.models.filter((m) => m.feature_set === "full" || m.feature_set === "host_only")} />
       </Section>
 
-      <Section id="be03" title="BE-03: host-only vs full URL at the common FPR target" note={`Thresholds chosen on validation for a ${pct(run.comparisons.be03_host_vs_full.fpr_target, 0)} false-positive rate; achieved test rates shown.`}>
+      <Section id="host-vs-full" title="Host-only vs full URL at the common FPR target" note={`Thresholds chosen on validation for a ${pct(run.comparisons.be03_host_vs_full.fpr_target, 0)} false-positive rate; achieved test rates shown.`}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-800">
@@ -304,7 +304,7 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
         {run.comparisons.be03_host_vs_full.note && <Box title="Unequal alert burden" tone="info">{run.comparisons.be03_host_vs_full.note}</Box>}
       </Section>
 
-      <Section id="ablation" title="E2: feature-group ablation (test, max validation F1 threshold)" note="Each configuration was retrained with the same split, seed, search grid and threshold rule. Δ is relative to the full feature set of the same model.">
+      <Section id="ablation" title="Feature-group ablation (test, max validation F1 threshold)" note="Each configuration was retrained with the same split, seed, search grid and threshold rule. Δ is relative to the full feature set of the same model.">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
@@ -336,7 +336,7 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
         </div>
       </Section>
 
-      <Section id="errors" title="BE-04: error cases (test, full models)" note="Chosen by a fixed rule, not by browsing. URLs are redacted and defanged; they are not links.">
+      <Section id="errors" title="Error cases (test, full models)" note="Chosen deterministically by hash rather than cherry-picking. URLs are redacted and defanged; they are not links.">
         <div className="grid gap-4 md:grid-cols-2">
           {Object.entries(run.error_cases).map(([kind, c]) => (
             <div key={kind} className="space-y-2 rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm">

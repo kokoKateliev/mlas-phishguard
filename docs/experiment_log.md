@@ -1,85 +1,85 @@
 # Experiment log
 
-One entry per run or protocol decision: question, configuration, run ID, outcome, interpretation. Newest last.
+Chronological notes of our protocol choices and runs (question, setup, run ID, outcome, takeaway). Newest at the bottom.
 
-## 2026-12-04 · Protocol decisions before any data is seen
+## 2026-12-04 · Locking down protocol rules before touching real data
 
-- **Question:** Which settings must be fixed before results exist?
-- **Configuration:** `configs/experiment.json` (seed 20261204).
-  - Grouping: registrable domain from the PSL snapshot bundled with `tldextract==5.4.0`; private suffixes off; IP literals grouped by canonical address; hosts without a public suffix grouped by their last two labels.
-  - Split: whole groups dealt into 20 class-balanced buckets, 14/3/3 → train/val/test (≈70/15/15); 3 grouped CV folds inside train.
-  - BE-03 false-positive-rate target: **1%** on validation, falling back to 2% only if validation has fewer than 1,000 benign URLs. The effective value is written into the split manifest before any model is trained.
-  - Threshold rule: maximum validation F1, ties to higher recall. CV selection: mean F1 at 0.5, ties to the simpler configuration.
-  - Missing scheme in source rows: `infer_http` (the row is kept, `http://` is assumed and `scheme_inferred` is recorded). Revisit after the BE-01 audit shows how often this happens per source; if it is concentrated in one class it is a shortcut and should be reported.
-- **Outcome:** Pipeline verified on synthetic fixtures only. No measured results yet.
+- **Question:** What settings do we freeze before running anything on the real snapshots?
+- **Setup:** `configs/experiment.json` (seed `20261204`).
+  - Grouping: registrable domain via the PSL snapshot bundled in `tldextract==5.4.0` (private suffixes disabled); IP literals grouped by canonical IP; suffix-less hosts grouped by last two labels.
+  - Split: greedy class-balanced assignment of whole domain groups into 20 buckets, split 14 / 3 / 3 into train / val / test (~70/15/15), plus 3 grouped CV folds inside train.
+  - Strict operating point: **1% FPR** on validation (only falls back to 2% if validation has < 1,000 benign URLs). Written into the split manifest before any training.
+  - Threshold rule: max validation F1 (ties go to higher recall). CV model selection: mean F1 at 0.5 (ties go to simpler hyperparameters).
+  - Missing schemes in raw CSVs: `infer_http` (keep the row, assume `http://`, and flag `scheme_inferred`). We will check the data audit to make sure this doesn't leak class labels.
+- **Outcome:** Pipeline sanity-checked on synthetic dev fixtures only; no real measurements yet.
 
-## 2026-12-04 · Kaggle snapshot frozen, first look at the benign rows
+## 2026-12-04 · Kaggle snapshot frozen & prefix shortcut spotted
 
-- **Snapshot:** `urldata.csv`, 450,176 rows (345,738 benign, 104,438 malicious), SHA-256 in `artifacts/snapshots/kaggle.json`. Retrieval time recorded as the upload time to the project (17:18 UTC); the actual download may be slightly earlier.
-- **Benign rows (string checks before preparation):** 0 exact duplicates; 36 rows rejected by the parser (unsupported scheme); 111,280 hosts in 89,366 registrable-domain groups; 85.0% have a path and 13.3% a query.
-- **Source shortcut:** 99.99% of benign URLs start with `https://` and 99.8% with `https://www.`, while the Kaggle malicious rows are 6.2% `https://` and 13.0% `www.`. The prefix looks like it was added when the dataset was built, so scheme and a leading `www.` would separate the classes without saying anything about phishing. Handling to be decided before M2 features are fixed.
-- **Pending:** the PhishTank snapshot, so the full BE-01 audit, split and baseline have not run yet.
+- **Snapshot:** `urldata.csv`, 450,176 rows (345,738 benign, 104,438 malicious), SHA-256 in `artifacts/snapshots/kaggle.json`. Recorded retrieval time as 17:18 UTC when we added it to the project.
+- **Benign rows (pre-prep check):** 0 exact duplicates; 36 rows rejected by parser (unsupported scheme); 111,280 unique hosts across 89,366 registrable-domain groups; 85.0% have a path and 13.3% have a query.
+- **Source shortcut found:** 99.99% of benign URLs start with `https://` and 99.8% with `https://www.`, while the Kaggle malicious rows are only 6.2% `https://` and 13.0% `www.`. Looks like `https://www.` was prepended when the benign list was compiled, which would make classifying trivial without learning anything about phishing. We need to handle this before locking features.
+- **Next:** Grab the PhishTank snapshot so we can run the full audit, split, and majority baseline.
 
-## 2026-12-04 · Decision: prefix normalization (prefix-1)
+## 2026-12-04 · Decision: prefix normalization (`prefix-1`)
 
-- **Question:** How do we handle the Kaggle `https://www.` prefix?
-- **Decision (Koko):** normalize it for every source. The scheme and one leading `www.` are ignored by duplicate detection now and by the feature extractor from M2 (`configs/experiment.json` → `normalization`). The report will state the shortcut and may show a scheme-included diagnostic.
+- **Question:** How should we deal with the Kaggle `https://www.` prefix?
+- **Decision (Kaloyan):** Strip scheme and a single leading `www.` across all sources—both for duplicate keys now and inside the feature extractor (`configs/experiment.json` → `normalization`). We will explicitly document this shortcut in the report.
 
-## 2026-12-04 · BE-01 audit, frozen split and majority baseline
+## 2026-12-04 · Data audit, frozen split, and majority baseline
 
-- **Inputs:** Kaggle `urldata.csv` (sha256 `e40f2383fb35…`), PhishTank `verified_online.csv` (sha256 `caa13a8dd380…`, 42,208 verified rows submitted 2013-05-28 to 2026-12-04; retrieval time recorded as the upload time, 17:24 UTC).
-- **Dataset `ds-b7710492a262`:** 387,262 retained of 492,384 raw rows: 345,573 benign and 41,689 phishing (10.8%), in 94,411 groups, 91 of which hold both classes. 104,438 Kaggle "malicious" rows are excluded by design. 586 prefix-normalized duplicate keys, 352 of them differing only by prefix; 2 cross-source label conflicts quarantined (4 rows). Tables: `artifacts/audit/ds-b7710492a262.md`.
-- **Shortcut check:** `www.` host is 99.8% of benign vs 4.3% of phishing, flagged and removed by prefix-1. HTTPS is 100% vs 95.8%, which is under the 20-point flag but also removed. Path (85.1% vs 73.6%) and query (13.3% vs 18.0%) remain as real differences between the sources and are reported.
-- **Split `split-4b075a1d1ab5`:** train 274,316 / val 56,472 / test 56,474 (70.8 / 14.6 / 14.6%), phishing 11.8% / 8.2% / 8.2% of each. Zero overlap in canonical URLs, normalized URLs, hosts and groups. The 3 CV folds each hold about 915 phishing groups, so grouped CV is usable. The largest group is 4.7% of train. The effective BE-03 FPR target is **1%** (51,834 benign URLs in validation).
-- **Baseline `run-20261204T172732Z-baseline-092395`:** majority class = benign. On test: accuracy 0.918, recall 0, FPR 0, precision/F1/MCC N/A (no positive predictions), ROC-AUC 0.5, AP 0.082. Any model has to beat this, and accuracy alone says nothing here.
-- **Interpretation:** the phishing class is concentrated: 15,708 hosts but only 5,117 registrable domains, with one group (hashed `g-d4c9d90273`) holding 4,930 phishing rows. Grouping keeps such shared hosts out of the held-out sets but makes the per-group phishing count small, which the M2 tuning has to respect.
+- **Inputs:** Kaggle `urldata.csv` (`e40f2383fb35…`), PhishTank `verified_online.csv` (`caa13a8dd380…`, 42,208 verified URLs submitted 2013-05-28 to 2026-12-04; retrieval time logged at 17:24 UTC).
+- **Dataset `ds-b7710492a262`:** Kept 387,262 of 492,384 raw rows: 345,573 benign and 41,689 phishing (10.8%), across 94,411 groups (91 groups contain both classes). Excluded 104,438 Kaggle "malicious" rows by design. Found 586 prefix-normalized duplicate keys (352 differing only by prefix) and quarantined 2 cross-source label conflicts (4 rows). Full breakdown in `artifacts/audit/ds-b7710492a262.md`.
+- **Shortcut check:** `www.` host appeared in 99.8% of benign vs 4.3% of phishing—flagged and removed by `prefix-1`. HTTPS was 100% vs 95.8%, also removed. Path presence (85.1% vs 73.6%) and query presence (13.3% vs 18.0%) remain as real differences between the two datasets and will be reported.
+- **Split `split-4b075a1d1ab5`:** train 274,316 / val 56,472 / test 56,474 (70.8 / 14.6 / 14.6%), phishing share 11.8% / 8.2% / 8.2%. Zero overlap across canonical URLs, normalized URLs, hosts, and domain groups. Each of the 3 CV folds has ~915 phishing groups. Largest single group is 4.7% of train. Effective FPR target is **1%** (51,834 benign URLs in validation).
+- **Baseline `run-20261204T172732Z-baseline-092395`:** Majority class = benign. On test: accuracy 0.918, recall 0, FPR 0, precision/F1/MCC N/A, ROC-AUC 0.5, AP 0.082. Confirms why accuracy alone is useless here.
+- **Takeaway:** Phishing URLs are heavily clustered—15,708 hosts across just 5,117 registrable domains, with one group (`g-d4c9d90273`) containing 4,930 phishing rows. Grouping keeps shared hosts from leaking into val/test, though it makes CV fold difficulty uneven.
 
-## 2026-12-04 · M2: LR and RF on the frozen split (validation only)
+## 2026-12-04 · Training LR and RF on the frozen split (validation only)
 
-- **Question:** Which candidate does grouped CV choose for each family, and what threshold does validation give?
-- **Configuration:** features fs-1 (45 columns, prefix-1), `configs/experiment.json` → `models`, seed 20261204, split `split-4b075a1d1ab5`. No class weighting. Test partition untouched.
-- **LR:** CV F1 at 0.5 was 0.539 / 0.540 / 0.540 for C = 0.1 / 1 / 10; **C = 1** chosen (tied with 10, simpler). No convergence warnings. Validation at the F1 threshold 0.341: precision 0.626, recall 0.547, F1 0.584, FPR 2.9%, MCC 0.551, ROC-AUC 0.899, AP 0.645. At the 1% FPR point (threshold 0.664): recall 0.433, FPR 0.99%.
-- **RF:** CV F1 0.411 / 0.427 / 0.618 / 0.744 for (depth 10, leaf 5) / (10, 1) / (None, 5) / (None, 1); **unlimited depth, leaf 1** chosen. Validation at the F1 threshold 0.225: precision 0.654, recall 0.759, F1 0.703, FPR 3.6%, MCC 0.676, ROC-AUC 0.931, AP 0.666. At the 1% FPR point (threshold 0.600): recall 0.339, FPR 1.0%.
-- **Observation:** fold-to-fold spread is large (LR fold F1 0.61 / 0.21 / 0.81). The folds keep whole domain groups, and phishing is concentrated in a few large groups, so which groups land in a fold changes the difficulty a lot. This is reported as descriptive spread, not a confidence interval.
-- **Interpretation (provisional):** RF ranks better (ROC-AUC 0.93 vs 0.90) and finds more phishing at its F1 threshold, but at the 1% FPR target LR keeps more recall (0.43 vs 0.34). Both are far above the majority baseline (recall 0). Final claims wait for the single test evaluation in M3.
+- **Question:** Which hyperparameters win grouped CV for each family, and what validation thresholds do we get?
+- **Setup:** Features `fs-1` (45 features, `prefix-1`), `configs/experiment.json` → `models`, seed `20261204`, split `split-4b075a1d1ab5`. No class weighting. Test split untouched.
+- **LR:** CV F1 at 0.5 was 0.539 / 0.540 / 0.540 for `C` = 0.1 / 1 / 10 → picked **`C = 1`** (tied with 10, simpler). Clean convergence. Validation at max-F1 threshold (0.341): precision 0.626, recall 0.547, F1 0.584, FPR 2.9%, MCC 0.551, ROC-AUC 0.899, AP 0.645. At the 1% FPR target (threshold 0.664): recall 0.433, FPR 0.99%.
+- **RF:** CV F1 was 0.411 / 0.427 / 0.618 / 0.744 for `(10, 5)` / `(10, 1)` / `(None, 5)` / `(None, 1)` → picked **unlimited depth, `min_samples_leaf=1`**. Validation at max-F1 threshold (0.225): precision 0.654, recall 0.759, F1 0.703, FPR 3.6%, MCC 0.676, ROC-AUC 0.931, AP 0.666. At the 1% FPR target (threshold 0.600): recall 0.339, FPR 1.0%.
+- **Note:** Fold-to-fold variance is huge (LR fold F1s: 0.61 / 0.21 / 0.81) because whole domain groups stay together and a few massive groups dominate phishing counts.
+- **Takeaway (provisional):** RF ranks better overall (ROC-AUC 0.93 vs 0.90) and gets higher F1, though LR actually retains slightly higher recall at the strict 1% FPR cutoff on validation (0.43 vs 0.34). Final numbers wait for the one-shot test evaluation.
 
-## 2026-12-05 · M3 protocol, fixed before the test partition is scored
+## 2026-12-05 · Final evaluation protocol locked before scoring test
 
-- **Feature-set runs (E1/E2/BE-03), each for LR and RF with the same split, seed, candidate grid and threshold rule:** `full`, `host_only`, `no_keywords`, `no_entropy`, `no_structure` (10 configurations). The list is in `configs/experiment.json` → `evaluation.feature_set_runs` and is not changed after test results are seen.
-- **Operating points:** maximum validation F1 (primary) and the 1% validation FPR target (BE-03). Both thresholds come from validation only.
-- **BE-04 error cases:** chosen by a fixed rule (smallest `sha256(record_id + seed)` among the eligible errors), not by browsing examples.
-- **OpenPhish:** positive-only recall of the frozen full models after removing any normalized URL or domain group that also appears anywhere in the benchmark.
+- **Feature sets (both LR and RF, same split, seed, grid, and threshold rules):** `full`, `host_only`, `no_keywords`, `no_entropy`, `no_structure` (10 runs total, listed in `configs/experiment.json` → `evaluation.feature_set_runs`).
+- **Operating points:** max validation F1 (primary) and 1% validation FPR target—both derived strictly from validation.
+- **Error examples:** Deterministic selection using smallest `sha256(record_id + seed)` among eligible test errors so we can't cherry-pick.
+- **OpenPhish:** Positive-only recall on the frozen `full` models after filtering out any normalized URL or domain group present anywhere in the main benchmark.
 
-## 2026-12-05 · M3: frozen test evaluation `run-20261205T001120Z-eval-8d63a6`
+## 2026-12-05 · Frozen test evaluation `run-20261205T001120Z-eval-8d63a6`
 
-All 10 pre-registered configurations were scored once. Full tables: `artifacts/results/results_table.md`.
+Scored all 10 pre-registered configs once. Full tables are in `artifacts/results/results_table.md`.
 
-- **E1 (test, max validation F1 threshold):** RF reaches precision 0.790, recall 0.771, F1 0.780, MCC 0.761, FPR 1.84%, ROC-AUC 0.952, AP 0.809. LR reaches 0.744 / 0.590 / 0.658 / 0.636, FPR 1.82%, ROC-AUC 0.907, AP 0.696. The majority baseline has recall 0 (AP 0.082 = prevalence). On test the thresholds give lower FPRs than on validation (1.8% vs 2.9 to 3.6%).
-- **BE-03 (1% validation FPR target):** the achieved test FPRs are 0.27 to 0.42%, well under target and within 0.5 points of each other, so the comparison is at a similar alert burden. Full URL beats host-only for both models: LR recall 0.372 vs 0.257, RF 0.402 vs 0.192. At this strict operating point RF keeps only 0.40 recall, so about 60% of phishing is missed at a 1-in-240 false-alert rate.
-- **E2 ablations (ΔF1 vs full):** host-only is the largest drop (LR −0.239, RF −0.265), so path and query carry real signal. Removing structure hurts RF most (−0.130); RF without entropy loses 0.061. Removing keywords costs little (LR −0.022, RF −0.012). The fixed list contained no brand names, so a keyword shortcut cannot be the main driver. LR barely changes when any single group is removed, which fits correlated features.
-- **BE-04 (fixed selection rule):** missed phishing `hxxps://www[.]formtools[.]com/f/info-1240` (PhishTank 6761829; LR 0.008, RF 0.035): a form-builder page on a legitimate domain, with nothing suspicious in the string. False alert on `hxxps://www[.]6[.]us[.]archive[.]org/stream/1913DesM…/1913cd_djvu.txt` (Kaggle 339900; LR 0.934, RF 0.385): a long, digit-heavy path with a file extension, the kind of structure phishing URLs often have. Totals: LR misses 1,901 / 4,638 and false-alarms 944 / 51,836; RF 1,061 / 4,638 and 952 / 51,836.
-- **OpenPhish:** not run. The feed could not be reached from the build environment; the external check needs a snapshot taken on a student machine (`python -m ml.acquire fetch openphish`).
+- **Model comparison (test, max val F1 threshold):** RF hits precision 0.790, recall 0.771, F1 0.780, MCC 0.761, FPR 1.84%, ROC-AUC 0.952, AP 0.809. LR hits 0.744 / 0.590 / 0.658 / 0.636, FPR 1.82%, ROC-AUC 0.907, AP 0.696. Majority baseline sits at recall 0 and AP 0.082. Test FPRs came out lower than validation (1.8% vs 2.9–3.6%).
+- **Host-only vs full at 1% val FPR target:** Achieved test FPRs are 0.27% to 0.42% (within 0.5 pp of each other, so alert rates are fairly comparable). Full URL beats host-only for both families: LR recall 0.372 vs 0.257, RF 0.402 vs 0.192. Even with full features, RF misses ~60% of phishing at ~1 false alarm per 240 benign links.
+- **Ablations (ΔF1 vs `full`):** Dropping path and query (`host_only`) hurts most (LR −0.239, RF −0.265). Dropping structure hurts RF next (−0.130), then entropy (−0.061). Dropping generic keywords barely affects either model (LR −0.022, RF −0.012), confirming the models aren't just leaning on keyword lists.
+- **Error cases (deterministic rule):** Missed phishing `hxxps://www[.]formtools[.]com/f/info-1240` (`phishtank:6761829`; LR 0.008, RF 0.035)—a phishing form on a clean form-builder domain with zero lexical red flags. False positive `hxxps://www[.]6[.]us[.]archive[.]org/stream/1913DesM…/1913cd_djvu.txt` (`kaggle:339900`; LR 0.934, RF 0.385)—a long digit-heavy path with a file extension. Totals at F1 threshold: LR misses 1,901 / 4,638 with 944 / 51,836 false alarms; RF misses 1,061 / 4,638 with 952 / 51,836 false alarms.
+- **OpenPhish:** Skipped in this run because the build environment couldn't reach OpenPhish directly; will fetch on a local machine.
 
 ## 2026-12-05 · OpenPhish external check (positive-only)
 
-- **Snapshot:** `feed.txt` from Koko, 300 URLs, sha256 in `artifacts/snapshots/openphish.json`, retrieval time recorded as the upload time (16:05 UTC). The file is git-ignored and never packaged.
-- **Re-run:** `make evaluate` was re-run with the same frozen models and thresholds, so the benchmark numbers are identical. The earlier run without OpenPhish was replaced by `run-20261205T160639Z-eval-8d63a6`.
-- **Eligibility (pre-registered rule):** 2 duplicates and 0 benchmark-URL overlaps. **269 of 298 share a domain group with the benchmark**, almost all on shared hosting (e.g. `*.vercel.app`, `*.pages.dev`), which forms one large group because PSL private suffixes are off. That leaves **29 eligible** unseen-domain phishing URLs.
-- **Result (29 eligible):** RF detects 18 at the F1 threshold and 12 at the 1% FPR threshold. LR detects 13 and 11. With n = 29 this is a weak, noisy check.
-- **Diagnostic, separately labelled:** on the 269 group-overlapping URLs, RF detects 236 and LR 149 at the F1 threshold. Their hosting groups were seen in training, so this is not an unseen-domain result and must not be read as one.
+- **Snapshot:** `feed.txt` fetched by Kaloyan, 300 URLs, SHA-256 saved in `artifacts/snapshots/openphish.json` (16:05 UTC). Raw feed stays git-ignored and out of the submission zip.
+- **Re-run:** Re-ran `make evaluate` with the exact same frozen models and thresholds (run `run-20261205T160639Z-eval-8d63a6`); all benchmark numbers stayed identical.
+- **Eligibility:** 2 duplicates, 0 direct URL overlaps, and **269 of 298 shared a domain group with the benchmark** (mostly shared hosting like `*.vercel.app` and `*.pages.dev` because private PSL suffixes are off). That left **29 unseen-domain phishing URLs**.
+- **Result (29 eligible):** RF catches 18 at max-F1 threshold and 12 at 1% FPR threshold; LR catches 13 and 11. Too small (`n=29`, positive-only) to draw strong conclusions, just a useful check.
+- **Diagnostic on the 269 group-overlapping URLs:** RF catches 236 and LR catches 149 at max-F1 threshold—kept strictly separate since their hosting domains were already in train.
 
-## 2026-12-05 · M4 protocol (set in `configs/experiment.json` → `lab` before the defenses were trained)
+## 2026-12-05 · Robustness lab protocol (`configs/experiment.json` → `lab`)
 
-- **Suites** (`make lab-fixtures`, seed 20261205): `lexical-structure-v1`, `keyword-dependence-v1`, `parser-normalization-v1` in `fixtures/lab/`. Only reserved `.example`/`.test` hosts; the brand token `zentrabank` is fictional. Template families are split into an **eval** partition (what the lab measures: 84 / 84 / 64 originals × 5 variants) and an **augment** partition (only the augmentation defense trains on it). No family is in both.
-- **Budget and deadline:** ≤100 originals × 5 variants, rejected before any model call; 30 s deadline checked per batch of 10 originals; an incomplete run is saved, marked, and excluded from comparisons.
-- **Metrics:** flip rate, score change, simulated ASR (eligible = scenario-phishing originals the model detects; success = at least one valid variant below threshold), invariance violations for variants declared `same_score`, false positives on scenario-negative controls, and query count.
-- **Defenses (LR and RF, full features):** `norm-1` normalization (decode percent-encoded unreserved characters once, collapse `//`, drop a trailing `/`; same hyperparameters as the baseline) and augmentation (augment-partition rows added at 0.5% / 1% / 2% of training rows, ratio chosen by validation F1). Thresholds are chosen on validation as before.
+- **Suites (`make lab-fixtures`, seed `20261205`):** `lexical-structure-v1`, `keyword-dependence-v1`, `parser-normalization-v1` in `fixtures/lab/`. All hosts are `.example`/`.test` with fictional brand token `zentrabank`. Template families are partitioned into `eval` (84 / 84 / 64 originals × 5 variants) and `augment` (used solely to train augmentation defenses) with zero family overlap.
+- **Guardrails:** Budget capped at ≤100 originals × 5 variants (checked before scoring) and a 30 s deadline checked every 10 originals; timed-out runs save as incomplete and cannot be compared.
+- **Metrics:** Flip rate, score delta stats, simulated ASR (fraction of detected scenario-phishing originals evaded by at least one valid variant), invariance violations on `same_score` variants, false positives on benign controls, and query count.
+- **Defenses (LR & RF, full features):** `norm-1` (single-pass decode of unreserved percent-encodings, collapse `//`, strip trailing `/`; same hyperparameters as baseline) and augmentation (adding `augment`-partition samples at 0.5%, 1%, or 2% of training size, picked by validation F1).
 
-## 2026-12-05 · M4 results (`artifacts/lab/summary.json`)
+## 2026-12-05 · Robustness lab results (`artifacts/lab/summary.json`)
 
-- **Defense selection:** augmentation chose 0.5% for LR and 2% for RF (validation F1 0.584 and 0.704; the three ratios were within 0.006 of each other).
-- **Clean test cost (real data, F1 threshold):** norm-1 lowers F1 for both models (LR 0.658 → 0.604, RF 0.780 → 0.762) with a lower FPR (1.8% → 1.5%) and lower recall (LR 0.590 → 0.505, RF 0.771 → 0.719). Augmentation leaves clean performance almost unchanged (LR F1 0.656, RF 0.776).
-- **Measured finding (parser-normalization-v1):** the baseline models break invariance on percent-encoded unreserved characters: every one of the 64 such variants changed the LR score and 62 changed the RF score, and for LR this flipped half of the detected scenario-phishing originals to benign (simulated ASR 16 / 32). Case, default port, fragment and `www`/scheme changes caused no violations, because the parser and prefix-1 already remove them. **norm-1 removes all violations (0 / 320 for both models) and the LR ASR drops to 0**, at the clean-test cost above. Augmentation does not fix it (64 / 320 violations for LR).
-- **keyword-dependence-v1:** replacing the sign-in words with neutral synonyms evades both baseline models on every detected scenario-phishing URL (ASR 56 / 56), and neither defense changes that (ASR 100% for all six models). The synthetic URLs carry little signal besides the keywords, so this shows the models lean on keywords when little else is present; the E2 ablation showed the keywords matter little on the real data. The brand token in benign paths caused no false positives for the baseline models (0 / 140).
-- **lexical-structure-v1:** no baseline evasions; RF flips 3.8% of variants (mostly added subdomains) and flags 13 / 180 control variants.
-- These are synthetic offline results about these models and these generated URLs, not evidence about real attacks.
+- **Augmentation selection:** Picked 0.5% for LR and 2% for RF (val F1 0.584 and 0.704; all three ratios were within 0.006 of each other).
+- **Clean test impact (real data, F1 threshold):** `norm-1` drops clean F1 for both models (LR 0.658 → 0.604, RF 0.780 → 0.762) and recall (LR 0.590 → 0.505, RF 0.771 → 0.719), while bringing FPR down slightly (1.8% → 1.5%). Augmentation barely touches clean F1 (LR 0.656, RF 0.776).
+- **Encoding invariance (`parser-normalization-v1`):** Percent-encoding a single unreserved character altered all 64 LR scores and 62/64 RF scores, flipping half of LR's detected positives (16/32 ASR). Case, default port, fragment, and `www`/scheme had zero violations since parsing + `prefix-1` already normalize them. **`norm-1` eliminates all violations (0/320) and drops LR ASR to 0**, whereas augmentation still leaves 64/320 violations on LR and 63/320 on RF.
+- **Keyword swap (`keyword-dependence-v1`):** Swapping sign-in keywords for neutral synonyms evades all six models on 100% of detected synthetic phishing URLs (56/56 for baselines). That makes sense given how sparse the synthetic templates are compared to real URLs (where dropping keywords only cost 0.012–0.022 F1). Adding `zentrabank` to benign paths caused 0 FPs on baselines, though augmented LR flagged 8/140.
+- **Structure (`lexical-structure-v1`):** Baselines had 0 evasions, while the defended RFs picked up some evasions (8/48 `norm-1`, 5/47 augmentation) and 13/180 control FPs on RF.
+- Reminder: these are synthetic offline sensitivity tests, not real-world evasion guarantees.
