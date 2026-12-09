@@ -11,7 +11,9 @@ Common Crawl sampling (fixed in configs/experiment-trusted.json, "trusted"):
   rows; then a seeded random sample of `cc_per_domain` distinct URLs.
 * Only the index is read. No page is fetched, and no sampled URL is visited.
 * Requests are spaced by `cc_delay_seconds`; 429/5xx responses are retried
-  with backoff. Progress is appended to urls.csv.partial, so an interrupted
+  with backoff. A domain whose query keeps failing (the index times out on
+  very large sites) is retried with smaller limits (cc_fetch, then 300, then
+  100); if all fail it is skipped and listed in the snapshot. Progress is appended to urls.csv.partial, so an interrupted
   run continues where it stopped. The finished file is renamed to urls.csv.
 """
 
@@ -91,6 +93,19 @@ def sample_urls(rows: list[dict], k: int, seed: int, domain: str) -> list[dict]:
     return rng.sample(uniq, min(k, len(uniq)))
 
 
+FALLBACK_LIMITS = (300, 100)
+
+
+def query_with_fallback(api: str, domain: str, limit: int, sleep=time.sleep) -> list[dict] | None:
+    """cdx_query with smaller limits after repeated failures; None if the domain has to be skipped."""
+    for lim in (limit, *[x for x in FALLBACK_LIMITS if x < limit]):
+        try:
+            return cdx_query(api, domain, lim, retries=3, sleep=sleep)
+        except RuntimeError:
+            continue
+    return None
+
+
 def fetch_commoncrawl(tranco_csv: Path, dest: Path, *, domains: int, per_domain: int, fetch_limit: int,
                       delay: float, seed: int, crawl: str = "latest", log=print, sleep=time.sleep) -> dict:
     if crawl == "latest":
@@ -116,6 +131,9 @@ def fetch_commoncrawl(tranco_csv: Path, dest: Path, *, domains: int, per_domain:
     done = set(done_file.read_text(encoding="utf-8").split()) if done_file.exists() else set()
     new = not partial.exists()
     empty = 0
+    skipped_file = partial.with_name(partial.name + ".skipped")
+    if not partial.exists():
+        skipped_file.unlink(missing_ok=True)
     with open(partial, "a", newline="", encoding="utf-8") as out, open(done_file, "a", encoding="utf-8") as dlog:
         w = csv.DictWriter(out, fieldnames=CC_COLUMNS)
         if new:
@@ -123,7 +141,11 @@ def fetch_commoncrawl(tranco_csv: Path, dest: Path, *, domains: int, per_domain:
         for i, (rank, dom) in enumerate(ranked, 1):
             if dom in done:
                 continue
-            rows = cdx_query(api, dom, fetch_limit, sleep=sleep)
+            rows = query_with_fallback(api, dom, fetch_limit, sleep=sleep)
+            if rows is None:
+                with open(skipped_file, "a", encoding="utf-8") as sk:
+                    sk.write(dom + "\n")
+                rows = []
             picked = sample_urls(rows, per_domain, seed, dom)
             empty += not picked
             for r in picked:
@@ -135,7 +157,10 @@ def fetch_commoncrawl(tranco_csv: Path, dest: Path, *, domains: int, per_domain:
             if i % 50 == 0:
                 log(f"  {i}/{len(ranked)} domains")
             sleep(delay)
+    skipped = skipped_file.read_text(encoding="utf-8").split() if skipped_file.exists() else []
     partial.replace(dest)
     done_file.unlink(missing_ok=True)
-    return {"crawl_id": crawl_id, "cdx_api": api, "domains": len(ranked), "per_domain": per_domain,
+    skipped_file.unlink(missing_ok=True)
+    return {"domains_skipped_index_errors": len(skipped), "skipped_domains": skipped,
+            "crawl_id": crawl_id, "cdx_api": api, "domains": len(ranked), "per_domain": per_domain,
             "fetch_limit": fetch_limit, "seed": seed, "domains_without_urls_this_run": empty}

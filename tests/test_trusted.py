@@ -46,26 +46,29 @@ def test_commoncrawl_sampling_is_seeded_and_resumable(tmp_path):
     tranco.write_text("1,a.example\n2,b.example\n3,c.example\n")
     calls = []
 
-    def fake_query(api, dom, limit, sleep=None):
+    def fake_query(api, dom, limit, retries=5, sleep=None):
         calls.append(dom)
         if dom == "b.example" and calls.count(dom) == 1:
-            raise RuntimeError("index down")
+            raise ValueError("unexpected")  # not an index error: the run stops and can be resumed
+        if dom == "c.example":
+            raise RuntimeError("index keeps timing out")
         return [{"url": f"https://{dom}/p/{i}", "timestamp": "20261101000000"} for i in range(20)] + [{"url": "ftp://x"}]
 
     tf.cdx_query, orig = fake_query, tf.cdx_query
     try:
         dest = tmp_path / "urls.csv"
-        kw = dict(domains=3, per_domain=4, fetch_limit=100, delay=0, seed=7, crawl="CC-MAIN-TEST", log=lambda *_: None,
+        kw = dict(domains=3, per_domain=4, fetch_limit=1000, delay=0, seed=7, crawl="CC-MAIN-TEST", log=lambda *_: None,
                   sleep=lambda *_: None)
-        with pytest.raises(RuntimeError):
+        with pytest.raises(ValueError):
             tf.fetch_commoncrawl(tranco, dest, **kw)
         assert not dest.exists()
         info = tf.fetch_commoncrawl(tranco, dest, **kw)  # resumes: a.example is not queried again
     finally:
         tf.cdx_query = orig
-    assert calls == ["a.example", "b.example", "b.example", "c.example"]
+    assert calls == ["a.example", "b.example", "b.example", "c.example", "c.example", "c.example"]  # limits 1000, 300, 100
     rows = list(csv.DictReader(dest.open()))
-    assert len(rows) == 12 and {r["crawl_id"] for r in rows} == {"CC-MAIN-TEST"}
+    assert info["skipped_domains"] == ["c.example"]
+    assert len(rows) == 8 and {r["crawl_id"] for r in rows} == {"CC-MAIN-TEST"}
     assert all(r["url"].startswith("https://") for r in rows)
     assert info["crawl_id"] == "CC-MAIN-TEST"
     assert tf.sample_urls([{"url": f"https://a/{i}"} for i in range(50)], 5, 7, "a") == \
