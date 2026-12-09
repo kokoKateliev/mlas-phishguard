@@ -2131,6 +2131,7 @@
               "unwrapped",
               "tracking",
               "trusted",
+              "host_only",
               "invalid"
             ],
             "title": "Policy",

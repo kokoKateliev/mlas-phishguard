@@ -110,12 +110,38 @@ def test_inbox_reports_policy_and_raw(api_client, tmp_path, monkeypatch):
     assert kinds == {"tracking", "unwrapped", "trusted"}
     assert e["links_not_assessed"] == 2 and e["links_scored"] == 1
     assert all(lnk["raw_score"] is not None for lnk in e["links"])
-    assert body["policy"] == "email-2" and body["threshold"] == body["threshold_raw"]
+    assert body["policy"] == "email-2" and body["threshold"] >= body["threshold_raw"]
     assert api_client.get("/api/v1/inbox/trusted").json()["domains"] == ["trusted.example"]
 
 
+def test_opaque_tokens_and_verified_sender_use_host_only():
+    from ml.email_links import parse_email
+    from ml.email_policy import decide, opaque_token
+    from ml.parse import parse_url
+
+    tok = "https://shop.example/e/" + "aB3_" * 15
+    assert opaque_token(parse_url(tok)) and not opaque_token(parse_url("https://shop.example/blog/how-to-choose-shoes"))
+    d = decide(parse_url(tok), set())
+    assert d.kind == "host_only" and d.host_only
+    assert decide(parse_url("https://news.shop.example/a/b"), set(), "shop.example").kind == "host_only"
+    assert decide(parse_url("https://other.example/a/b"), set(), "shop.example").kind == "scored"
+
+    m = EmailMessage()
+    m["Authentication-Results"] = "mx.google.com; dkim=pass header.i=@shop.example header.s=s1; spf=pass"
+    m["Authentication-Results"] = "forged; dkim=pass header.i=@evil.example"
+    m["From"], m["Subject"] = "Shop <news@mail.shop.example>", "hi"
+    m.set_content("x")
+    e = parse_email(bytes(m))
+    assert e.verified_sender_domain == "shop.example" and e.dkim_pass_domains == {"shop.example"}
+    m2 = EmailMessage()
+    m2["Authentication-Results"] = "mx.google.com; dkim=pass header.i=@other.example"
+    m2["From"] = "x@shop.example"
+    m2.set_content("x")
+    assert parse_email(bytes(m2)).verified_sender_domain is None  # DKIM domain does not match From
+
+
 def test_hosting_domains_are_scored_not_skipped():
-    # websites hosted on these can be phishing, so they must reach the model
+    # websites hosted on these can be phishing, so they must not be skipped as tracking links
     from ml.email_policy import decide
     from ml.parse import parse_url
 

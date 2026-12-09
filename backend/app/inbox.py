@@ -19,6 +19,7 @@ import os
 import re
 from pathlib import Path
 
+from backend.app import models as registry_mod
 from backend.app.models import ServedModel
 from backend.app.schemas import InboxAttachment, InboxEmailIn, InboxEmailResult, InboxLink
 from ml.config import REPO_ROOT
@@ -80,7 +81,16 @@ def unreadable(filename: str) -> InboxEmailResult:
 
 
 def policy_threshold(model: ServedModel) -> float:
-    return model.threshold
+    return model.threshold_low_fpr if model.threshold_low_fpr is not None else model.threshold
+
+
+def host_model(model: ServedModel) -> ServedModel:
+    """The host-only model of the same family (lr/rf), or the model itself if none is available."""
+    cid = model.configuration_id.split("-", 1)[0] + "-host-only"
+    m = registry_mod.registry.get(cid)
+    if model.mock or m is None or registry_mod.unavailable_reason(m) is not None:
+        return model
+    return m
 
 
 def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None = None) -> InboxEmailResult:
@@ -91,8 +101,10 @@ def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None 
         return unreadable(item.filename)
     trusted = set(trusted_domains()) if trusted is None else trusted
     t_policy = policy_threshold(model)
+    hmodel = host_model(model)
+    t_host = policy_threshold(hmodel)
     rows: list[InboxLink] = []
-    raw_targets, policy_targets = [], []
+    raw_targets, policy_targets, host_targets = [], [], []
     for link in parsed.links:
         try:
             p = parse_url(link.url, missing_scheme="reject")
@@ -100,13 +112,13 @@ def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None 
             rows.append(InboxLink(url=link.url, source=link.source, anchor_text=link.anchor_text, anchor_mismatch=False,
                                   status="invalid", reason=exc.reason, policy="invalid"))
             continue
-        d = decide(p, trusted)
+        d = decide(p, trusted, parsed.verified_sender_domain)
         rows.append(InboxLink(url=link.url, host=p.host, source=link.source, anchor_text=link.anchor_text,
                               anchor_mismatch=_mismatch(link.anchor_text, p.host), status="scored", policy=d.kind,
                               policy_note=d.note, destination=d.destination))
         raw_targets.append((len(rows) - 1, p))
         if d.target is not None:
-            policy_targets.append((len(rows) - 1, d.target))
+            (host_targets if d.host_only and hmodel is not model else policy_targets).append((len(rows) - 1, d.target))
     urls = [p for _, p in raw_targets] + [p for _, p in policy_targets]
     scores = list(model.score_many(urls)) if urls else []
     for (i, _), s in zip(raw_targets, scores[:len(raw_targets)], strict=True):
@@ -115,6 +127,10 @@ def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None 
     for (i, _), s in zip(policy_targets, scores[len(raw_targets):], strict=True):
         rows[i].positive_score = round(float(s), 6)
         rows[i].predicted_class = "phishing" if s >= t_policy else "benign"
+    hscores = list(hmodel.score_many([p for _, p in host_targets])) if host_targets else []
+    for (i, _), s in zip(host_targets, hscores, strict=True):
+        rows[i].positive_score = round(float(s), 6)
+        rows[i].predicted_class = "phishing" if s >= t_host else "benign"
     flagged = sum(r.predicted_class == "phishing" for r in rows)
     flagged_raw = sum(r.raw_predicted_class == "phishing" for r in rows)
     assessed = [r.positive_score for r in rows if r.positive_score is not None]

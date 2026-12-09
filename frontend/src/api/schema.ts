@@ -736,7 +736,7 @@ export interface components {
              * @default scored
              * @enum {string}
              */
-            policy: "scored" | "unwrapped" | "tracking" | "trusted" | "invalid";
+            policy: "scored" | "unwrapped" | "tracking" | "trusted" | "host_only" | "invalid";
             /** Policy Note */
             policy_note?: string | null;
             /**

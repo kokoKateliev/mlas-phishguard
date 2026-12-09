@@ -15,12 +15,18 @@ the frozen models. It does not change them or the reported results.
      Attackers can abuse these services too, so this is "not assessed",
      never "safe".
   3. Links to domains the user marked as trusted are not flagged.
-  4. The remaining links are flagged at the model's normal (max validation F1)
-     threshold. "email-1" used the stricter 1% validation FPR threshold, which
-     cut false alarms further but missed about twice as much phishing.
+  4. (email-2) Links whose path or query carries a long machine-generated
+     token, and links to the sender's own domain when Gmail (or the receiving
+     server) verified a DKIM signature for the From domain, are judged by the
+     HOST-ONLY model of the same family. On Koko's real mailbox almost all
+     false alarms were such links: the token, not the domain, drove the score.
+     The domain is still checked, so a look-alike phishing domain can be flagged.
+  5. The remaining links are flagged at the model's low-false-positive
+     operating point (the 1% validation FPR threshold from M3), not at the
+     max-F1 threshold, because an inbox has far more benign than phishing links.
 
-"email-2" also stopped skipping hs-sites.com (websites hosted for HubSpot
-customers) and mailgun.org: pages there can be phishing, so they are scored.
+hs-sites.com (websites hosted for HubSpot customers) and mailgun.org are
+scored, not skipped: pages there can be phishing.
 
 The "raw" policy (every link scored as written, as in the
 Scanner) is always computed alongside, so the effect of the policy is visible.
@@ -57,6 +63,8 @@ ESP_TRACKING_DOMAINS = {
     "cmail20.com": "Campaign Monitor",
     "sendibt2.com": "Brevo",
     "sendibt3.com": "Brevo",
+    "customeriomail.com": "Customer.io",
+    "customer.io": "Customer.io",
 }
 
 # Redirect wrappers that carry the destination in a query parameter: host -> (path prefix, parameter)
@@ -72,11 +80,31 @@ REDIRECTORS = {
 
 @dataclass
 class LinkDecision:
-    kind: str  # "scored" | "unwrapped" | "tracking" | "trusted"
+    kind: str  # "scored" | "unwrapped" | "tracking" | "trusted" | "host_only"
     target: ParsedURL | None  # what the model should score (None = not scored)
     note: str | None = None
     provider: str | None = None
     destination: str | None = None
+    host_only: bool = False  # score with the host-only model: the path/query is out of distribution
+
+
+_TOKEN_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_=%.~+")
+
+
+def opaque_token(p: ParsedURL) -> bool:
+    """True when the path or query carries a long machine-generated token (tracking IDs, signed redirects).
+
+    The training URLs have almost no such tokens on the benign side, so the full-URL models read the
+    token itself as phishing evidence. Threshold: a path segment of >= 40 or a query value of >= 60
+    characters made only of URL-token characters."""
+    for seg in p.path.split("/"):
+        if len(seg) >= 40 and set(seg) <= _TOKEN_CHARS:
+            return True
+    for part in p.query.split("&"):
+        v = part.split("=", 1)[1] if "=" in part else part
+        if len(v) >= 60 and set(v) <= _TOKEN_CHARS:
+            return True
+    return False
 
 
 def _redirect_destination(p: ParsedURL) -> str | None:
@@ -93,7 +121,7 @@ def _redirect_destination(p: ParsedURL) -> str | None:
     return None
 
 
-def decide(p: ParsedURL, trusted: set[str]) -> LinkDecision:
+def decide(p: ParsedURL, trusted: set[str], verified_sender: str | None = None) -> LinkDecision:
     dest = _redirect_destination(p)
     if dest:
         try:
@@ -101,8 +129,10 @@ def decide(p: ParsedURL, trusted: set[str]) -> LinkDecision:
         except URLRejected:
             inner = None
         if inner is not None:
-            d = decide(inner, trusted) if _redirect_destination(inner) is None else LinkDecision("scored", inner)
-            if d.kind == "scored":
+            d = decide(inner, trusted, verified_sender) if _redirect_destination(inner) is None else LinkDecision("scored", inner)
+            if d.kind in ("scored", "host_only"):
+                if d.kind == "host_only":
+                    return LinkDecision("host_only", inner, f"Redirect via {p.host}. {d.note}", destination=dest, host_only=True)
                 return LinkDecision("unwrapped", inner, f"Redirect via {p.host}; the destination was scored.", destination=dest)
             return LinkDecision(d.kind, d.target, f"Redirect via {p.host}. {d.note or ''}".strip(), d.provider, dest)
     reg = group_for_host(p.host, p.is_ip)
@@ -111,6 +141,11 @@ def decide(p: ParsedURL, trusted: set[str]) -> LinkDecision:
     if reg and reg in ESP_TRACKING_DOMAINS:
         prov = ESP_TRACKING_DOMAINS[reg]
         return LinkDecision("tracking", None, f"{prov} click-tracking link: the destination is hidden, so it was not assessed.", prov)
+    if verified_sender and reg == verified_sender:
+        return LinkDecision("host_only", p, f"Link to the sender's own verified domain ({reg}, DKIM): judged on the domain only.",
+                            host_only=True)
+    if opaque_token(p):
+        return LinkDecision("host_only", p, "Contains a long tracking token: judged on the domain only.", host_only=True)
     return LinkDecision("scored", p)
 
 
