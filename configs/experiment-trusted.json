@@ -22,7 +22,7 @@
     "model_id_suffix": "-trusted",
     "popularity_top_n": 1000000,
     "cc_crawl": "latest",
-    "cc_domains": 1000,
+    "cc_domains": 300,
     "cc_per_domain": 30,
     "cc_fetch": 1000,
     "cc_delay_seconds": 1.0,
