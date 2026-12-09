@@ -178,6 +178,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mailbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mailbox Status */
+        get: operations["mailbox_status_api_v1_mailbox_get"];
+        /**
+         * Mailbox Configure
+         * @description Test the sign-in, then store the app password in the OS keyring. The password is never returned or logged.
+         */
+        put: operations["mailbox_configure_api_v1_mailbox_put"];
+        post?: never;
+        /** Mailbox Forget */
+        delete: operations["mailbox_forget_api_v1_mailbox_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailbox/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mailbox Scan */
+        post: operations["mailbox_scan_api_v1_mailbox_scan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailbox/scan/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mailbox Scan Cancel */
+        post: operations["mailbox_scan_cancel_api_v1_mailbox_scan_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailbox/monitor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mailbox Monitor Start */
+        post: operations["mailbox_monitor_start_api_v1_mailbox_monitor_post"];
+        /** Mailbox Monitor Stop */
+        delete: operations["mailbox_monitor_stop_api_v1_mailbox_monitor_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailbox/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mailbox Alerts */
+        get: operations["mailbox_alerts_api_v1_mailbox_alerts_get"];
+        put?: never;
+        post?: never;
+        /** Mailbox Alerts Clear */
+        delete: operations["mailbox_alerts_clear_api_v1_mailbox_alerts_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -992,6 +1084,242 @@ export interface components {
             evasions: number;
             evasion_rate: components["schemas"]["Metric"];
         };
+        /** MailboxAlert */
+        MailboxAlert: {
+            /** Uid */
+            uid: number;
+            /** Subject */
+            subject?: string | null;
+            /** Sender */
+            sender?: string | null;
+            /** Date */
+            date?: string | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "flagged" | "not_flagged" | "no_links" | "unreadable";
+            /** Max Score */
+            max_score?: number | null;
+            /**
+             * Links Scored
+             * @default 0
+             */
+            links_scored: number;
+            /**
+             * Links Flagged
+             * @default 0
+             */
+            links_flagged: number;
+            /**
+             * Anchor Mismatches
+             * @default 0
+             */
+            anchor_mismatches: number;
+            /** Flagged Links */
+            flagged_links?: components["schemas"]["MailboxFlaggedLink"][];
+            /** Id */
+            id: number;
+            /** Created At Utc */
+            created_at_utc: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "monitor" | "full_scan";
+            /** Configuration Id */
+            configuration_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Threshold */
+            threshold: number;
+        };
+        /** MailboxAlertList */
+        MailboxAlertList: {
+            /** Alerts */
+            alerts: components["schemas"]["MailboxAlert"][];
+        };
+        /** MailboxConfigRequest */
+        MailboxConfigRequest: {
+            /**
+             * Host
+             * @description IMAP server, e.g. imap.gmail.com
+             */
+            host: string;
+            /**
+             * Port
+             * @description IMAP over TLS port
+             * @default 993
+             */
+            port: number;
+            /** Username */
+            username: string;
+            /**
+             * Password
+             * @description App password. Stored in the OS keyring; never returned.
+             */
+            password: string;
+            /**
+             * Folder
+             * @default INBOX
+             */
+            folder: string;
+        };
+        /** MailboxConfigured */
+        MailboxConfigured: {
+            /**
+             * Messages
+             * @description Messages in the folder when the sign-in was tested.
+             */
+            messages: number;
+            /**
+             * Password Storage
+             * @enum {string}
+             */
+            password_storage: "keyring" | "memory";
+            status: components["schemas"]["MailboxStatus"];
+        };
+        /** MailboxEmail */
+        MailboxEmail: {
+            /** Uid */
+            uid: number;
+            /** Subject */
+            subject?: string | null;
+            /** Sender */
+            sender?: string | null;
+            /** Date */
+            date?: string | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "flagged" | "not_flagged" | "no_links" | "unreadable";
+            /** Max Score */
+            max_score?: number | null;
+            /**
+             * Links Scored
+             * @default 0
+             */
+            links_scored: number;
+            /**
+             * Links Flagged
+             * @default 0
+             */
+            links_flagged: number;
+            /**
+             * Anchor Mismatches
+             * @default 0
+             */
+            anchor_mismatches: number;
+            /** Flagged Links */
+            flagged_links?: components["schemas"]["MailboxFlaggedLink"][];
+        };
+        /** MailboxFlaggedLink */
+        MailboxFlaggedLink: {
+            /** Url */
+            url: string;
+            /** Positive Score */
+            positive_score?: number | null;
+            /** Anchor Text */
+            anchor_text?: string | null;
+            /** Anchor Mismatch */
+            anchor_mismatch: boolean;
+        };
+        /** MailboxJob */
+        MailboxJob: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "complete" | "cancelled" | "failed";
+            /** Configuration Id */
+            configuration_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Started At Utc */
+            started_at_utc: string;
+            /** Finished At Utc */
+            finished_at_utc?: string | null;
+            /** Total */
+            total: number;
+            /** Done */
+            done: number;
+            /** Flagged */
+            flagged: number;
+            /** Not Flagged */
+            not_flagged: number;
+            /** No Links */
+            no_links: number;
+            /** Unreadable */
+            unreadable: number;
+            /** Error */
+            error?: string | null;
+            /** Results */
+            results: components["schemas"]["MailboxEmail"][];
+        };
+        /** MailboxMonitor */
+        MailboxMonitor: {
+            /** Running */
+            running: boolean;
+            /** Configuration Id */
+            configuration_id?: string | null;
+            /** Model Version */
+            model_version?: string | null;
+            /** Interval Seconds */
+            interval_seconds?: number | null;
+            /** Started At Utc */
+            started_at_utc?: string | null;
+            /** Last Check Utc */
+            last_check_utc?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /** Checked */
+            checked?: number | null;
+        };
+        /** MailboxMonitorRequest */
+        MailboxMonitorRequest: {
+            /** Configuration Id */
+            configuration_id: string;
+            /**
+             * Interval Seconds
+             * @default 60
+             */
+            interval_seconds: number;
+        };
+        /** MailboxScanRequest */
+        MailboxScanRequest: {
+            /** Configuration Id */
+            configuration_id: string;
+            /**
+             * Limit
+             * @description Only the most recent N messages; all when empty.
+             */
+            limit?: number | null;
+        };
+        /** MailboxStatus */
+        MailboxStatus: {
+            /** Configured */
+            configured: boolean;
+            /** Host */
+            host?: string | null;
+            /** Port */
+            port?: number | null;
+            /** Username */
+            username?: string | null;
+            /** Folder */
+            folder?: string | null;
+            /** Password Stored */
+            password_stored: boolean;
+            /**
+             * Password Storage
+             * @enum {string}
+             */
+            password_storage: "keyring" | "memory" | "environment";
+            monitor: components["schemas"]["MailboxMonitor"];
+            job?: components["schemas"]["MailboxJob"] | null;
+            /** Alerts */
+            alerts: number;
+        };
         /** Metric */
         Metric: {
             /**
@@ -1633,6 +1961,317 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mailbox_status_api_v1_mailbox_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxStatus"];
+                };
+            };
+        };
+    };
+    mailbox_configure_api_v1_mailbox_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailboxConfigRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxConfigured"];
+                };
+            };
+            /** @description Unknown model configuration */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No mailbox connected, password missing, or a scan is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request, or the mail server refused the connection */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Model unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mailbox_forget_api_v1_mailbox_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxStatus"];
+                };
+            };
+        };
+    };
+    mailbox_scan_api_v1_mailbox_scan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailboxScanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxJob"];
+                };
+            };
+            /** @description Unknown model configuration */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No mailbox connected, password missing, or a scan is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request, or the mail server refused the connection */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Model unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mailbox_scan_cancel_api_v1_mailbox_scan_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxStatus"];
+                };
+            };
+        };
+    };
+    mailbox_monitor_start_api_v1_mailbox_monitor_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailboxMonitorRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxMonitor"];
+                };
+            };
+            /** @description Unknown model configuration */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No mailbox connected, password missing, or a scan is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request, or the mail server refused the connection */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Model unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mailbox_monitor_stop_api_v1_mailbox_monitor_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxMonitor"];
+                };
+            };
+        };
+    };
+    mailbox_alerts_api_v1_mailbox_alerts_get: {
+        parameters: {
+            query?: {
+                after_id?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxAlertList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mailbox_alerts_clear_api_v1_mailbox_alerts_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxAlertList"];
                 };
             };
         };

@@ -8,8 +8,8 @@ export default function InboxPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Inbox scan</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Upload emails saved as .eml files. PhishGuard pulls out every link and scores it with the chosen model. Emails are read in memory only:
-          they are not stored, and no link is opened.
+          Connect your mailbox to scan all of your emails or to be alerted when a new one has a phishing link, or upload single emails as .eml
+          files. PhishGuard pulls out every link and scores it as text with the chosen model. No link is ever opened.
         </p>
       </div>
       <Inbox />

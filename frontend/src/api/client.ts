@@ -19,6 +19,13 @@ export type LabModelResult = components["schemas"]["LabModelResult"];
 export type LabSummary = components["schemas"]["LabSummary"];
 export type InboxScanResponse = components["schemas"]["InboxScanResponse"];
 export type InboxEmailResult = components["schemas"]["InboxEmailResult"];
+export type MailboxStatus = components["schemas"]["MailboxStatus"];
+export type MailboxConfigRequest = components["schemas"]["MailboxConfigRequest"];
+export type MailboxConfigured = components["schemas"]["MailboxConfigured"];
+export type MailboxJob = components["schemas"]["MailboxJob"];
+export type MailboxMonitor = components["schemas"]["MailboxMonitor"];
+export type MailboxAlert = components["schemas"]["MailboxAlert"];
+export type MailboxEmail = components["schemas"]["MailboxEmail"];
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
@@ -67,6 +74,17 @@ export const api = {
     request<LabRun>("/lab/runs", { method: "POST", body: JSON.stringify({ suite_id, configuration_ids }) }),
   inboxScan: (configuration_id: string, emails: { filename: string; content_base64: string }[]) =>
     request<InboxScanResponse>("/inbox/scan", { method: "POST", body: JSON.stringify({ configuration_id, emails }) }),
+  mailbox: () => request<MailboxStatus>("/mailbox"),
+  mailboxConfigure: (body: MailboxConfigRequest) => request<MailboxConfigured>("/mailbox", { method: "PUT", body: JSON.stringify(body) }),
+  mailboxForget: () => request<MailboxStatus>("/mailbox", { method: "DELETE" }),
+  mailboxScan: (configuration_id: string, limit?: number) =>
+    request<MailboxJob>("/mailbox/scan", { method: "POST", body: JSON.stringify({ configuration_id, limit: limit || null }) }),
+  mailboxScanCancel: () => request<MailboxStatus>("/mailbox/scan/cancel", { method: "POST" }),
+  mailboxMonitorStart: (configuration_id: string, interval_seconds: number) =>
+    request<MailboxMonitor>("/mailbox/monitor", { method: "POST", body: JSON.stringify({ configuration_id, interval_seconds }) }),
+  mailboxMonitorStop: () => request<MailboxMonitor>("/mailbox/monitor", { method: "DELETE" }),
+  mailboxAlerts: (after_id = 0) => request<{ alerts: MailboxAlert[] }>(`/mailbox/alerts?after_id=${after_id}`),
+  mailboxAlertsClear: () => request<{ alerts: MailboxAlert[] }>("/mailbox/alerts", { method: "DELETE" }),
   predict: (url: string, configuration_id: string) =>
     request<PredictResponse>("/predict", { method: "POST", body: JSON.stringify({ url, configuration_id }) }),
 };

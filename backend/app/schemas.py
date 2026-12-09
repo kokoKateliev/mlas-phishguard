@@ -569,3 +569,102 @@ class InboxScanResponse(BaseModel):
     emails: list[InboxEmailResult]
     processing_ms: float
     limitation: str
+
+
+# ------------------------------------------------------------ mailbox (IMAP)
+
+class MailboxConfigRequest(BaseModel):
+    host: str = Field(min_length=1, max_length=255, description="IMAP server, e.g. imap.gmail.com")
+    port: int = Field(default=993, ge=1, le=65535, description="IMAP over TLS port")
+    username: str = Field(min_length=1, max_length=320)
+    password: str = Field(min_length=1, max_length=1024, description="App password. Stored in the OS keyring; never returned.")
+    folder: str = Field(default="INBOX", max_length=255)
+
+
+class MailboxMonitor(BaseModel):
+    running: bool
+    configuration_id: str | None = None
+    model_version: str | None = None
+    interval_seconds: int | None = None
+    started_at_utc: str | None = None
+    last_check_utc: str | None = None
+    last_error: str | None = None
+    checked: int | None = None
+
+
+class MailboxFlaggedLink(BaseModel):
+    url: str
+    positive_score: float | None = None
+    anchor_text: str | None = None
+    anchor_mismatch: bool
+
+
+class MailboxEmail(BaseModel):
+    uid: int
+    subject: str | None = None
+    sender: str | None = None
+    date: str | None = None
+    verdict: Literal["flagged", "not_flagged", "no_links", "unreadable"]
+    max_score: float | None = None
+    links_scored: int = 0
+    links_flagged: int = 0
+    anchor_mismatches: int = 0
+    flagged_links: list[MailboxFlaggedLink] = Field(default_factory=list)
+
+
+class MailboxJob(BaseModel):
+    status: Literal["running", "complete", "cancelled", "failed"]
+    configuration_id: str
+    model_version: str
+    started_at_utc: str
+    finished_at_utc: str | None = None
+    total: int
+    done: int
+    flagged: int
+    not_flagged: int
+    no_links: int
+    unreadable: int
+    error: str | None = None
+    results: list[MailboxEmail]
+
+
+class MailboxStatus(BaseModel):
+    configured: bool
+    host: str | None = None
+    port: int | None = None
+    username: str | None = None
+    folder: str | None = None
+    password_stored: bool
+    password_storage: Literal["keyring", "memory", "environment"]
+    monitor: MailboxMonitor
+    job: MailboxJob | None = None
+    alerts: int
+
+
+class MailboxConfigured(BaseModel):
+    messages: int = Field(description="Messages in the folder when the sign-in was tested.")
+    password_storage: Literal["keyring", "memory"]
+    status: MailboxStatus
+
+
+class MailboxScanRequest(BaseModel):
+    configuration_id: str = Field(max_length=128)
+    limit: int | None = Field(default=None, ge=1, le=100_000, description="Only the most recent N messages; all when empty.")
+
+
+class MailboxMonitorRequest(BaseModel):
+    configuration_id: str = Field(max_length=128)
+    interval_seconds: int = Field(default=60, ge=30, le=3600)
+
+
+class MailboxAlert(MailboxEmail):
+    id: int
+    created_at_utc: str
+    source: Literal["monitor", "full_scan"]
+    configuration_id: str
+    model_version: str
+    threshold: float
+
+
+class MailboxAlertList(BaseModel):
+    alerts: list[MailboxAlert]

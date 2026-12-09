@@ -15,11 +15,12 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app import errors, evaluations, inbox, lab, models
 from backend.app.errors import APIError, error_response
+from backend.app.mailbox import MailboxError, mailbox
 from backend.app.schemas import (
     API_VERSION,
     ErrorResponse,
@@ -34,6 +35,14 @@ from backend.app.schemas import (
     LabRunRequest,
     LabSuiteList,
     LabSummary,
+    MailboxAlertList,
+    MailboxConfigRequest,
+    MailboxConfigured,
+    MailboxJob,
+    MailboxMonitor,
+    MailboxMonitorRequest,
+    MailboxScanRequest,
+    MailboxStatus,
     ModelList,
     PredictRequest,
     PredictResponse,
@@ -60,11 +69,12 @@ ERRORS = {
 async def lifespan(_: FastAPI):
     models.registry.reload()  # load and hash-check trusted artifacts once, before the first request
     yield
+    mailbox.stop_monitor()
 
 
 app = FastAPI(title="PhishGuard API", version=API_VERSION, lifespan=lifespan,
               description="Lexical phishing URL scanner. URLs are analysed as strings and never visited.")
-app.add_middleware(CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_methods=["GET", "POST"],
+app.add_middleware(CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_methods=["GET", "POST", "PUT", "DELETE"],
                    allow_headers=["Content-Type"], expose_headers=["X-Request-ID"])
 errors.install(app)
 
@@ -204,3 +214,73 @@ def inbox_scan(body: InboxScanRequest, request: Request) -> InboxScanResponse:
     return InboxScanResponse(request_id=request.state.request_id, configuration_id=model.configuration_id,
                              model_version=model.version, threshold=model.threshold, mock=model.mock, emails=results,
                              processing_ms=round(1000 * (time.perf_counter() - start), 3), limitation=inbox.LIMITATION)
+
+
+# ------------------------------------------------------------ mailbox (IMAP)
+
+MAILBOX_STATUS = {"not_configured": 409, "password_missing": 409, "scan_running": 409, "login_failed": 422,
+                  "connect_failed": 422, "folder_not_found": 422, "unknown_model": 404, "model_unavailable": 503}
+MAILBOX_ERRORS = {
+    404: {"model": ErrorResponse, "description": "Unknown model configuration"},
+    409: {"model": ErrorResponse, "description": "No mailbox connected, password missing, or a scan is already running"},
+    422: {"model": ErrorResponse, "description": "Invalid request, or the mail server refused the connection"},
+    503: {"model": ErrorResponse, "description": "Model unavailable"},
+}
+
+
+def _mailbox_call(fn, *args):
+    try:
+        return fn(*args)
+    except MailboxError as exc:
+        raise APIError(MAILBOX_STATUS.get(exc.code, 422), exc.code, exc.message) from None
+
+
+@app.get("/api/v1/mailbox", response_model=MailboxStatus)
+def mailbox_status() -> MailboxStatus:
+    return MailboxStatus.model_validate(mailbox.status())
+
+
+@app.put("/api/v1/mailbox", response_model=MailboxConfigured, responses=MAILBOX_ERRORS)
+def mailbox_configure(body: MailboxConfigRequest) -> MailboxConfigured:
+    """Test the sign-in, then store the app password in the OS keyring. The password is never returned or logged."""
+    r = _mailbox_call(mailbox.configure, body.host, body.port, body.username, body.password, body.folder)
+    return MailboxConfigured(**r, status=MailboxStatus.model_validate(mailbox.status()))
+
+
+@app.delete("/api/v1/mailbox", response_model=MailboxStatus)
+def mailbox_forget() -> MailboxStatus:
+    mailbox.forget()
+    return MailboxStatus.model_validate(mailbox.status())
+
+
+@app.post("/api/v1/mailbox/scan", response_model=MailboxJob, responses=MAILBOX_ERRORS)
+def mailbox_scan(body: MailboxScanRequest) -> MailboxJob:
+    return MailboxJob.model_validate(_mailbox_call(mailbox.start_scan, body.configuration_id, body.limit))
+
+
+@app.post("/api/v1/mailbox/scan/cancel", response_model=MailboxStatus)
+def mailbox_scan_cancel() -> MailboxStatus:
+    mailbox.cancel_job()
+    return MailboxStatus.model_validate(mailbox.status())
+
+
+@app.post("/api/v1/mailbox/monitor", response_model=MailboxMonitor, responses=MAILBOX_ERRORS)
+def mailbox_monitor_start(body: MailboxMonitorRequest) -> MailboxMonitor:
+    return MailboxMonitor.model_validate(_mailbox_call(mailbox.start_monitor, body.configuration_id, body.interval_seconds))
+
+
+@app.delete("/api/v1/mailbox/monitor", response_model=MailboxMonitor)
+def mailbox_monitor_stop() -> MailboxMonitor:
+    mailbox.stop_monitor()
+    return MailboxMonitor.model_validate(mailbox.monitor())
+
+
+@app.get("/api/v1/mailbox/alerts", response_model=MailboxAlertList)
+def mailbox_alerts(after_id: int = Query(default=0, ge=0)) -> MailboxAlertList:
+    return MailboxAlertList.model_validate({"alerts": mailbox.alerts(after_id)})
+
+
+@app.delete("/api/v1/mailbox/alerts", response_model=MailboxAlertList)
+def mailbox_alerts_clear() -> MailboxAlertList:
+    mailbox.clear_alerts()
+    return MailboxAlertList(alerts=[])

@@ -9,6 +9,7 @@ fastapi==0.165.1
 starlette==1.10.0
 pydantic==2.14.4
 uvicorn==0.55.0
+keyring==25.7.0  # mailbox app password in the OS credential store (Windows Credential Manager, macOS Keychain)
 pytest==9.2.0
 httpx2==2.18.0
 ruff==0.17.6

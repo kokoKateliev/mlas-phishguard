@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, groupModels, type InboxEmailResult, type InboxScanResponse, type ModelInfo } from "@/api/client";
+import { Mailbox } from "@/components/Mailbox";
 
 const MAX_FILES = 20;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -174,7 +175,9 @@ export function Inbox() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-4 rounded-xl border border-slate-800 p-4">
+      <Mailbox models={models} />
+      <section aria-label="Upload emails" className="space-y-4 rounded-xl border border-slate-800 p-4">
+        <h2 className="text-lg font-semibold">Upload .eml files</h2>
         <div className="flex flex-wrap items-end gap-4">
           <div className="space-y-1.5">
             <label htmlFor={fileId} className="block text-sm font-medium">

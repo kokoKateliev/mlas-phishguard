@@ -424,6 +424,334 @@
           }
         }
       }
+    },
+    "/api/v1/mailbox": {
+      "get": {
+        "summary": "Mailbox Status",
+        "operationId": "mailbox_status_api_v1_mailbox_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Mailbox Configure",
+        "description": "Test the sign-in, then store the app password in the OS keyring. The password is never returned or logged.",
+        "operationId": "mailbox_configure_api_v1_mailbox_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxConfigRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxConfigured"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No mailbox connected, password missing, or a scan is already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request, or the mail server refused the connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Mailbox Forget",
+        "operationId": "mailbox_forget_api_v1_mailbox_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mailbox/scan": {
+      "post": {
+        "summary": "Mailbox Scan",
+        "operationId": "mailbox_scan_api_v1_mailbox_scan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxJob"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No mailbox connected, password missing, or a scan is already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request, or the mail server refused the connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mailbox/scan/cancel": {
+      "post": {
+        "summary": "Mailbox Scan Cancel",
+        "operationId": "mailbox_scan_cancel_api_v1_mailbox_scan_cancel_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mailbox/monitor": {
+      "post": {
+        "summary": "Mailbox Monitor Start",
+        "operationId": "mailbox_monitor_start_api_v1_mailbox_monitor_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxMonitorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxMonitor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No mailbox connected, password missing, or a scan is already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request, or the mail server refused the connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Mailbox Monitor Stop",
+        "operationId": "mailbox_monitor_stop_api_v1_mailbox_monitor_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxMonitor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mailbox/alerts": {
+      "get": {
+        "summary": "Mailbox Alerts",
+        "operationId": "mailbox_alerts_api_v1_mailbox_alerts_get",
+        "parameters": [
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "After Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxAlertList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Mailbox Alerts Clear",
+        "operationId": "mailbox_alerts_clear_api_v1_mailbox_alerts_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxAlertList"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2787,6 +3115,672 @@
           "evasion_rate"
         ],
         "title": "LabTransform"
+      },
+      "MailboxAlert": {
+        "properties": {
+          "uid": {
+            "type": "integer",
+            "title": "Uid"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "flagged",
+              "not_flagged",
+              "no_links",
+              "unreadable"
+            ],
+            "title": "Verdict"
+          },
+          "max_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Score"
+          },
+          "links_scored": {
+            "type": "integer",
+            "title": "Links Scored",
+            "default": 0
+          },
+          "links_flagged": {
+            "type": "integer",
+            "title": "Links Flagged",
+            "default": 0
+          },
+          "anchor_mismatches": {
+            "type": "integer",
+            "title": "Anchor Mismatches",
+            "default": 0
+          },
+          "flagged_links": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxFlaggedLink"
+            },
+            "type": "array",
+            "title": "Flagged Links"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created_at_utc": {
+            "type": "string",
+            "title": "Created At Utc"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "monitor",
+              "full_scan"
+            ],
+            "title": "Source"
+          },
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uid",
+          "verdict",
+          "id",
+          "created_at_utc",
+          "source",
+          "configuration_id",
+          "model_version",
+          "threshold"
+        ],
+        "title": "MailboxAlert"
+      },
+      "MailboxAlertList": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxAlert"
+            },
+            "type": "array",
+            "title": "Alerts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alerts"
+        ],
+        "title": "MailboxAlertList"
+      },
+      "MailboxConfigRequest": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Host",
+            "description": "IMAP server, e.g. imap.gmail.com"
+          },
+          "port": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 1.0,
+            "title": "Port",
+            "description": "IMAP over TLS port",
+            "default": 993
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Password",
+            "description": "App password. Stored in the OS keyring; never returned."
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Folder",
+            "default": "INBOX"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "username",
+          "password"
+        ],
+        "title": "MailboxConfigRequest"
+      },
+      "MailboxConfigured": {
+        "properties": {
+          "messages": {
+            "type": "integer",
+            "title": "Messages",
+            "description": "Messages in the folder when the sign-in was tested."
+          },
+          "password_storage": {
+            "type": "string",
+            "enum": [
+              "keyring",
+              "memory"
+            ],
+            "title": "Password Storage"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MailboxStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "messages",
+          "password_storage",
+          "status"
+        ],
+        "title": "MailboxConfigured"
+      },
+      "MailboxEmail": {
+        "properties": {
+          "uid": {
+            "type": "integer",
+            "title": "Uid"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "flagged",
+              "not_flagged",
+              "no_links",
+              "unreadable"
+            ],
+            "title": "Verdict"
+          },
+          "max_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Score"
+          },
+          "links_scored": {
+            "type": "integer",
+            "title": "Links Scored",
+            "default": 0
+          },
+          "links_flagged": {
+            "type": "integer",
+            "title": "Links Flagged",
+            "default": 0
+          },
+          "anchor_mismatches": {
+            "type": "integer",
+            "title": "Anchor Mismatches",
+            "default": 0
+          },
+          "flagged_links": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxFlaggedLink"
+            },
+            "type": "array",
+            "title": "Flagged Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uid",
+          "verdict"
+        ],
+        "title": "MailboxEmail"
+      },
+      "MailboxFlaggedLink": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "positive_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Score"
+          },
+          "anchor_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Text"
+          },
+          "anchor_mismatch": {
+            "type": "boolean",
+            "title": "Anchor Mismatch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "anchor_mismatch"
+        ],
+        "title": "MailboxFlaggedLink"
+      },
+      "MailboxJob": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "complete",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "started_at_utc": {
+            "type": "string",
+            "title": "Started At Utc"
+          },
+          "finished_at_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At Utc"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "flagged": {
+            "type": "integer",
+            "title": "Flagged"
+          },
+          "not_flagged": {
+            "type": "integer",
+            "title": "Not Flagged"
+          },
+          "no_links": {
+            "type": "integer",
+            "title": "No Links"
+          },
+          "unreadable": {
+            "type": "integer",
+            "title": "Unreadable"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxEmail"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "configuration_id",
+          "model_version",
+          "started_at_utc",
+          "total",
+          "done",
+          "flagged",
+          "not_flagged",
+          "no_links",
+          "unreadable",
+          "results"
+        ],
+        "title": "MailboxJob"
+      },
+      "MailboxMonitor": {
+        "properties": {
+          "running": {
+            "type": "boolean",
+            "title": "Running"
+          },
+          "configuration_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configuration Id"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "interval_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Seconds"
+          },
+          "started_at_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At Utc"
+          },
+          "last_check_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Check Utc"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "checked": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "running"
+        ],
+        "title": "MailboxMonitor"
+      },
+      "MailboxMonitorRequest": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Configuration Id"
+          },
+          "interval_seconds": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 30.0,
+            "title": "Interval Seconds",
+            "default": 60
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id"
+        ],
+        "title": "MailboxMonitorRequest"
+      },
+      "MailboxScanRequest": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Configuration Id"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "Only the most recent N messages; all when empty."
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id"
+        ],
+        "title": "MailboxScanRequest"
+      },
+      "MailboxStatus": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          },
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder"
+          },
+          "password_stored": {
+            "type": "boolean",
+            "title": "Password Stored"
+          },
+          "password_storage": {
+            "type": "string",
+            "enum": [
+              "keyring",
+              "memory",
+              "environment"
+            ],
+            "title": "Password Storage"
+          },
+          "monitor": {
+            "$ref": "#/components/schemas/MailboxMonitor"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxJob"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alerts": {
+            "type": "integer",
+            "title": "Alerts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "password_stored",
+          "password_storage",
+          "monitor",
+          "alerts"
+        ],
+        "title": "MailboxStatus"
       },
       "Metric": {
         "properties": {
