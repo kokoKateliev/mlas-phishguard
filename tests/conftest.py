@@ -77,3 +77,9 @@ def evaluated(trained) -> dict:
             for fam in ("lr", "rf"):
                 train_family(cfg, fam, fs, ds, sid, trained["df"], trained["X"], 0.02)
     return {**trained, "run": evaluate(cfg, ds, sid)}
+
+
+@pytest.fixture(autouse=True)
+def _private_mailbox_dir(tmp_path, monkeypatch):
+    """Never read or write the developer's real data/mailbox (trusted domains, link labels) in tests."""
+    monkeypatch.setenv("PHISHGUARD_MAILBOX_DIR", str(tmp_path / "mailbox"))

@@ -26,6 +26,9 @@ export type MailboxJob = components["schemas"]["MailboxJob"];
 export type MailboxMonitor = components["schemas"]["MailboxMonitor"];
 export type MailboxAlert = components["schemas"]["MailboxAlert"];
 export type MailboxEmail = components["schemas"]["MailboxEmail"];
+export type LinkLabels = components["schemas"]["LinkLabels"];
+export type LinkLabel = components["schemas"]["LinkLabelItem"]["label"];
+export type InboxModelJob = components["schemas"]["InboxModelJob"];
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
@@ -76,6 +79,11 @@ export const api = {
     request<InboxScanResponse>("/inbox/scan", { method: "POST", body: JSON.stringify({ configuration_id, emails }) }),
   trustedDomains: () => request<{ domains: string[] }>("/inbox/trusted"),
   setTrustedDomains: (domains: string[]) => request<{ domains: string[] }>("/inbox/trusted", { method: "PUT", body: JSON.stringify({ domains }) }),
+  linkLabels: () => request<LinkLabels>("/inbox/labels"),
+  setLinkLabels: (items: { url: string; label: LinkLabel }[]) =>
+    request<LinkLabels>("/inbox/labels", { method: "PUT", body: JSON.stringify({ items }) }),
+  inboxModelJob: () => request<InboxModelJob>("/inbox/model"),
+  inboxModelTrain: () => request<InboxModelJob>("/inbox/model", { method: "POST" }),
   mailbox: () => request<MailboxStatus>("/mailbox"),
   mailboxConfigure: (body: MailboxConfigRequest) => request<MailboxConfigured>("/mailbox", { method: "PUT", body: JSON.stringify(body) }),
   mailboxForget: () => request<MailboxStatus>("/mailbox", { method: "DELETE" }),
@@ -92,13 +100,17 @@ export const api = {
 };
 
 const MAIN_SETS = ["full", "full_platform"];
+const trusted = (m: ModelInfo) => m.configuration_id.endsWith("-trusted");
+const own = (m: ModelInfo) => m.configuration_id.endsWith("-inbox");
 
-// Group models in the picker: main full-feature models, defended lab models,
-// feature-set ablations, and dev mocks.
+// Group models in the picker: main full-feature models, trusted-data models,
+// defended lab models, feature-set ablations, and dev mocks.
 const GROUPS: { label: string; test: (m: ModelInfo) => boolean }[] = [
-  { label: "Main models (full features)", test: (m) => !m.mock && m.defense === "none" && MAIN_SETS.includes(m.feature_set) },
-  { label: "Defended models (Offline Lab)", test: (m) => !m.mock && m.defense !== "none" },
-  { label: "Feature-set comparisons", test: (m) => !m.mock && m.defense === "none" && !MAIN_SETS.includes(m.feature_set) },
+  { label: "Your Inbox models (trained on your labels)", test: (m) => !m.mock && own(m) },
+  { label: "Main models (full features)", test: (m) => !m.mock && !own(m) && !trusted(m) && m.defense === "none" && MAIN_SETS.includes(m.feature_set) },
+  { label: "Trusted-data models (Common Crawl, PhiUSIIL, Tranco)", test: (m) => !m.mock && trusted(m) },
+  { label: "Defended models (Offline Lab)", test: (m) => !m.mock && !own(m) && !trusted(m) && m.defense !== "none" },
+  { label: "Feature-set comparisons", test: (m) => !m.mock && !own(m) && !trusted(m) && m.defense === "none" && !MAIN_SETS.includes(m.feature_set) },
   { label: "Development mocks", test: (m) => m.mock },
 ];
 

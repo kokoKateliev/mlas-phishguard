@@ -6,7 +6,7 @@ DEV := configs/dev_fixtures.json
 api-mock:         ## start API with mock models only (no trained artifacts needed)
 	PHISHGUARD_ENABLE_MOCK=1 $(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
-.PHONY: figures train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses api web openapi test lint dev-pipeline fixtures
+.PHONY: figures train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses trusted-fetch trusted api web openapi test lint dev-pipeline fixtures
 
 setup:            ## install Python and Node dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -49,6 +49,19 @@ lab: defenses     ## run defenses and all lab suites -> artifacts/lab/summary.js
 
 figures:          ## regenerate report plots into docs/figures (needs requirements-figures.txt)
 	$(PY) -m ml.figures
+
+TRUSTED := configs/experiment-trusted.json
+
+trusted-fetch:     ## download Tranco, PhiUSIIL and the Common Crawl URL sample (internet needed; Common Crawl takes ~30-60 min, resumable)
+	$(PY) -m ml.acquire --config $(TRUSTED) fetch tranco
+	$(PY) -m ml.acquire --config $(TRUSTED) fetch phiusiil
+	$(PY) -m ml.acquire --config $(TRUSTED) fetch commoncrawl
+
+trusted:           ## trusted-data experiment: prepare, inherited split, train lr/rf x (full, full_pop, full_platform_pop, host_only_pop), compare
+	$(PY) -m ml.prepare --config $(TRUSTED)
+	$(PY) -m ml.split --config $(TRUSTED)
+	$(PY) -m ml.train --config $(TRUSTED) --feature-set full full_pop full_platform_pop host_only_pop
+	$(PY) -m ml.trusted_eval --config $(TRUSTED)
 
 api:              ## start FastAPI on http://127.0.0.1:8000
 	$(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000

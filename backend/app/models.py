@@ -27,9 +27,10 @@ import numpy as np
 
 from backend.app.schemas import ModelInfo, Observation
 from ml.config import REPO_ROOT, sha256_file
-from ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, extract
+from ml.features import ALL_FEATURE_NAMES, FEATURE_NAMES, FEATURE_SCHEMA_VERSION, SCHEMA_VERSIONS, extract_all
 from ml.normalize import NORMALIZATIONS, normalize
 from ml.parse import ParsedURL
+from ml.scoring import ArtifactError, load_popularity
 
 log = logging.getLogger("phishguard.models")
 
@@ -55,13 +56,14 @@ class ServedModel:
     normalization: str = "none"
     defense: str = "none"
     threshold_low_fpr: float | None = None  # the M3 1% validation FPR operating point
+    popularity: dict[str, int] | None = None  # Tranco table for pop-1 models (ml.popularity)
 
     @property
     def available(self) -> bool:
         return self.unavailable_reason is None
 
     def score(self, url: ParsedURL) -> tuple[float, dict[str, float]]:
-        feats = extract(normalize(url, self.normalization))  # the manifest's normalization, as in training
+        feats = extract_all(normalize(url, self.normalization), self.popularity)  # the manifest's normalization, as in training
         if self.mock:
             digest = hashlib.sha256(f"{self.configuration_id}|{url.canonical}".encode()).digest()
             return round(int.from_bytes(digest[:4], "big") / 0xFFFFFFFF, 4), feats
@@ -74,7 +76,7 @@ class ServedModel:
             return np.array([self.score(u)[0] for u in urls])
         if not urls:
             return np.zeros(0)
-        rows = [extract(normalize(u, self.normalization)) for u in urls]
+        rows = [extract_all(normalize(u, self.normalization), self.popularity) for u in urls]
         X = np.array([[f[n] for n in self.feature_order] for f in rows], dtype=np.float64)
         return self.estimator.predict_proba(X)[:, self.positive_index]
 
@@ -93,7 +95,7 @@ def _load_one(manifest_path: Path) -> ServedModel:
     model_file = manifest_path.parent / m["model_file"]
     if Path(m["model_file"]).name != m["model_file"] or manifest_path.parent.name != m["configuration_id"]:
         sm.unavailable_reason = "Manifest does not match its directory."
-    elif m["feature_schema_version"] != FEATURE_SCHEMA_VERSION or not set(sm.feature_order) <= set(FEATURE_NAMES):
+    elif m["feature_schema_version"] not in SCHEMA_VERSIONS or not set(sm.feature_order) <= set(ALL_FEATURE_NAMES):
         sm.unavailable_reason = f"Trained with feature schema {m['feature_schema_version']}; the server uses {FEATURE_SCHEMA_VERSION}."
     elif m.get("class_order") != [0, 1]:
         sm.unavailable_reason = "Unexpected class order in the manifest."
@@ -104,6 +106,11 @@ def _load_one(manifest_path: Path) -> ServedModel:
     elif sha256_file(model_file) != m["model_sha256"]:
         sm.unavailable_reason = "Model file does not match its manifest hash."
     else:
+        try:
+            sm.popularity = load_popularity(manifest_path.parent.parent, m)
+        except ArtifactError:
+            sm.unavailable_reason = "Popularity table missing or changed. Run the trusted-data training again."
+            return sm
         try:
             est = joblib.load(model_file)
             sm.estimator = est

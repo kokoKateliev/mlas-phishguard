@@ -86,20 +86,36 @@ def policy_threshold(model: ServedModel) -> float:
 
 def host_model(model: ServedModel) -> ServedModel:
     """The host-only model of the same family (lr/rf), or the model itself if none is available."""
-    cid = model.configuration_id.split("-", 1)[0] + "-host-only"
-    m = registry_mod.registry.get(cid)
-    if model.mock or m is None or registry_mod.unavailable_reason(m) is not None:
+    if model.mock:
         return model
-    return m
+    cid = model.configuration_id
+    fam = cid.split("-", 1)[0]
+    # rf-full[-platform]-pop-trusted -> rf-host-only-pop-trusted; otherwise the M2 rf-host-only
+    cands = [f"{fam}-host-only-pop-trusted"] if cid.endswith("-pop-trusted") else []
+    if cid.endswith("-inbox"):
+        cands = [f"{fam}-host-only-inbox"]
+    for cand in (*cands, f"{fam}-host-only"):
+        m = registry_mod.registry.get(cand)
+        if m is not None and registry_mod.unavailable_reason(m) is None:
+            return m
+    return model
 
 
-def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None = None) -> InboxEmailResult:
+def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None = None,
+               user_labels: dict[str, str] | None = None) -> InboxEmailResult:
+    """user_labels: normalized URL key -> 'safe' | 'phishing' from the user's own labels (None loads them; {} ignores them).
+    A labelled link keeps its scores but its result is the user's label."""
     try:
         raw = base64.b64decode(item.content_base64, validate=True)
         parsed = parse_email(raw)
     except (binascii.Error, ValueError, UnicodeError):
         return unreadable(item.filename)
     trusted = set(trusted_domains()) if trusted is None else trusted
+    if user_labels is None:
+        from backend.app.labels import label_keys
+
+        user_labels = label_keys()
+    labelled: list[tuple[int, str]] = []
     t_policy = policy_threshold(model)
     hmodel = host_model(model)
     t_host = policy_threshold(hmodel)
@@ -117,6 +133,8 @@ def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None 
                               anchor_mismatch=_mismatch(link.anchor_text, p.host), status="scored", policy=d.kind,
                               policy_note=d.note, destination=d.destination))
         raw_targets.append((len(rows) - 1, p))
+        if p.normalized_key in user_labels:
+            labelled.append((len(rows) - 1, user_labels[p.normalized_key]))
         if d.target is not None:
             (host_targets if d.host_only and hmodel is not model else policy_targets).append((len(rows) - 1, d.target))
     urls = [p for _, p in raw_targets] + [p for _, p in policy_targets]
@@ -131,6 +149,12 @@ def scan_email(item: InboxEmailIn, model: ServedModel, trusted: set[str] | None 
     for (i, _), s in zip(host_targets, hscores, strict=True):
         rows[i].positive_score = round(float(s), 6)
         rows[i].predicted_class = "phishing" if s >= t_host else "benign"
+    for i, lab in labelled:
+        r = rows[i]
+        r.policy, r.predicted_class = "labelled", ("phishing" if lab == "phishing" else "benign")
+        r.policy_note = "You marked this link as phishing." if lab == "phishing" else "You marked this link as safe."
+        if r.positive_score is None:
+            r.positive_score = r.raw_score
     flagged = sum(r.predicted_class == "phishing" for r in rows)
     flagged_raw = sum(r.raw_predicted_class == "phishing" for r in rows)
     assessed = [r.positive_score for r in rows if r.positive_score is not None]

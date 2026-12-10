@@ -10,6 +10,7 @@ import {
   type MailboxStatus,
   type ModelInfo,
 } from "@/api/client";
+import { LabelButtons, MarkAllSafe } from "@/components/Labels";
 
 const PROVIDERS = [
   { id: "gmail", label: "Gmail", host: "imap.gmail.com", help: "Turn on 2-Step Verification, then create an app password at myaccount.google.com/apppasswords." },
@@ -28,7 +29,7 @@ const INTERVALS = [
 export function defaultInboxModel(models: ModelInfo[]): string {
   const ok = models.filter((m) => m.available);
   const byId = (id: string) => ok.find((m) => m.configuration_id === id);
-  return (byId("rf-full-platform") ?? byId("rf-full") ?? groupModels(ok).flatMap((g) => g.models)[0])?.configuration_id ?? "";
+  return (byId("rf-full-inbox") ?? byId("rf-full-platform") ?? byId("rf-full") ?? groupModels(ok).flatMap((g) => g.models)[0])?.configuration_id ?? "";
 }
 
 export function TrustedDomainsEditor() {
@@ -116,10 +117,11 @@ function FlaggedEmail({ e, extra }: { e: MailboxEmail; extra?: string }) {
         {extra ? ` · ${extra}` : ""} · {e.links_flagged} of {e.links_scored} links flagged
         {e.max_score != null && `, highest ${e.max_score.toFixed(3)}`}
       </p>
+      <MarkAllSafe urls={(e.flagged_links ?? []).map((l) => l.url)} />
       <ul className="space-y-0.5">
         {(e.flagged_links ?? []).map((l, i) => (
           <li key={`${l.url}-${i}`} className="break-all font-mono text-xs text-slate-300">
-            {l.url}
+            {l.url} <LabelButtons url={l.url} />
             {l.anchor_mismatch && l.anchor_text && <span className="block font-sans text-amber-300">⚠ shown as: {l.anchor_text}</span>}
           </li>
         ))}

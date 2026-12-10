@@ -291,6 +291,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inbox/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inbox Labels
+         * @description Links the user marked safe or phishing. Stored on this machine only (data/mailbox, git-ignored).
+         */
+        get: operations["inbox_labels_api_v1_inbox_labels_get"];
+        /** Inbox Labels Set */
+        put: operations["inbox_labels_set_api_v1_inbox_labels_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inbox/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inbox Model Job */
+        get: operations["inbox_model_job_api_v1_inbox_model_get"];
+        put?: never;
+        /**
+         * Inbox Model Train
+         * @description Train rf-full-inbox / rf-host-only-inbox on the M1 data plus the user's labels (ml.email_adapt), in the background.
+         */
+        post: operations["inbox_model_train_api_v1_inbox_model_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -736,7 +778,7 @@ export interface components {
              * @default scored
              * @enum {string}
              */
-            policy: "scored" | "unwrapped" | "tracking" | "trusted" | "host_only" | "invalid";
+            policy: "scored" | "unwrapped" | "tracking" | "trusted" | "host_only" | "labelled" | "invalid";
             /** Policy Note */
             policy_note?: string | null;
             /**
@@ -764,6 +806,31 @@ export interface components {
              * @description Raw result at the max-F1 threshold.
              */
             raw_predicted_class?: ("phishing" | "benign") | null;
+        };
+        /** InboxModelJob */
+        InboxModelJob: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idle" | "running" | "complete" | "failed";
+            /** Started At Utc */
+            started_at_utc?: string | null;
+            /** Finished At Utc */
+            finished_at_utc?: string | null;
+            /** Labels */
+            labels?: number | null;
+            /** Progress */
+            progress?: string[];
+            /** Error */
+            error?: string | null;
+            /**
+             * Report
+             * @description ml.email_adapt report: label counts and the held-out before/after check.
+             */
+            report?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** InboxScanRequest */
         InboxScanRequest: {
@@ -1160,6 +1227,42 @@ export interface components {
             /** Evasions */
             evasions: number;
             evasion_rate: components["schemas"]["Metric"];
+        };
+        /** LinkLabelItem */
+        LinkLabelItem: {
+            /** Url */
+            url: string;
+            /**
+             * Label
+             * @description 'none' removes the label.
+             * @enum {string}
+             */
+            label: "safe" | "phishing" | "none";
+        };
+        /** LinkLabels */
+        LinkLabels: {
+            /**
+             * Labels
+             * @description URL -> label. Stored on this machine only (data/mailbox).
+             */
+            labels: {
+                [key: string]: "safe" | "phishing";
+            };
+            /** Safe */
+            safe: number;
+            /** Phishing */
+            phishing: number;
+            /** Min For Training */
+            min_for_training: number;
+            /** Changed */
+            changed?: number | null;
+            /** Rejected */
+            rejected?: number | null;
+        };
+        /** LinkLabelsUpdate */
+        LinkLabelsUpdate: {
+            /** Items */
+            items: components["schemas"]["LinkLabelItem"][];
         };
         /** MailboxAlert */
         MailboxAlert: {
@@ -2461,6 +2564,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inbox_labels_api_v1_inbox_labels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkLabels"];
+                };
+            };
+        };
+    };
+    inbox_labels_set_api_v1_inbox_labels_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkLabelsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkLabels"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inbox_model_job_api_v1_inbox_model_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxModelJob"];
+                };
+            };
+        };
+    };
+    inbox_model_train_api_v1_inbox_model_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxModelJob"];
+                };
+            };
+            /** @description Unknown model configuration */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid URL or request body */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Model unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

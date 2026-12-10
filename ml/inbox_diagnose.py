@@ -83,7 +83,7 @@ def diagnose(limit: int, configuration_id: str) -> dict:
                 emails["unreadable"] += 1
                 continue
             h = _headers(raw)
-            res = inbox.scan_email(InboxEmailIn(filename=str(uid), content_base64=base64.b64encode(raw).decode()), model, trusted)
+            res = inbox.scan_email(InboxEmailIn(filename=str(uid), content_base64=base64.b64encode(raw).decode()), model, trusted, {})
             emails["total"] += 1
             emails["bulk"] += int(h["bulk"])
             emails["verified_sender"] += int(bool(parse_email(raw).verified_sender_domain))

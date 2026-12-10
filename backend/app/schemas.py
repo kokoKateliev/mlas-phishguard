@@ -534,7 +534,7 @@ class InboxLink(BaseModel):
     anchor_mismatch: bool = Field(description="The visible link text names a different host than the link goes to.")
     status: Literal["scored", "invalid"]
     reason: str | None = Field(default=None, description="Why the link was not scored (parser reason code).")
-    policy: Literal["scored", "unwrapped", "tracking", "trusted", "host_only", "invalid"] = "scored"
+    policy: Literal["scored", "unwrapped", "tracking", "trusted", "host_only", "labelled", "invalid"] = "scored"
     policy_note: str | None = None
     destination: str | None = Field(default=None, description="Destination of a known redirect wrapper (scored instead).")
     positive_score: float | None = Field(default=None, description="Score of what the email policy assessed.")
@@ -694,3 +694,33 @@ class MailboxAlertList(BaseModel):
 
 class TrustedDomains(BaseModel):
     domains: list[str] = Field(default_factory=list, max_length=500)
+
+
+# ------------------------------------------------------------ the user's link labels (inbox-1)
+
+class LinkLabelItem(BaseModel):
+    url: str = Field(min_length=1, max_length=4096)
+    label: Literal["safe", "phishing", "none"] = Field(description="'none' removes the label.")
+
+
+class LinkLabelsUpdate(BaseModel):
+    items: list[LinkLabelItem] = Field(min_length=1, max_length=500)
+
+
+class LinkLabels(BaseModel):
+    labels: dict[str, Literal["safe", "phishing"]] = Field(description="URL -> label. Stored on this machine only (data/mailbox).")
+    safe: int
+    phishing: int
+    min_for_training: int
+    changed: int | None = None
+    rejected: int | None = None
+
+
+class InboxModelJob(BaseModel):
+    status: Literal["idle", "running", "complete", "failed"]
+    started_at_utc: str | None = None
+    finished_at_utc: str | None = None
+    labels: int | None = None
+    progress: list[str] = Field(default_factory=list)
+    error: str | None = None
+    report: dict | None = Field(default=None, description="ml.email_adapt report: label counts and the held-out before/after check.")
