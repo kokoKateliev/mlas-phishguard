@@ -126,3 +126,24 @@ Scored all 10 pre-registered configs once. Full tables are in `artifacts/results
 - **Models:** LR and RF with the M2 protocol (grouped CV, validation thresholds) on four feature sets: `full` (more data only), `full_pop` (more data and popularity), `full_platform_pop` (with the platform features too) and `host_only_pop` (the email-2 host-only fallback). Ids end in `-trusted`; the M2–M4 models and results are untouched.
 - **Comparison (`python -m ml.trusted_eval`, `artifacts/results/trusted_comparison.json`):** test F1, recall and FPR, the M3 test subset, benign flags per source, the 600-link synthetic email sample, and OpenPhish recall after removing URL and group overlap. Then the read-only mailbox diagnosis on Koko's PC.
 - **Known risks, stated in advance:** (1) every Common Crawl URL is on a popular domain, so popularity and "Common Crawl style" are confounded with the benign label by construction; (2) PhiUSIIL legitimate URLs are mostly bare home pages, which can reinforce "short URL means benign"; (3) Kaggle benign URLs are older than the Tranco list, so their domains may have lost rank; (4) Common Crawl rarely contains email click-tracking links, so it may not fix the inbox problem by itself.
+
+## 2026-12-09/10 · Trusted-data experiment, results (run on Koko's PC; raw data stays there)
+
+- **Data:** Tranco list `GQ5JK`; Common Crawl `CC-MAIN-2026-47`, top 300 domains, 4,480 URLs sampled (4,449 kept; many top domains are CDN or API hosts with no pages; `doi.org` skipped after index errors); PhiUSIIL 134,850 legitimate rows (133,159 kept). Dataset `ds-33ee42a3bdf7`: 524,866 rows (483,181 benign, 41,685 phishing). Split `split-ab3c6a3fe283` inherits all 94,409 M1 groups; 125,459 new groups dealt; no URL, host or group overlap. Test: 77,061 rows, of which the 56,473 Kaggle + PhishTank rows are exactly the M3 test set.
+- **Audit warning (confirms risk 2):** every PhiUSIIL legitimate URL is a bare `https://www.` home page (path 0%, query 0%). The audit flags `www_host` as a source shortcut (benign 99%, phishing 4%).
+- **Fair comparison = the M3 test subset** (old and new models scored on the same rows; no test group seen in training):
+
+| model | M3 F1 (max-F1 thr.) | recall | FPR | M3 recall at the 1% val-FPR thr. | FPR |
+|---|---|---|---|---|---|
+| rf-full (M2 baseline) | 0.780 | 0.771 | 1.84% | 0.402 | 0.42% |
+| rf-full-trusted | 0.767 | 0.746 | 1.78% | 0.397 | 0.47% |
+| rf-full-pop-trusted | 0.765 | 0.703 | 1.20% | 0.529 | 0.57% |
+| rf-full-platform-pop-trusted | **0.798** | 0.708 | **0.60%** | **0.675** | 0.46% |
+| lr-full (M2 baseline) | 0.658 | 0.590 | 1.82% | 0.372 | 0.42% |
+| lr-full-pop-trusted | 0.559 | 0.424 | 0.82% | 0.345 | 0.40% |
+
+- **Reading:** for RF, popularity plus the platform features (and more benign data) cut false positives on the original test set by two thirds at a small recall cost, and at the strict 1% operating point they raise recall from 40% to 67%. More data alone (`rf-full-trusted`) changes little. LR gets worse on M3. The rf-full-platform baseline was not on the PC, so the platform features' share of the gain is not separated from the trusted data's.
+- **Whole new test (looks better than it is):** rf-full F1 0.510 vs rf-full-platform-pop-trusted 0.789, because the baselines flag 24% of the PhiUSIIL home pages (4,745 / 19,988) and the new models learned them (36). That gain is in-distribution and mostly the home-page shortcut; quote the M3 subset instead.
+- **Common Crawl test URLs (600, long real URLs on popular sites):** flagged rf-full 129 → rf-full-platform-pop-trusted 60 (max-F1) and 18 → 54 at the strict threshold. **OpenPhish** (29 eligible): 18 → 17.
+- **Email:** synthetic benign email links flagged (raw, max-F1) RF 542 → 470 / 600. On Koko's 500 emails (read-only, counts only): flagged emails raw rf-full 477, rf-full-pop-trusted 466, rf-full-platform-pop-trusted 460; with policy `email-2` 59 → 145 and 222 (lr-full-pop-trusted 97). The new models' strict (1% val FPR) thresholds are much lower (RF 0.60 → 0.31), because validation now holds many easy home pages; inbox links sit between the two thresholds. **Decision:** the Inbox keeps `rf-full` with `email-2`; the trusted models are offered in the Scanner only. Common Crawl does not contain email tracking links (risk 4), so the inbox problem needs email-link data, not more web URLs.
+- The comparison JSON (`artifacts/results/trusted_comparison.json`), split, audit, snapshot and model manifests were written on Koko's PC under `artifacts/`; they are not reproduced here by hand.
