@@ -29,7 +29,7 @@ const INTERVALS = [
 export function defaultInboxModel(models: ModelInfo[]): string {
   const ok = models.filter((m) => m.available);
   const byId = (id: string) => ok.find((m) => m.configuration_id === id);
-  return (byId("rf-full-platform") ?? byId("rf-full") ?? groupModels(ok).flatMap((g) => g.models)[0])?.configuration_id ?? "";
+  return (byId("rf-full-inbox") ?? byId("rf-full-platform") ?? byId("rf-full") ?? groupModels(ok).flatMap((g) => g.models)[0])?.configuration_id ?? "";
 }
 
 export function TrustedDomainsEditor() {
