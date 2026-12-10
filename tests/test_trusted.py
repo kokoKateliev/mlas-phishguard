@@ -173,11 +173,11 @@ def test_trusted_models_carry_their_popularity_table(trusted, trusted_models):
     f = sc.features(parse_url("https://www.trusted3.example/a"))
     assert f[POP_FEATURE] == pytest.approx(math.log10(14))
     table = models_dir / "rf-full-pop-trusted" / "popularity.csv"
-    saved = table.read_text()
-    table.write_text(saved + "999,added.example\n")
+    saved = table.read_bytes()
+    table.write_bytes(saved + b"999,added.example\n")
     with pytest.raises(ArtifactError):
         load_scorer(models_dir, "rf-full-pop-trusted")
-    table.write_text(saved)
+    table.write_bytes(saved)
 
 
 def test_api_serves_trusted_models(trusted, trusted_models, monkeypatch):
