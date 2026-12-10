@@ -70,3 +70,21 @@ def test_adapt_refuses_too_few_labels(trained):
 
     with pytest.raises(ValueError):
         adapt(trained["cfg"], [("https://a.example/", 0)] * 5)
+
+
+def test_label_proposals_summary_and_apply(tmp_path, monkeypatch):
+    from backend.app import labels
+    from ml import propose_labels as pl
+
+    prop = {"rule": pl.RULE_VERSION, "emails_read": 10, "domains": {
+        "shop.example": {"tranco_rank": 50, "emails": 3, "flagged_links": 4,
+                         "proposed": ["https://shop.example/a/" + "x" * 50, "https://www.shop.example/b"]},
+        "news.example": {"tranco_rank": 900, "emails": 1, "flagged_links": 1, "proposed": ["https://news.example/c"]}}}
+    path = pl._proposals_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(prop))
+    s = pl.summary(prop)
+    assert s["links_proposed_safe"] == 3 and "http" not in json.dumps(s)
+    labels.set_labels([("https://www.shop.example/b", "phishing")])  # an existing label is never overwritten
+    res = pl.apply({"news.example"})
+    assert res["added_safe"] == 1 and res["totals"] == {"safe": 1, "phishing": 1}
