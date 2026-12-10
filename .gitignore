@@ -250,3 +250,6 @@ npm-debug.log*
 # Lab runs started from the API (M4); CLI runs and the summary are committed
 /artifacts/lab/api-runs/
 /artifacts/models/**/popularity.csv
+
+# Inbox models trained on the user's own link labels stay on their machine
+/artifacts/models/*-inbox/

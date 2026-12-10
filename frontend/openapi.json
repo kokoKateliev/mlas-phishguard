@@ -807,6 +807,126 @@
           }
         }
       }
+    },
+    "/api/v1/inbox/labels": {
+      "get": {
+        "summary": "Inbox Labels",
+        "description": "Links the user marked safe or phishing. Stored on this machine only (data/mailbox, git-ignored).",
+        "operationId": "inbox_labels_api_v1_inbox_labels_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkLabels"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Inbox Labels Set",
+        "operationId": "inbox_labels_set_api_v1_inbox_labels_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkLabelsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkLabels"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inbox/model": {
+      "get": {
+        "summary": "Inbox Model Job",
+        "operationId": "inbox_model_job_api_v1_inbox_model_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxModelJob"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Inbox Model Train",
+        "description": "Train rf-full-inbox / rf-host-only-inbox on the M1 data plus the user's labels (ml.email_adapt), in the background.",
+        "operationId": "inbox_model_train_api_v1_inbox_model_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxModelJob"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid URL or request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2132,6 +2252,7 @@
               "tracking",
               "trusted",
               "host_only",
+              "labelled",
               "invalid"
             ],
             "title": "Policy",
@@ -2225,6 +2346,89 @@
           "status"
         ],
         "title": "InboxLink"
+      },
+      "InboxModelJob": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "running",
+              "complete",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "started_at_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At Utc"
+          },
+          "finished_at_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At Utc"
+          },
+          "labels": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labels"
+          },
+          "progress": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Progress"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report",
+            "description": "ml.email_adapt report: label counts and the held-out before/after check."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "InboxModelJob"
       },
       "InboxScanRequest": {
         "properties": {
@@ -3271,6 +3475,108 @@
           "evasion_rate"
         ],
         "title": "LabTransform"
+      },
+      "LinkLabelItem": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Url"
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "safe",
+              "phishing",
+              "none"
+            ],
+            "title": "Label",
+            "description": "'none' removes the label."
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "label"
+        ],
+        "title": "LinkLabelItem"
+      },
+      "LinkLabels": {
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "safe",
+                "phishing"
+              ]
+            },
+            "type": "object",
+            "title": "Labels",
+            "description": "URL -> label. Stored on this machine only (data/mailbox)."
+          },
+          "safe": {
+            "type": "integer",
+            "title": "Safe"
+          },
+          "phishing": {
+            "type": "integer",
+            "title": "Phishing"
+          },
+          "min_for_training": {
+            "type": "integer",
+            "title": "Min For Training"
+          },
+          "changed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed"
+          },
+          "rejected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "labels",
+          "safe",
+          "phishing",
+          "min_for_training"
+        ],
+        "title": "LinkLabels"
+      },
+      "LinkLabelsUpdate": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LinkLabelItem"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "LinkLabelsUpdate"
       },
       "MailboxAlert": {
         "properties": {
