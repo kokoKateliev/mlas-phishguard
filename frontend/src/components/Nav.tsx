@@ -3,37 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const TABS = [
-  { href: "/", label: "Scanner" },
-  { href: "/inbox", label: "Inbox" },
-  { href: "/analytics", label: "Analytics" },
-  { href: "/lab", label: "Offline Lab" },
-] as const;
-
 export function Nav() {
   const pathname = usePathname();
+  const link = (href: string, label: string) => <Link href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>;
+
   return (
-    <nav aria-label="Main">
-      <ul className="flex gap-1">
-        {TABS.map((tab) => {
-          const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
-          return (
-            <li key={tab.href}>
-              <Link
-                href={tab.href}
-                aria-current={active ? "page" : undefined}
-                className={`block rounded-md px-3 py-1.5 text-sm font-medium ${
-                  active
-                    ? "bg-cyan-500/15 text-cyan-300 underline decoration-cyan-400 underline-offset-4"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+    <nav className="site-nav" aria-label="Main">
+      {link("/", "Scanner")}
+      {link("/inbox", "Inbox")}
+      <details key={pathname} className="nav-more">
+        <summary className={pathname === "/analytics" || pathname === "/lab" ? "more-active" : undefined}>More</summary>
+        <div>{link("/analytics", "Analytics")}{link("/lab", "Offline Lab")}</div>
+      </details>
     </nav>
   );
 }

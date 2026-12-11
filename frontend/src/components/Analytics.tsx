@@ -493,15 +493,15 @@ function PRChart({ models }: { models: EvaluatedModel[] }) {
     <div className="h-80 w-full rounded-xl border border-slate-800 bg-slate-900 p-3" role="img" aria-label="Precision-recall curves on the test partition. Values are in the metrics table.">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart margin={{ top: 8, right: 16, bottom: 20, left: 4 }}>
-          <CartesianGrid stroke="#1e293b" />
-          <XAxis type="number" dataKey="recall" domain={[0, 1]} stroke="#64748b" tick={{ fill: "#94a3b8", fontSize: 12 }} label={{ value: "Recall", position: "insideBottom", offset: -10, fill: "#94a3b8" }} />
-          <YAxis type="number" dataKey="precision" domain={[0, 1]} stroke="#64748b" tick={{ fill: "#94a3b8", fontSize: 12 }} label={{ value: "Precision", angle: -90, position: "insideLeft", fill: "#94a3b8" }} />
+          <CartesianGrid stroke="#dedbd2" />
+          <XAxis type="number" dataKey="recall" domain={[0, 1]} stroke="#716e66" tick={{ fill: "#635f57", fontSize: 12 }} label={{ value: "Recall", position: "insideBottom", offset: -10, fill: "#635f57" }} />
+          <YAxis type="number" dataKey="precision" domain={[0, 1]} stroke="#716e66" tick={{ fill: "#635f57", fontSize: 12 }} label={{ value: "Precision", angle: -90, position: "insideLeft", fill: "#635f57" }} />
           <Tooltip
-            contentStyle={{ background: "#0f172a", border: "1px solid #334155", color: "#e2e8f0", fontSize: 12 }}
+            contentStyle={{ background: "#fffefa", border: "1px solid #cdc9bf", color: "#24231f", fontSize: 12 }}
             formatter={(v) => (typeof v === "number" ? v.toFixed(3) : String(v))}
             labelFormatter={(l) => `Recall ${typeof l === "number" ? l.toFixed(3) : l}`}
           />
-          <Legend wrapperStyle={{ color: "#cbd5e1", fontSize: 12, paddingTop: 8 }} verticalAlign="top" />
+          <Legend wrapperStyle={{ color: "#484640", fontSize: 12, paddingTop: 8 }} verticalAlign="top" />
           {models.map((m) => (
             <Line
               key={m.configuration_id}
