@@ -2,10 +2,10 @@
   "configuration_id": "rf-host-only",
   "family": "random_forest",
   "label": "Random Forest (host only features)",
-  "version": "rf-host-only@cba63f5852",
+  "version": "rf-host-only@aab40a437d",
   "model_file": "model.joblib",
-  "model_sha256": "cba63f58526d1a625fd1fc75b01c39864c684c2905fe736737dae5c839dbedc5",
-  "trained_at_utc": "2026-12-05T00:03:58Z",
+  "model_sha256": "aab40a437d6b42f313b981dfe46146a258b986e1dda8a5248f566105f70e5536",
+  "trained_at_utc": "2026-12-09T16:52:45Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "host_only",
@@ -134,7 +134,7 @@
   "dataset_id": "ds-b7710492a262",
   "split_id": "split-4b075a1d1ab5",
   "seed": 20261204,
-  "config_hash": "1fa8487190b7",
+  "config_hash": "f59801de2658",
   "params": {
     "n_estimators": 200,
     "max_depth": null,
@@ -159,9 +159,9 @@
         "mean_f1": 0.2089674981364625,
         "std_f1": 0.050635747618755195,
         "fit_seconds": [
-          2.42,
-          2.25,
-          2.16
+          6.87,
+          6.34,
+          5.74
         ],
         "convergence_warnings": []
       },
@@ -179,9 +179,9 @@
         "mean_f1": 0.2100765207990094,
         "std_f1": 0.048035343223700705,
         "fit_seconds": [
-          2.28,
-          2.45,
-          2.4
+          6.05,
+          6.08,
+          5.61
         ],
         "convergence_warnings": []
       },
@@ -199,9 +199,9 @@
         "mean_f1": 0.21741755730799406,
         "std_f1": 0.04434055170308561,
         "fit_seconds": [
-          3.09,
-          3.18,
-          2.7
+          7.07,
+          7.37,
+          6.81
         ],
         "convergence_warnings": []
       },
@@ -219,9 +219,9 @@
         "mean_f1": 0.31815614137928605,
         "std_f1": 0.1606615453224658,
         "fit_seconds": [
-          3.01,
-          3.35,
-          3.08
+          7.45,
+          7.7,
+          6.84
         ],
         "convergence_warnings": []
       }
@@ -230,7 +230,7 @@
   "training": {
     "rows": 274316,
     "phishing": 32413,
-    "fit_seconds": 5.3,
+    "fit_seconds": 12.7,
     "convergence_warnings": []
   },
   "test_partition_used": false,

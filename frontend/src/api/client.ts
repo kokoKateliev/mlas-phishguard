@@ -99,7 +99,7 @@ export const api = {
     request<PredictResponse>("/predict", { method: "POST", body: JSON.stringify({ url, configuration_id }) }),
 };
 
-const MAIN_SETS = ["full", "full_platform"];
+const MAIN_SETS = ["full", "full_platform", "blend"];
 const trusted = (m: ModelInfo) => m.configuration_id.endsWith("-trusted");
 const own = (m: ModelInfo) => m.configuration_id.endsWith("-inbox");
 

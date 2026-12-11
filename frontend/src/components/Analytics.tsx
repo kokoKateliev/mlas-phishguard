@@ -5,7 +5,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import { api, type EvaluatedModel, type Evaluation, type EvaluationSummary, type Metric, type Metrics } from "@/api/client";
 
 // Chart colors for Logistic Regression and Random Forest
-const FAMILY_COLOR: Record<string, string> = { logistic_regression: "#338ced", random_forest: "#e76624" };
+const FAMILY_COLOR: Record<string, string> = { logistic_regression: "#338ced", random_forest: "#e76624", blend: "#2fa36b" };
 const OP_LABEL: Record<string, string> = { max_val_f1: "Max validation F1", val_fpr_target: "1% validation FPR target" };
 
 type LoadState =

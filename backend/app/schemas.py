@@ -33,7 +33,7 @@ class Health(BaseModel):
 
 class ModelInfo(BaseModel):
     configuration_id: str
-    family: Literal["logistic_regression", "random_forest"]
+    family: Literal["logistic_regression", "random_forest", "blend"]
     label: str
     version: str
     threshold: float

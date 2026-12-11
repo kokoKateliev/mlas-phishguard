@@ -90,6 +90,8 @@ def host_model(model: ServedModel) -> ServedModel:
         return model
     cid = model.configuration_id
     fam = cid.split("-", 1)[0]
+    if fam == "blend":
+        fam = "rf"  # The blend uses the Random Forest host-only fallback.
     # rf-full[-platform]-pop-trusted -> rf-host-only-pop-trusted; otherwise the M2 rf-host-only
     cands = [f"{fam}-host-only-pop-trusted"] if cid.endswith("-pop-trusted") else []
     if cid.endswith("-inbox"):

@@ -67,6 +67,8 @@ class ServedModel:
         if self.mock:
             digest = hashlib.sha256(f"{self.configuration_id}|{url.canonical}".encode()).digest()
             return round(int.from_bytes(digest[:4], "big") / 0xFFFFFFFF, 4), feats
+        if hasattr(self.estimator, "score_urls"):  # the blend reads the URL itself (ml.blend)
+            return float(self.estimator.score_urls([normalize(url, self.normalization)])[0]), feats
         x = np.array([[feats[n] for n in self.feature_order]], dtype=np.float64)
         return float(self.estimator.predict_proba(x)[0, self.positive_index]), feats
 
@@ -76,6 +78,8 @@ class ServedModel:
             return np.array([self.score(u)[0] for u in urls])
         if not urls:
             return np.zeros(0)
+        if hasattr(self.estimator, "score_urls"):
+            return self.estimator.score_urls([normalize(u, self.normalization) for u in urls])
         rows = [extract_all(normalize(u, self.normalization), self.popularity) for u in urls]
         X = np.array([[f[n] for n in self.feature_order] for f in rows], dtype=np.float64)
         return self.estimator.predict_proba(X)[:, self.positive_index]
