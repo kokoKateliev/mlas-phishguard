@@ -2,10 +2,10 @@
   "configuration_id": "rf-norm",
   "family": "random_forest",
   "label": "Random Forest (full features, norm-1 normalization defense)",
-  "version": "rf-norm@157aea08df",
+  "version": "rf-norm@78bd02d96a",
   "model_file": "model.joblib",
-  "model_sha256": "157aea08df509668fcbc408a7970cd38929ae9f3859d67f86355e7663deae94f",
-  "trained_at_utc": "2026-12-05T16:15:46Z",
+  "model_sha256": "78bd02d96ada31b261d655ed853c9366737b9050f94033f2b8b2435b3a059156",
+  "trained_at_utc": "2026-12-09T17:07:12Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "full",
@@ -171,7 +171,7 @@
   },
   "class_weight": null,
   "selection": {
-    "rule": "hyperparameters copied from rf-full (rf-full@7207e41538)",
+    "rule": "hyperparameters copied from rf-full (rf-full@afc4947706)",
     "params": {
       "n_estimators": 200,
       "max_depth": null,
@@ -181,7 +181,7 @@
   "training": {
     "rows": 274316,
     "phishing": 32413,
-    "fit_seconds": 21.05,
+    "fit_seconds": 31.35,
     "convergence_warnings": []
   },
   "test_partition_used": false,

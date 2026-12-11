@@ -1,0 +1,17 @@
+{
+  "source": "phiusiil",
+  "name": "PhiUSIIL Phishing URL Dataset (UCI ML Repository, id 967)",
+  "provider_url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+  "file": "data/raw/phiusiil/PhiUSIIL_Phishing_URL_Dataset.csv",
+  "file_name": "PhiUSIIL_Phishing_URL_Dataset.csv",
+  "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "bytes": 56854345,
+  "lines": 235796,
+  "retrieved_at_utc": "2026-12-09T19:58:36Z",
+  "retrieved_at_note": "given on the command line",
+  "snapshot_recorded_at_utc": "2026-12-09T20:30:57Z",
+  "acquisition_method": "fetched from https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+  "terms": "CC BY 4.0. Cite Prasad and Chandra, Computers & Security 136 (2024) 103545.",
+  "redistribution": "Not committed; ship the link and this note.",
+  "role": "trusted-data experiment: legitimate rows only (PhiUSIIL label 1 -> our label 0); its phishing rows are excluded"
+}

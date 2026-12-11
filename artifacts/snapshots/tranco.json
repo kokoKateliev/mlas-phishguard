@@ -1,0 +1,19 @@
+{
+  "source": "tranco",
+  "name": "Tranco top sites list (default list, pay-level domains)",
+  "provider_url": "https://tranco-list.eu/top-1m.csv.zip",
+  "file": "data/raw/tranco/top-1m.csv",
+  "file_name": "top-1m.csv",
+  "sha256": "596e74ad0a05f5e43b4081b5f4a8fc7167dd37eb4f741e447704bb0d64d48be0",
+  "bytes": 22697230,
+  "lines": 1000000,
+  "retrieved_at_utc": "2026-12-09T19:58:25Z",
+  "retrieved_at_note": "given on the command line",
+  "snapshot_recorded_at_utc": "2026-12-09T19:58:30Z",
+  "acquisition_method": "fetched from https://tranco-list.eu/top-1m.csv.zip",
+  "terms": "Free for research. Cite Le Pochat et al., NDSS 2019, and the list ID recorded in the snapshot.",
+  "redistribution": "Not committed; the list ID in the snapshot lets anyone download the same list from tranco-list.eu.",
+  "role": "trusted-data experiment: popularity feature (pop-1) and the domains from which Common Crawl URLs are sampled",
+  "tranco_list_id": "GQ5JK",
+  "permalink": "https://tranco-list.eu/list/GQ5JK/1000000"
+}

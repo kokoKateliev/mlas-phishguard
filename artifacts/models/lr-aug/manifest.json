@@ -2,10 +2,10 @@
   "configuration_id": "lr-aug",
   "family": "logistic_regression",
   "label": "Logistic Regression (full features, augmentation defense)",
-  "version": "lr-aug@5ee961f287",
+  "version": "lr-aug@f717b1cacc",
   "model_file": "model.joblib",
-  "model_sha256": "5ee961f2873f5784a1725d26e858324d9201baf40a53648db8b173d05afda8cd",
-  "trained_at_utc": "2026-12-05T16:15:22Z",
+  "model_sha256": "f717b1cacc4161fe16cc5689471557f0c90713de76d218f6ad7d7d23ebfc2ac5",
+  "trained_at_utc": "2026-12-09T17:06:36Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "full",
@@ -20,7 +20,7 @@
     "suites": {
       "lexical-structure-v1": {
         "rows": 216,
-        "sha256": "31372e6efc005400296ef3765bf23104e34752eefe50a7769236503a218ad255",
+        "sha256": "626f9014d8cde595d62d66516180235b1f1518ca1ec42a64a60ff7102f80514b",
         "families": [
           "LC3",
           "LP3",
@@ -29,7 +29,7 @@
       },
       "keyword-dependence-v1": {
         "rows": 216,
-        "sha256": "dd5092c42caa8b53e33879d190dff1e1fe59158ff18457d7a1af75e88a119909",
+        "sha256": "cbaeb843e03bc4750f28cff77a2c0efaaec2d2b4e78bb6416ac5ed49de7f3b54",
         "families": [
           "KC1",
           "KC4",
@@ -38,7 +38,7 @@
       },
       "parser-normalization-v1": {
         "rows": 144,
-        "sha256": "24242f4b8145ae8e44fc1d029aec0384d7c740cc05213ff342b8fbd4d814b718",
+        "sha256": "70eca247f4da7dbc047a94a0c1cb7ef041fd39b0d307d9695e8d9f114786b771",
         "families": [
           "PC3",
           "PP3"
@@ -52,24 +52,24 @@
         "rows_added": 1372,
         "phishing_added": 707,
         "val_f1": 0.583496,
-        "threshold": 0.3441563076749668,
-        "fit_seconds": 2.16
+        "threshold": 0.3441563076580459,
+        "fit_seconds": 1.88
       },
       {
         "ratio": 0.01,
         "rows_added": 2743,
         "phishing_added": 1390,
         "val_f1": 0.581831,
-        "threshold": 0.36646598162150473,
-        "fit_seconds": 2.07
+        "threshold": 0.36646598150184656,
+        "fit_seconds": 1.84
       },
       {
         "ratio": 0.02,
         "rows_added": 5486,
         "phishing_added": 2774,
         "val_f1": 0.579093,
-        "threshold": 0.35943660125480886,
-        "fit_seconds": 1.87
+        "threshold": 0.3594366012634169,
+        "fit_seconds": 1.78
       }
     ]
   },
@@ -125,11 +125,11 @@
     1
   ],
   "positive_class": 1,
-  "threshold": 0.3441563076749668,
+  "threshold": 0.3441563076580459,
   "threshold_rule": "max_val_f1_ties_to_higher_recall",
   "operating_points": {
     "max_val_f1": {
-      "threshold": 0.3441563076749668,
+      "threshold": 0.3441563076580459,
       "validation": {
         "n": 56472,
         "confusion": {
@@ -174,7 +174,7 @@
     },
     "val_fpr_target": {
       "target": 0.01,
-      "threshold": 0.6613491815290993,
+      "threshold": 0.6613491815280519,
       "validation": {
         "n": 56472,
         "confusion": {
@@ -228,7 +228,7 @@
   },
   "class_weight": null,
   "selection": {
-    "rule": "hyperparameters copied from lr-full (lr-full@b280309389)",
+    "rule": "hyperparameters copied from lr-full (lr-full@a4be9b83b5)",
     "params": {
       "C": 1
     }
@@ -238,7 +238,7 @@
     "phishing": 33120,
     "real_rows": 274316,
     "synthetic_rows": 1372,
-    "fit_seconds": 2.16,
+    "fit_seconds": 1.88,
     "convergence_warnings": []
   },
   "test_partition_used": false,

@@ -1,0 +1,103 @@
+{
+  "dataset_id": "ds-33ee42a3bdf7",
+  "preparation_version": "prep-1",
+  "config_file": "experiment-trusted.json",
+  "config_hash": "d585b0a4d14a",
+  "sources": {
+    "kaggle": {
+      "name": "Malicious And Benign URLs (Kaggle, siddharthkumar25)",
+      "provider_url": "https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls",
+      "file_name": "urldata.csv",
+      "sha256": "e40f2383fb3542b168087b96e43096de196e14ab049c49092771a31c244f3133",
+      "lines": 450177,
+      "retrieved_at_utc": "2026-12-04T17:18:50Z",
+      "terms": "Check and record the licence shown on the dataset's Kaggle page at download time.",
+      "redistribution": "Do not commit raw rows; ship the link and this acquisition note."
+    },
+    "phishtank": {
+      "name": "PhishTank verified online feed",
+      "provider_url": "http://data.phishtank.com/data/online-valid.csv",
+      "file_name": "verified_online.csv",
+      "sha256": "caa13a8dd380c5008001779f50a11fdd9e3a3167f3a03c5a425c9e3d0a0761f8",
+      "lines": 42209,
+      "retrieved_at_utc": "2026-12-04T17:24:52Z",
+      "terms": "See https://phishtank.org/developer_info.php and record the terms in force at download time.",
+      "redistribution": "Do not commit raw rows; ship the acquisition script."
+    },
+    "commoncrawl": {
+      "name": "Common Crawl URL index sample (legitimate URLs on Tranco top domains)",
+      "provider_url": "https://index.commoncrawl.org/",
+      "file_name": "urls.csv",
+      "sha256": "02cb55bece184f5d4b66aee07a525c62d983f312fa5d38d7dde395407dc56f52",
+      "lines": 4481,
+      "retrieved_at_utc": "2026-12-09T23:08:14Z",
+      "terms": "Common Crawl Terms of Use; the index is free to use for research.",
+      "redistribution": "Do not commit raw rows; ship the sampling script and the crawl ID."
+    },
+    "phiusiil": {
+      "name": "PhiUSIIL Phishing URL Dataset (UCI ML Repository, id 967)",
+      "provider_url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+      "file_name": "PhiUSIIL_Phishing_URL_Dataset.csv",
+      "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+      "lines": 235796,
+      "retrieved_at_utc": "2026-12-09T19:58:36Z",
+      "terms": "CC BY 4.0. Cite Prasad and Chandra, Computers & Security 136 (2024) 103545.",
+      "redistribution": "Not committed; ship the link and this note."
+    }
+  },
+  "label_map": {
+    "kaggle": "label 'benign' -> 0; 'malicious' excluded (mixes phishing, malware, defacement)",
+    "phishtank": "verified == 'yes' -> 1; other rows excluded",
+    "commoncrawl": "every sampled URL -> 0 (HTTP 200 HTML capture on a Tranco top domain)",
+    "phiusiil": "label 1 (legitimate) -> 0; label 0 (phishing) excluded",
+    "classes": {
+      "0": "benign",
+      "1": "phishing"
+    }
+  },
+  "parse_policy": {
+    "max_length": 4096,
+    "missing_scheme": "infer_http"
+  },
+  "normalization": {
+    "version": "prefix-1",
+    "drop_scheme": true,
+    "strip_leading_www": true,
+    "_why": "Kaggle benign URLs almost all carry an added https scheme and www. host prefix (decision 2026-12-04). Duplicate detection uses this key now; the M2 feature extractor must apply the same rule."
+  },
+  "grouping": {
+    "by": "registrable_domain",
+    "private": false,
+    "psl": "tldextract==5.4.0 bundled snapshot"
+  },
+  "counts": {
+    "raw": 732659,
+    "label_excluded": 205383,
+    "parse_rejected": 51,
+    "dedup_dropped": 2359,
+    "retained": 524866,
+    "retained_benign": 483181,
+    "retained_phishing": 41685,
+    "unique_hosts": 256092,
+    "unique_registrable_domains": 219848,
+    "unique_groups": 219868,
+    "mixed_class_groups": 137
+  },
+  "exclusions": {
+    "dedup/DUPLICATE_CANONICAL": 269,
+    "dedup/DUPLICATE_CANONICAL_CROSS_SOURCE": 1284,
+    "dedup/DUPLICATE_EXACT": 2,
+    "dedup/DUPLICATE_EXACT_CROSS_SOURCE": 394,
+    "dedup/DUPLICATE_PREFIX": 376,
+    "dedup/DUPLICATE_PREFIX_CROSS_SOURCE": 21,
+    "dedup/LABEL_CONFLICT": 13,
+    "label/LABEL_EXCLUDED": 205383,
+    "parse/CONTROL_CHARS": 1,
+    "parse/EMBEDDED_CREDENTIALS": 5,
+    "parse/INTERNAL_WHITESPACE": 5,
+    "parse/INVALID_HOST": 1,
+    "parse/TOO_LONG": 3,
+    "parse/UNSUPPORTED_SCHEME": 36
+  },
+  "records_file_sha256": "5a578178bf661e5a940fdd052be4dff2ab08f70dfe25a53db60c1840ac18d72a"
+}

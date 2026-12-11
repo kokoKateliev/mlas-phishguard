@@ -2,7 +2,7 @@
   "split_id": "split-4b075a1d1ab5",
   "dataset_id": "ds-b7710492a262",
   "seed": 20261204,
-  "config_hash": "5fed770d97f1",
+  "config_hash": "f59801de2658",
   "method_version": "greedy-balanced-1",
   "method": "seeded class-balanced greedy assignment of whole registrable-domain groups to 20 buckets",
   "split_config": {
@@ -15,7 +15,7 @@
     "cv_folds": 3
   },
   "assignments_file": "split-4b075a1d1ab5.assignments.csv.gz",
-  "assignments_sha256": "d924554fbd2f30dabfd39685e14f40fee091022f123f968ce33513339c3bef06",
+  "assignments_sha256": "b253cf5ce0a7c3be378c7c599294ebe526c55638c8af22aba559a18599d75590",
   "partitions": {
     "train": {
       "urls": 274316,

@@ -2,10 +2,10 @@
   "configuration_id": "rf-aug",
   "family": "random_forest",
   "label": "Random Forest (full features, augmentation defense)",
-  "version": "rf-aug@f753e4c5a3",
+  "version": "rf-aug@c8a8e46e18",
   "model_file": "model.joblib",
-  "model_sha256": "f753e4c5a305b8b8008ae109b68fee6ba494015f985ea921b5f1074572fa8c3f",
-  "trained_at_utc": "2026-12-05T16:16:57Z",
+  "model_sha256": "c8a8e46e18e8204a62d1af56af1a67d236f62e7f4896ef0c8f3f0cd03a397acf",
+  "trained_at_utc": "2026-12-09T17:08:58Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "full",
@@ -20,7 +20,7 @@
     "suites": {
       "lexical-structure-v1": {
         "rows": 216,
-        "sha256": "31372e6efc005400296ef3765bf23104e34752eefe50a7769236503a218ad255",
+        "sha256": "626f9014d8cde595d62d66516180235b1f1518ca1ec42a64a60ff7102f80514b",
         "families": [
           "LC3",
           "LP3",
@@ -29,7 +29,7 @@
       },
       "keyword-dependence-v1": {
         "rows": 216,
-        "sha256": "dd5092c42caa8b53e33879d190dff1e1fe59158ff18457d7a1af75e88a119909",
+        "sha256": "cbaeb843e03bc4750f28cff77a2c0efaaec2d2b4e78bb6416ac5ed49de7f3b54",
         "families": [
           "KC1",
           "KC4",
@@ -38,7 +38,7 @@
       },
       "parser-normalization-v1": {
         "rows": 144,
-        "sha256": "24242f4b8145ae8e44fc1d029aec0384d7c740cc05213ff342b8fbd4d814b718",
+        "sha256": "70eca247f4da7dbc047a94a0c1cb7ef041fd39b0d307d9695e8d9f114786b771",
         "families": [
           "PC3",
           "PP3"
@@ -53,7 +53,7 @@
         "phishing_added": 707,
         "val_f1": 0.702016,
         "threshold": 0.2483868230358505,
-        "fit_seconds": 23.35
+        "fit_seconds": 34.15
       },
       {
         "ratio": 0.01,
@@ -61,7 +61,7 @@
         "phishing_added": 1390,
         "val_f1": 0.698012,
         "threshold": 0.3059090909090909,
-        "fit_seconds": 23.1
+        "fit_seconds": 33.46
       },
       {
         "ratio": 0.02,
@@ -69,7 +69,7 @@
         "phishing_added": 2774,
         "val_f1": 0.704091,
         "threshold": 0.27499999999999997,
-        "fit_seconds": 21.0
+        "fit_seconds": 34.54
       }
     ]
   },
@@ -230,7 +230,7 @@
   },
   "class_weight": null,
   "selection": {
-    "rule": "hyperparameters copied from rf-full (rf-full@7207e41538)",
+    "rule": "hyperparameters copied from rf-full (rf-full@afc4947706)",
     "params": {
       "n_estimators": 200,
       "max_depth": null,
@@ -242,7 +242,7 @@
     "phishing": 35187,
     "real_rows": 274316,
     "synthetic_rows": 5486,
-    "fit_seconds": 21.0,
+    "fit_seconds": 34.54,
     "convergence_warnings": []
   },
   "test_partition_used": false,
