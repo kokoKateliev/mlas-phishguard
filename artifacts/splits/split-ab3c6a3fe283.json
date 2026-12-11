@@ -1,0 +1,189 @@
+{
+  "split_id": "split-ab3c6a3fe283",
+  "dataset_id": "ds-33ee42a3bdf7",
+  "seed": 20261204,
+  "config_hash": "d585b0a4d14a",
+  "method_version": "greedy-balanced-1",
+  "method": "seeded class-balanced greedy assignment of whole registrable-domain groups to 20 buckets",
+  "split_config": {
+    "group_by": "registrable_domain",
+    "psl_private_domains": false,
+    "n_buckets": 20,
+    "train_buckets": 14,
+    "val_buckets": 3,
+    "test_buckets": 3,
+    "cv_folds": 3,
+    "inherit": {
+      "config": "experiment.json",
+      "_why": "Groups already in the M1 split keep their partition and CV fold, so the M3 test set stays a subset of the new test set and the baseline models can be compared on it without leakage. Only new groups are dealt into buckets."
+    }
+  },
+  "assignments_file": "split-ab3c6a3fe283.assignments.csv.gz",
+  "assignments_sha256": "4e0b4f56144421227e7287d3e1379249cbd8f55b3589173977238ed9d411e7ec",
+  "partitions": {
+    "train": {
+      "urls": 370144,
+      "benign": 337732,
+      "phishing": 32412,
+      "unique_hosts": 177410,
+      "unique_groups": 152743,
+      "phishing_groups": 2748,
+      "by_source": {
+        "kaggle": 241903,
+        "phiusiil": 92999,
+        "phishtank": 32412,
+        "commoncrawl": 2830
+      },
+      "largest_group_share": 0.0348,
+      "top_groups": [
+        {
+          "group": "g-da6b387601",
+          "rows": 12895
+        },
+        {
+          "group": "g-4dc3a76939",
+          "rows": 8657
+        },
+        {
+          "group": "g-31193328f8",
+          "rows": 8303
+        },
+        {
+          "group": "g-9cbaf9245d",
+          "rows": 7260
+        },
+        {
+          "group": "g-d4c9d90273",
+          "rows": 5617
+        }
+      ]
+    },
+    "val": {
+      "urls": 77661,
+      "benign": 73025,
+      "phishing": 4636,
+      "unique_hosts": 40555,
+      "unique_groups": 33560,
+      "phishing_groups": 1197,
+      "by_source": {
+        "kaggle": 51834,
+        "phiusiil": 20172,
+        "phishtank": 4636,
+        "commoncrawl": 1019
+      },
+      "largest_group_share": 0.024,
+      "top_groups": [
+        {
+          "group": "g-f52f156024",
+          "rows": 1867
+        },
+        {
+          "group": "g-e2e32b8c8d",
+          "rows": 1704
+        },
+        {
+          "group": "g-d515ac8f26",
+          "rows": 1701
+        },
+        {
+          "group": "g-d95166f219",
+          "rows": 1089
+        },
+        {
+          "group": "g-f1efd3844f",
+          "rows": 1089
+        }
+      ]
+    },
+    "test": {
+      "urls": 77061,
+      "benign": 72424,
+      "phishing": 4637,
+      "unique_hosts": 38127,
+      "unique_groups": 33565,
+      "phishing_groups": 1189,
+      "by_source": {
+        "kaggle": 51836,
+        "phiusiil": 19988,
+        "phishtank": 4637,
+        "commoncrawl": 600
+      },
+      "largest_group_share": 0.0216,
+      "top_groups": [
+        {
+          "group": "g-e5dfbc2c97",
+          "rows": 1663
+        },
+        {
+          "group": "g-e475992c7f",
+          "rows": 1523
+        },
+        {
+          "group": "g-5b20f5a422",
+          "rows": 1444
+        },
+        {
+          "group": "g-c4635a642f",
+          "rows": 1274
+        },
+        {
+          "group": "g-f3c5106c41",
+          "rows": 1154
+        }
+      ]
+    }
+  },
+  "row_shares": {
+    "train": 0.7052,
+    "val": 0.148,
+    "test": 0.1468
+  },
+  "overlap": {
+    "canonical_url": 0,
+    "normalized_url": 0,
+    "host": 0,
+    "group": 0
+  },
+  "inherited_from": {
+    "dataset_id": "ds-b7710492a262",
+    "split_id": "split-4b075a1d1ab5",
+    "inherited_records": 397151,
+    "inherited_groups": 94409,
+    "new_records": 127715,
+    "new_groups": 125459
+  },
+  "cv_folds": [
+    {
+      "fold": 0,
+      "urls": 123287,
+      "benign": 112484,
+      "phishing": 10803,
+      "groups": 50912,
+      "phishing_groups": 913
+    },
+    {
+      "fold": 1,
+      "urls": 123352,
+      "benign": 112547,
+      "phishing": 10805,
+      "groups": 50915,
+      "phishing_groups": 920
+    },
+    {
+      "fold": 2,
+      "urls": 123505,
+      "benign": 112701,
+      "phishing": 10804,
+      "groups": 50916,
+      "phishing_groups": 915
+    }
+  ],
+  "cv_folds_usable": true,
+  "fpr_target": {
+    "configured": 0.01,
+    "effective": 0.01,
+    "rule": "use 0.02 if validation has fewer than 1000 benign URLs",
+    "validation_benign": 73025,
+    "decided_before_test_evaluation": true
+  }
+}

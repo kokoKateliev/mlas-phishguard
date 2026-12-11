@@ -1,0 +1,30 @@
+{
+  "source": "commoncrawl",
+  "name": "Common Crawl URL index sample (legitimate URLs on Tranco top domains)",
+  "provider_url": "https://index.commoncrawl.org/",
+  "file": "data/raw/commoncrawl/urls.csv",
+  "file_name": "urls.csv",
+  "sha256": "02cb55bece184f5d4b66aee07a525c62d983f312fa5d38d7dde395407dc56f52",
+  "bytes": 615129,
+  "lines": 4481,
+  "retrieved_at_utc": "2026-12-09T23:08:14Z",
+  "retrieved_at_note": "given on the command line",
+  "snapshot_recorded_at_utc": "2026-12-09T23:46:02Z",
+  "acquisition_method": "sampled from the Common Crawl URL index (index only, no pages)",
+  "terms": "Common Crawl Terms of Use; the index is free to use for research.",
+  "redistribution": "Do not commit raw rows; ship the sampling script and the crawl ID.",
+  "role": "trusted-data experiment: benign (label 0) full URLs, including long paths and queries",
+  "domains_skipped_index_errors": 1,
+  "skipped_domains": [
+    "doi.org"
+  ],
+  "crawl_id": "CC-MAIN-2026-47",
+  "cdx_api": "https://index.commoncrawl.org/CC-MAIN-2026-47-index",
+  "domains": 300,
+  "per_domain": 30,
+  "fetch_limit": 1000,
+  "seed": 20261204,
+  "domains_without_urls_this_run": 40,
+  "tranco_list_id": "GQ5JK",
+  "tranco_sha256": "596e74ad0a05f5e43b4081b5f4a8fc7167dd37eb4f741e447704bb0d64d48be0"
+}

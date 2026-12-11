@@ -1,0 +1,2341 @@
+{
+  "experiment": "trusted-data (Common Crawl + PhiUSIIL legitimate URLs, Tranco popularity feature)",
+  "dataset_id": "ds-33ee42a3bdf7",
+  "split_id": "split-ab3c6a3fe283",
+  "test_rows": {
+    "all": 77061,
+    "m3_sources": 56473,
+    "phishing": 4637,
+    "benign_by_source": {
+      "kaggle": 51836,
+      "phiusiil": 19988,
+      "commoncrawl": 600
+    }
+  },
+  "openphish_eligible": 29,
+  "test_popularity_coverage": {
+    "commoncrawl/benign": {
+      "n": 600,
+      "flagged": 600,
+      "rate": 1.0
+    },
+    "kaggle/benign": {
+      "n": 51836,
+      "flagged": 33702,
+      "rate": 0.650166
+    },
+    "phishtank/phishing": {
+      "n": 4637,
+      "flagged": 3383,
+      "rate": 0.729567
+    },
+    "phiusiil/benign": {
+      "n": 19988,
+      "flagged": 6468,
+      "rate": 0.323594
+    }
+  },
+  "note": "Post-hoc experiment after M3/M4. Baselines were trained on the M1 dataset; their training groups are all in the train partition here too, so no test group was seen by any model.",
+  "models": {
+    "lr-full": {
+      "label": "Logistic Regression (full features)",
+      "trained_on": "ds-b7710492a262",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.34125772685158046,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 2737,
+              "fp": 4152,
+              "tn": 68272,
+              "fn": 1900
+            },
+            "accuracy": {
+              "value": 0.921465,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.3973,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.590252,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.474926,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.444186,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.057329,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.852109,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.487402,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 2737,
+              "fp": 944,
+              "tn": 50892,
+              "fn": 1900
+            },
+            "accuracy": {
+              "value": 0.94964,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.743548,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.590252,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.658091,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.636201,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.018211,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.907212,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.696386,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 88,
+              "rate": 0.146667
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 944,
+              "rate": 0.018211
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 3120,
+              "rate": 0.156094
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 557,
+            "rate": 0.928333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 13,
+            "rate": 0.448276
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.6637121901777451,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1724,
+              "fp": 1150,
+              "tn": 71274,
+              "fn": 2913
+            },
+            "accuracy": {
+              "value": 0.947276,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.599861,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.371792,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.45906,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.44668,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.015879,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.852109,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.487402,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1724,
+              "fp": 219,
+              "tn": 51617,
+              "fn": 2913
+            },
+            "accuracy": {
+              "value": 0.94454,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.887288,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.371792,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.524012,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.553627,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.004225,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.907212,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.696386,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 62,
+              "rate": 0.103333
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 219,
+              "rate": 0.004225
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 869,
+              "rate": 0.043476
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 541,
+            "rate": 0.901667
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 11,
+            "rate": 0.37931
+          }
+        }
+      }
+    },
+    "rf-full": {
+      "label": "Random Forest (full features)",
+      "trained_on": "ds-b7710492a262",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.225,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 3577,
+              "fp": 5826,
+              "tn": 66598,
+              "fn": 1060
+            },
+            "accuracy": {
+              "value": 0.910642,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.380411,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.771404,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.509544,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.502019,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.080443,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.91828,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.53698,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 3577,
+              "fp": 952,
+              "tn": 50884,
+              "fn": 1060
+            },
+            "accuracy": {
+              "value": 0.964372,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.789799,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.771404,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.780493,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.761171,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.018366,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.951952,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.809401,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 129,
+              "rate": 0.215
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 952,
+              "rate": 0.018366
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 4745,
+              "rate": 0.237392
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 542,
+            "rate": 0.903333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 18,
+            "rate": 0.62069
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.6002500000000001,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1863,
+              "fp": 1736,
+              "tn": 70688,
+              "fn": 2774
+            },
+            "accuracy": {
+              "value": 0.941475,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.517644,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.401768,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.452404,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.425792,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.02397,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.91828,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.53698,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1863,
+              "fp": 217,
+              "tn": 51619,
+              "fn": 2774
+            },
+            "accuracy": {
+              "value": 0.947037,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.895673,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.401768,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.554712,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.579506,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.004186,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.951952,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.809401,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 18,
+              "rate": 0.03
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 217,
+              "rate": 0.004186
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 1501,
+              "rate": 0.075095
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 422,
+            "rate": 0.703333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 12,
+            "rate": 0.413793
+          }
+        }
+      }
+    },
+    "lr-full-trusted": {
+      "label": "Logistic Regression (full features, trusted data)",
+      "trained_on": "ds-33ee42a3bdf7",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.4410068887353717,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1980,
+              "fp": 532,
+              "tn": 71892,
+              "fn": 2657
+            },
+            "accuracy": {
+              "value": 0.958617,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.788217,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.427,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.553924,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.56198,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.007346,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.899959,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.625001,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1980,
+              "fp": 449,
+              "tn": 51387,
+              "fn": 2657
+            },
+            "accuracy": {
+              "value": 0.945,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.81515,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.427,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.56043,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.566076,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.008662,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.886703,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.650941,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 69,
+              "rate": 0.115
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 449,
+              "rate": 0.008662
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 14,
+              "rate": 0.0007
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 549,
+            "rate": 0.915
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 12,
+            "rate": 0.413793
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.5893318007782496,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1603,
+              "fp": 289,
+              "tn": 72135,
+              "fn": 3034
+            },
+            "accuracy": {
+              "value": 0.956878,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.847252,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.345698,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.49104,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.52509,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.00399,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.899959,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.625001,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1603,
+              "fp": 211,
+              "tn": 51625,
+              "fn": 3034
+            },
+            "accuracy": {
+              "value": 0.942539,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.883682,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.345698,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.496977,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.531909,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.004071,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.886703,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.650941,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 65,
+              "rate": 0.108333
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 211,
+              "rate": 0.004071
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 13,
+              "rate": 0.00065
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 531,
+            "rate": 0.885
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 10,
+            "rate": 0.344828
+          }
+        }
+      }
+    },
+    "rf-full-trusted": {
+      "label": "Random Forest (full features, trusted data)",
+      "trained_on": "ds-33ee42a3bdf7",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.22,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 3460,
+              "fp": 1082,
+              "tn": 71342,
+              "fn": 1177
+            },
+            "accuracy": {
+              "value": 0.970686,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.761779,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.746172,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.753895,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.738356,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.01494,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.95152,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.772031,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 3460,
+              "fp": 924,
+              "tn": 50912,
+              "fn": 1177
+            },
+            "accuracy": {
+              "value": 0.962796,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.789234,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.746172,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.767099,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.747247,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.017825,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.944133,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.786447,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 99,
+              "rate": 0.165
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 924,
+              "rate": 0.017825
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 59,
+              "rate": 0.002952
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 540,
+            "rate": 0.9
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 18,
+            "rate": 0.62069
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.5536538461538462,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1840,
+              "fp": 275,
+              "tn": 72149,
+              "fn": 2797
+            },
+            "accuracy": {
+              "value": 0.960135,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.869976,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.396808,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.545024,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.572052,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.003797,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.95152,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.772031,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1840,
+              "fp": 246,
+              "tn": 51590,
+              "fn": 2797
+            },
+            "accuracy": {
+              "value": 0.946116,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.882071,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.396808,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.547375,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.57067,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.004746,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.944133,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.786447,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 15,
+              "rate": 0.025
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 246,
+              "rate": 0.004746
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 14,
+              "rate": 0.0007
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 360,
+            "rate": 0.6
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 11,
+            "rate": 0.37931
+          }
+        }
+      }
+    },
+    "lr-full-pop-trusted": {
+      "label": "Logistic Regression (full pop features, trusted data)",
+      "trained_on": "ds-33ee42a3bdf7",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.4267795114418368,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1966,
+              "fp": 517,
+              "tn": 71907,
+              "fn": 2671
+            },
+            "accuracy": {
+              "value": 0.95863,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.791784,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.423981,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.552247,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.561356,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.007139,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.899637,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.627136,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1966,
+              "fp": 425,
+              "tn": 51411,
+              "fn": 2671
+            },
+            "accuracy": {
+              "value": 0.945177,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.82225,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.423981,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.559476,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.566871,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.008199,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.887077,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.655605,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 75,
+              "rate": 0.125
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 425,
+              "rate": 0.008199
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 17,
+              "rate": 0.000851
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 551,
+            "rate": 0.918333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 12,
+            "rate": 0.413793
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.5691693214137277,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1598,
+              "fp": 286,
+              "tn": 72138,
+              "fn": 3039
+            },
+            "accuracy": {
+              "value": 0.956852,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.848195,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.344619,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.490109,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.524579,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.003949,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.899637,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.627136,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1598,
+              "fp": 206,
+              "tn": 51630,
+              "fn": 3039
+            },
+            "accuracy": {
+              "value": 0.942539,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.885809,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.344619,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.496196,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.531799,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.003974,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.887077,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.655605,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 66,
+              "rate": 0.11
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 206,
+              "rate": 0.003974
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 14,
+              "rate": 0.0007
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 535,
+            "rate": 0.891667
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 10,
+            "rate": 0.344828
+          }
+        }
+      }
+    },
+    "rf-full-pop-trusted": {
+      "label": "Random Forest (full pop features, trusted data)",
+      "trained_on": "ds-33ee42a3bdf7",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.24333333333333332,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 3260,
+              "fp": 707,
+              "tn": 71717,
+              "fn": 1377
+            },
+            "accuracy": {
+              "value": 0.972956,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.82178,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.703041,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.757787,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.746098,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.009762,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.953476,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.799912,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 3260,
+              "fp": 621,
+              "tn": 51215,
+              "fn": 1377
+            },
+            "accuracy": {
+              "value": 0.96462,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.83999,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.703041,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.765438,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.749927,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.01198,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.945797,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.810002,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 53,
+              "rate": 0.088333
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 621,
+              "rate": 0.01198
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 33,
+              "rate": 0.001651
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 530,
+            "rate": 0.883333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 18,
+            "rate": 0.62069
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.3775238095238095,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 2453,
+              "fp": 335,
+              "tn": 72089,
+              "fn": 2184
+            },
+            "accuracy": {
+              "value": 0.967312,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.879842,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.529006,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.660741,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.667797,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.004626,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.953476,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.799912,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 2453,
+              "fp": 297,
+              "tn": 51539,
+              "fn": 2184
+            },
+            "accuracy": {
+              "value": 0.956068,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.892,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.529006,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.66414,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.66745,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.00573,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.945797,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.810002,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 18,
+              "rate": 0.03
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 297,
+              "rate": 0.00573
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 20,
+              "rate": 0.001001
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 424,
+            "rate": 0.706667
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 14,
+            "rate": 0.482759
+          }
+        }
+      }
+    },
+    "lr-full-platform-pop-trusted": {
+      "label": "Logistic Regression (full platform pop features, trusted data)",
+      "trained_on": "ds-33ee42a3bdf7",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.25608683643693936,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 2989,
+              "fp": 1914,
+              "tn": 70510,
+              "fn": 1648
+            },
+            "accuracy": {
+              "value": 0.953777,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.609627,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.644598,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.626625,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.602275,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.026428,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.902541,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.649113,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 2989,
+              "fp": 1723,
+              "tn": 50113,
+              "fn": 1648
+            },
+            "accuracy": {
+              "value": 0.940308,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.634338,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.644598,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.639427,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.606913,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.033239,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.891924,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.678069,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 119,
+              "rate": 0.198333
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 1723,
+              "rate": 0.033239
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 72,
+              "rate": 0.003602
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 559,
+            "rate": 0.931667
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 15,
+            "rate": 0.517241
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.5781283111647788,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1748,
+              "fp": 284,
+              "tn": 72140,
+              "fn": 2889
+            },
+            "accuracy": {
+              "value": 0.958825,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.860236,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.376968,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.524217,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.553664,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.003921,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.902541,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.649113,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1748,
+              "fp": 198,
+              "tn": 51638,
+              "fn": 2889
+            },
+            "accuracy": {
+              "value": 0.945337,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.898253,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.376968,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.531065,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.561615,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.00382,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.891924,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.678069,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 71,
+              "rate": 0.118333
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 198,
+              "rate": 0.00382
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 15,
+              "rate": 0.00075
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 542,
+            "rate": 0.903333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 9,
+            "rate": 0.310345
+          }
+        }
+      }
+    },
+    "rf-full-platform-pop-trusted": {
+      "label": "Random Forest (full platform pop features, trusted data)",
+      "trained_on": "ds-33ee42a3bdf7",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.2775,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 3283,
+              "fp": 406,
+              "tn": 72018,
+              "fn": 1354
+            },
+            "accuracy": {
+              "value": 0.977161,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.889943,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.708001,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.788614,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.782387,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.005606,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.963034,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.849121,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 3283,
+              "fp": 310,
+              "tn": 51526,
+              "fn": 1354
+            },
+            "accuracy": {
+              "value": 0.970535,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.913721,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.708001,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.797813,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.789605,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.00598,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.957477,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.862523,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 60,
+              "rate": 0.1
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 310,
+              "rate": 0.00598
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 36,
+              "rate": 0.001801
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 470,
+            "rate": 0.783333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 17,
+            "rate": 0.586207
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.3066626984126985,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 3128,
+              "fp": 322,
+              "tn": 72102,
+              "fn": 1509
+            },
+            "accuracy": {
+              "value": 0.97624,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.906667,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.674574,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.773587,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.770614,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.004446,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.963034,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.849121,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 3128,
+              "fp": 237,
+              "tn": 51599,
+              "fn": 1509
+            },
+            "accuracy": {
+              "value": 0.969083,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.929569,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.674574,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.781805,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.77703,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.004572,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.957477,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.862523,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 54,
+              "rate": 0.09
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 237,
+              "rate": 0.004572
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 31,
+              "rate": 0.001551
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 457,
+            "rate": 0.761667
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 17,
+            "rate": 0.586207
+          }
+        }
+      }
+    },
+    "lr-host-only-pop-trusted": {
+      "label": "Logistic Regression (host only pop features, trusted data)",
+      "trained_on": "ds-33ee42a3bdf7",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.32258245910648825,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1623,
+              "fp": 2220,
+              "tn": 70204,
+              "fn": 3014
+            },
+            "accuracy": {
+              "value": 0.93208,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.422326,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.350011,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.382783,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.348894,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.030653,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.838809,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.452216,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1623,
+              "fp": 1902,
+              "tn": 49934,
+              "fn": 3014
+            },
+            "accuracy": {
+              "value": 0.91295,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.460426,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.350011,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.397697,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.355562,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.036693,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.818089,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.484887,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 88,
+              "rate": 0.146667
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 1902,
+              "rate": 0.036693
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 230,
+              "rate": 0.011507
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 306,
+            "rate": 0.51
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 8,
+            "rate": 0.275862
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.5928182591485525,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1163,
+              "fp": 241,
+              "tn": 72183,
+              "fn": 3474
+            },
+            "accuracy": {
+              "value": 0.951791,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.828348,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.250809,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.385036,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.440042,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.003328,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.838809,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.452216,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1163,
+              "fp": 145,
+              "tn": 51691,
+              "fn": 3474
+            },
+            "accuracy": {
+              "value": 0.935916,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.889144,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.250809,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.391253,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.452658,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.002797,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.818089,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.484887,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 24,
+              "rate": 0.04
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 145,
+              "rate": 0.002797
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 72,
+              "rate": 0.003602
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 299,
+            "rate": 0.498333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 5,
+            "rate": 0.172414
+          }
+        }
+      }
+    },
+    "rf-host-only-pop-trusted": {
+      "label": "Random Forest (host only pop features, trusted data)",
+      "trained_on": "ds-33ee42a3bdf7",
+      "operating_points": {
+        "max_val_f1": {
+          "threshold": 0.27414509689797883,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 1671,
+              "fp": 1480,
+              "tn": 70944,
+              "fn": 2966
+            },
+            "accuracy": {
+              "value": 0.942305,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.530308,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.360362,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.429122,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.408197,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.020435,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.848422,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.475368,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 1671,
+              "fp": 1346,
+              "tn": 50490,
+              "fn": 2966
+            },
+            "accuracy": {
+              "value": 0.923645,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.553861,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.360362,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.436634,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.408234,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.025967,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.841713,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.503217,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 84,
+              "rate": 0.14
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 1346,
+              "rate": 0.025967
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 50,
+              "rate": 0.002502
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 375,
+            "rate": 0.625
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 12,
+            "rate": 0.413793
+          }
+        },
+        "val_fpr_target": {
+          "threshold": 0.5850256678708143,
+          "test": {
+            "n": 77061,
+            "confusion": {
+              "tp": 916,
+              "fp": 249,
+              "tn": 72175,
+              "fn": 3721
+            },
+            "accuracy": {
+              "value": 0.948482,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.786266,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.197542,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.315753,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.378286,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.003438,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.848422,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.475368,
+              "reason": null
+            }
+          },
+          "test_m3": {
+            "n": 56473,
+            "confusion": {
+              "tp": 916,
+              "fp": 231,
+              "tn": 51605,
+              "fn": 3721
+            },
+            "accuracy": {
+              "value": 0.93002,
+              "reason": null
+            },
+            "precision": {
+              "value": 0.798605,
+              "reason": null
+            },
+            "recall": {
+              "value": 0.197542,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.316736,
+              "reason": null
+            },
+            "mcc": {
+              "value": 0.375783,
+              "reason": null
+            },
+            "fpr": {
+              "value": 0.004456,
+              "reason": null
+            },
+            "roc_auc": {
+              "value": 0.841713,
+              "reason": null
+            },
+            "average_precision": {
+              "value": 0.503217,
+              "reason": null
+            }
+          },
+          "test_benign_flagged_by_source": {
+            "commoncrawl": {
+              "n": 600,
+              "flagged": 16,
+              "rate": 0.026667
+            },
+            "kaggle": {
+              "n": 51836,
+              "flagged": 231,
+              "rate": 0.004456
+            },
+            "phiusiil": {
+              "n": 19988,
+              "flagged": 2,
+              "rate": 0.0001
+            }
+          },
+          "synthetic_benign_email_links_flagged": {
+            "n": 600,
+            "flagged": 197,
+            "rate": 0.328333
+          },
+          "openphish_detected": {
+            "n": 29,
+            "flagged": 5,
+            "rate": 0.172414
+          }
+        }
+      }
+    }
+  }
+}
