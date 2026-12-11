@@ -50,15 +50,15 @@ export function useLinkLabels() {
 }
 
 export function LabelButtons({ url }: { url: string }) {
-  const { labels } = useLinkLabels();
+  const { labels, error } = useLinkLabels();
   const cur = labels[url];
-  const btn = "rounded border px-1.5 py-0.5 text-xs";
+  const btn = "px-2.5 py-1.5 text-sm underline-offset-4 hover:underline aria-pressed:font-semibold aria-pressed:underline";
   return (
     <span className="inline-flex gap-1" role="group" aria-label="Your label for this link">
       <button
         type="button"
         aria-pressed={cur === "safe"}
-        className={`${btn} ${cur === "safe" ? "border-emerald-500 bg-emerald-900/50 text-emerald-100" : "border-slate-700 text-slate-300 hover:bg-slate-800"}`}
+        className={`${btn} ${cur === "safe" ? "text-emerald-100" : "text-slate-300"}`}
         onClick={() => void setLabels([url], cur === "safe" ? "none" : "safe")}
       >
         Safe
@@ -66,11 +66,13 @@ export function LabelButtons({ url }: { url: string }) {
       <button
         type="button"
         aria-pressed={cur === "phishing"}
-        className={`${btn} ${cur === "phishing" ? "border-red-500 bg-red-900/50 text-red-100" : "border-slate-700 text-slate-300 hover:bg-slate-800"}`}
+        className={`${btn} ${cur === "phishing" ? "text-red-100" : "text-slate-300"}`}
         onClick={() => void setLabels([url], cur === "phishing" ? "none" : "phishing")}
       >
         Phishing
       </button>
+      {cur && <small className="self-center text-slate-400" role="status">Saved as {cur}</small>}
+      {error && <small className="self-center text-red-200" role="status">{error}</small>}
     </span>
   );
 }
@@ -81,7 +83,7 @@ export function MarkAllSafe({ urls }: { urls: string[] }) {
   return (
     <button
       type="button"
-      className="rounded border border-slate-700 px-2 py-0.5 text-xs text-slate-300 hover:bg-slate-800"
+      className="px-2 py-1.5 text-sm text-slate-300 underline-offset-4 hover:underline"
       onClick={() => void setLabels(urls, "safe")}
     >
       Mark these {urls.length} links safe

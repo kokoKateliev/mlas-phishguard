@@ -10,7 +10,8 @@ import {
   type MailboxStatus,
   type ModelInfo,
 } from "@/api/client";
-import { LabelButtons, MarkAllSafe } from "@/components/Labels";
+import { MarkAllSafe } from "@/components/Labels";
+import { LinkReview } from "@/components/LinkReview";
 
 const PROVIDERS = [
   { id: "gmail", label: "Gmail", host: "imap.gmail.com", help: "Turn on 2-Step Verification, then create an app password at myaccount.google.com/apppasswords." },
@@ -106,26 +107,25 @@ function Alert({ children, tone = "error" }: { children: React.ReactNode; tone?:
 
 function FlaggedEmail({ e, extra }: { e: MailboxEmail; extra?: string }) {
   return (
-    <li className="space-y-1 rounded-md border border-red-500/40 bg-red-950/20 p-2 text-sm">
-      <p className="font-medium">
-        <span aria-hidden="true">⚠ </span>
-        {e.subject || "(no subject)"}
-      </p>
+    <li className="space-y-1 py-2 text-sm">
+      <p className="font-medium">{e.subject || "(no subject)"}</p>
       <p className="text-xs text-slate-400">
         {e.sender ?? "unknown sender"}
         {e.date ? ` · ${e.date}` : ""}
         {extra ? ` · ${extra}` : ""} · {e.links_flagged} of {e.links_scored} links flagged
         {e.max_score != null && `, highest ${e.max_score.toFixed(3)}`}
       </p>
-      <MarkAllSafe urls={(e.flagged_links ?? []).map((l) => l.url)} />
-      <ul className="space-y-0.5">
-        {(e.flagged_links ?? []).map((l, i) => (
-          <li key={`${l.url}-${i}`} className="break-all font-mono text-xs text-slate-300">
-            {l.url} <LabelButtons url={l.url} />
-            {l.anchor_mismatch && l.anchor_text && <span className="block font-sans text-amber-300">⚠ shown as: {l.anchor_text}</span>}
-          </li>
-        ))}
-      </ul>
+      {!!e.flagged_links?.length && (
+        <details className="mt-2">
+          <summary className="font-medium">Review flagged links</summary>
+          <ul className="my-2">
+            {e.flagged_links.map((link, index) => (
+              <LinkReview key={`${link.url}-${index}`} link={link} verdict="Phishing flagged" flagged />
+            ))}
+          </ul>
+          <MarkAllSafe urls={e.flagged_links.map((link) => link.url)} />
+        </details>
+      )}
     </li>
   );
 }
@@ -181,16 +181,6 @@ function ConnectForm({ onDone }: { onDone: (s: MailboxStatus, note: string) => v
             ))}
           </select>
         </div>
-        <div className="grid grid-cols-[1fr_6rem] gap-2">
-          <div className="space-y-1.5">
-            <label htmlFor={`${id}-host`} className="block text-sm font-medium">IMAP server</label>
-            <input id={`${id}-host`} required value={host} onChange={(e) => setHost(e.target.value)} className={field} />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor={`${id}-port`} className="block text-sm font-medium">Port</label>
-            <input id={`${id}-port`} type="number" min={1} max={65535} required value={port} onChange={(e) => setPort(Number(e.target.value))} className={field} />
-          </div>
-        </div>
         <div className="space-y-1.5">
           <label htmlFor={`${id}-user`} className="block text-sm font-medium">Email address</label>
           <input id={`${id}-user`} type="email" required value={username} onChange={(e) => setUsername(e.target.value)} className={field} />
@@ -207,15 +197,28 @@ function ConnectForm({ onDone }: { onDone: (s: MailboxStatus, note: string) => v
             className={field}
           />
         </div>
-        <div className="space-y-1.5">
-          <label htmlFor={`${id}-folder`} className="block text-sm font-medium">Folder</label>
-          <input id={`${id}-folder`} required value={folder} onChange={(e) => setFolder(e.target.value)} className={field} />
-        </div>
       </div>
-      <p className="text-xs text-slate-400">
-        {p.help} Use an app password, not your normal password. It goes only to the PhishGuard API on this computer, which stores it in the
-        system credential manager and never shows or logs it. The mailbox is opened read-only: nothing is marked as read, moved or deleted.
-      </p>
+      <p className="text-sm text-slate-400">{p.help}</p>
+      <details className="inbox-options" open={provider === "other" ? true : undefined}>
+        <summary>Server settings</summary>
+        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-[1fr_6rem] gap-2">
+          <div className="space-y-1.5">
+            <label htmlFor={`${id}-host`} className="block text-sm font-medium">IMAP server</label>
+            <input id={`${id}-host`} required value={host} onChange={(e) => setHost(e.target.value)} className={field} />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor={`${id}-port`} className="block text-sm font-medium">Port</label>
+            <input id={`${id}-port`} type="number" min={1} max={65535} required value={port} onChange={(e) => setPort(Number(e.target.value))} className={field} />
+          </div>
+        </div>
+          <div className="space-y-1.5">
+            <label htmlFor={`${id}-folder`} className="block text-sm font-medium">Folder</label>
+            <input id={`${id}-folder`} required value={folder} onChange={(e) => setFolder(e.target.value)} className={field} />
+          </div>
+        </div>
+      </details>
+      <p className="text-sm text-slate-400">For Outlook, upload an exported .eml file below.</p>
       <button
         type="submit"
         disabled={busy}
@@ -313,7 +316,7 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
   return (
     <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-xl border border-slate-800 p-4">
       <h2 id={`${id}-h`} className="text-lg font-semibold">
-        Connected mailbox
+        {status.configured ? "Connected mailbox" : "Mailbox sign-in"}
       </h2>
       {note && <Alert tone="ok">{note}</Alert>}
       {error && <Alert>{error}</Alert>}
@@ -343,7 +346,8 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
             <Alert tone="warn">No system credential manager was found, so the password is kept in memory until the API stops.</Alert>
           )}
 
-          <div className="space-y-1.5">
+          <details className="inbox-options">
+            <summary>Scan settings</summary>
             <label htmlFor={`${id}-model`} className="block text-sm font-medium">Model for the mailbox</label>
             <select id={`${id}-model`} value={model} onChange={(e) => setModel(e.target.value)} className={`${field} min-w-72`}>
               {groupModels(models).map((g) => (
@@ -354,9 +358,9 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
                 </optgroup>
               ))}
             </select>
-          </div>
+          </details>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4">
             {/* full scan */}
             <div className="space-y-3 rounded-lg border border-slate-800 p-3">
               <h3 className="font-medium">Scan all emails</h3>
@@ -405,8 +409,8 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
             </div>
 
             {/* monitor */}
-            <div className="space-y-3 rounded-lg border border-slate-800 p-3">
-              <h3 className="font-medium">Watch for new emails</h3>
+            <details className="inbox-options space-y-3" open={mon.running ? true : undefined}>
+              <summary>Watch for new emails</summary>
               <div className="flex flex-wrap items-end gap-2">
                 <div className="space-y-1.5">
                   <label htmlFor={`${id}-int`} className="block text-xs text-slate-400">Check</label>
@@ -439,7 +443,7 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
                   {perm === "denied" ? "Notifications are blocked in the browser settings" : "Turn on desktop notifications"}
                 </button>
               )}
-            </div>
+            </details>
           </div>
 
           <div className="space-y-2">

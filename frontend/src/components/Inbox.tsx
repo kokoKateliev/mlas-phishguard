@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, groupModels, type InboxEmailResult, type InboxScanResponse, type ModelInfo } from "@/api/client";
-import { LabelButtons, LabelsPanel, MarkAllSafe } from "@/components/Labels";
+import { LabelsPanel, MarkAllSafe } from "@/components/Labels";
+import { LinkReview } from "@/components/LinkReview";
 import { Mailbox, TrustedDomainsEditor, defaultInboxModel } from "@/components/Mailbox";
 
 const MAX_FILES = 20;
@@ -22,11 +23,11 @@ function toBase64(buf: ArrayBuffer): string {
   return btoa(s);
 }
 
-const VERDICT: Record<InboxEmailResult["verdict"], { label: string; cls: string; icon: string }> = {
-  flagged: { label: "Link flagged as phishing", cls: "border-red-500/60 bg-red-950/40 text-red-200", icon: "⚠" },
-  not_flagged: { label: "No link flagged", cls: "border-emerald-600/50 bg-emerald-950/30 text-emerald-200", icon: "✓" },
-  no_links: { label: "No links to check", cls: "border-slate-600 bg-slate-900 text-slate-300", icon: "–" },
-  unreadable: { label: "Could not read this file", cls: "border-amber-500/50 bg-amber-950/30 text-amber-200", icon: "!" },
+const VERDICT: Record<InboxEmailResult["verdict"], { label: string; cls: string }> = {
+  flagged: { label: "Link flagged as phishing", cls: "text-red-200" },
+  not_flagged: { label: "No link flagged", cls: "text-emerald-200" },
+  no_links: { label: "No links to check", cls: "text-slate-400" },
+  unreadable: { label: "Could not read this file", cls: "text-amber-200" },
 };
 
 function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number }) {
@@ -41,10 +42,7 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
             {e.date ? ` · ${e.date}` : ""} · {e.filename}
           </p>
         </div>
-        <span className={`shrink-0 rounded-md border px-2 py-0.5 text-sm ${v.cls}`}>
-          <span aria-hidden="true">{v.icon} </span>
-          {v.label}
-        </span>
+        <span className={`text-sm font-medium ${v.cls}`}>{v.label}</span>
       </div>
       {e.status === "ok" && (
         <p className="text-sm text-slate-400">
@@ -59,56 +57,18 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
       )}
       {e.verdict === "flagged" && <MarkAllSafe urls={e.links.filter((l) => l.predicted_class === "phishing").map((l) => l.url)} />}
       {e.links.length > 0 && (
-        <details open={e.verdict === "flagged"}>
-          <summary className="cursor-pointer text-sm text-slate-300">Links ({e.links.length})</summary>
-          <div className="mt-2 overflow-x-auto">
-            <table className="w-full text-sm">
-              <caption className="sr-only">Links found in {e.filename}, highest score first</caption>
-              <thead className="border-b border-slate-800">
-                <tr>
-                  <th scope="col" className="px-2 py-1.5 text-left font-medium text-slate-400">Link (not clickable)</th>
-                  <th scope="col" className="px-2 py-1.5 text-left font-medium text-slate-400">Score</th>
-                  <th scope="col" className="px-2 py-1.5 text-left font-medium text-slate-400">Result</th>
-                </tr>
-              </thead>
-              <tbody>
-                {e.links.map((l, i) => (
-                  <tr key={`${l.url}-${i}`} className="border-b border-slate-900 align-top last:border-0">
-                    <td className="max-w-xl px-2 py-1.5">
-                      <span className="break-all font-mono text-xs">{l.url}</span>
-                      {l.policy_note && <span className="block text-xs text-slate-400">{l.policy_note}</span>}
-                      {l.destination && <span className="block break-all font-mono text-xs text-slate-500">→ {l.destination}</span>}
-                      {l.anchor_text && (
-                        <span className={`block text-xs ${l.anchor_mismatch ? "text-amber-300" : "text-slate-500"}`}>
-                          {l.anchor_mismatch ? "⚠ shown as: " : "shown as: "}
-                          {l.anchor_text}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-2 py-1.5 tabular-nums">{l.positive_score != null ? l.positive_score.toFixed(3) : "—"}</td>
-                    <td className="px-2 py-1.5">
-                      {l.status === "invalid" ? (
-                        <span className="text-slate-400">Not scored ({l.reason})</span>
-                      ) : l.policy === "tracking" ? (
-                        <span className="text-slate-400">Not assessed (tracking)</span>
-                      ) : l.policy === "trusted" ? (
-                        <span className="text-slate-400">Trusted domain</span>
-                      ) : l.predicted_class === "phishing" ? (
-                        <span className="text-red-300">⚠ Phishing</span>
-                      ) : (
-                        <span className="text-slate-300">Not flagged</span>
-                      )}
-                      {l.status === "scored" && (
-                        <span className="mt-1 block">
-                          <LabelButtons url={l.url} />
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <details>
+          <summary className="text-sm font-medium">Review {e.links.length} {e.links.length === 1 ? "link" : "links"}</summary>
+          <ul className="mt-2">
+            {e.links.map((link, index) => {
+              const flagged = link.predicted_class === "phishing";
+              const verdict = link.status === "invalid" ? "Unreadable link" :
+                link.policy === "tracking" ? "Tracking link" :
+                link.policy === "trusted" ? "Trusted domain" :
+                flagged ? "Phishing flagged" : "Not flagged";
+              return <LinkReview key={`${link.url}-${index}`} link={link} verdict={verdict} flagged={flagged} canLabel={link.status === "scored"} />;
+            })}
+          </ul>
         </details>
       )}
     </li>
@@ -181,12 +141,11 @@ export function Inbox() {
   const flagged = result?.emails.filter((e) => e.verdict === "flagged").length ?? 0;
 
   return (
-    <div className="space-y-6">
+    <div className="inbox-workspace space-y-4">
       <Mailbox models={models} />
-      <LabelsPanel />
-      <TrustedDomainsEditor />
-      <section aria-label="Upload emails" className="space-y-4 rounded-xl border border-slate-800 p-4">
-        <h2 className="text-lg font-semibold">Upload .eml files</h2>
+      <details id="upload-email" className="inbox-options">
+        <summary>Upload email files (.eml)</summary>
+        <section aria-label="Upload emails" className="space-y-4">
         <div className="flex flex-wrap items-end gap-4">
           <div className="space-y-1.5">
             <label htmlFor={fileId} className="block text-sm font-medium">
@@ -248,7 +207,8 @@ export function Inbox() {
             {status.text && <p>{status.text}</p>}
           </div>
         )}
-      </section>
+        </section>
+      </details>
 
       {result && (
         <section aria-labelledby="inbox-results" className="space-y-3">
@@ -272,6 +232,10 @@ export function Inbox() {
           </ul>
         </section>
       )}
+      <details className="inbox-options">
+        <summary>Saved labels and trusted domains</summary>
+        <div className="space-y-3"><LabelsPanel /><TrustedDomainsEditor /></div>
+      </details>
     </div>
   );
 }
