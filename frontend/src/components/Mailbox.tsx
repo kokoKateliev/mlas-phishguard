@@ -6,19 +6,19 @@ import {
   groupModels,
   type ApiFailure,
   type MailboxAlert,
-  type MailboxEmail,
   type MailboxStatus,
   type ModelInfo,
 } from "@/api/client";
-import { MarkAllSafe } from "@/components/Labels";
-import { LinkReview } from "@/components/LinkReview";
 
 const PROVIDERS = [
-  { id: "gmail", label: "Gmail", host: "imap.gmail.com", help: "Turn on 2-Step Verification, then create an app password at myaccount.google.com/apppasswords." },
+  { id: "gmail", label: "Gmail", host: "imap.gmail.com", help: "Turn on 2-Step Verification in your Google account first." },
+  { id: "outlook", label: "Outlook", host: "", help: "Use the same email address when Microsoft asks you to choose an account." },
   { id: "yahoo", label: "Yahoo Mail", host: "imap.mail.yahoo.com", help: "Create an app password under Account security › Generate app password." },
   { id: "icloud", label: "iCloud Mail", host: "imap.mail.me.com", help: "Create an app-specific password at account.apple.com." },
   { id: "other", label: "Other (IMAP over TLS)", host: "", help: "Use your provider's IMAP server and an app password if it offers one." },
 ] as const;
+
+const OUTLOOK_STATE = "phishguard.outlook.state";
 
 const INTERVALS = [
   { s: 60, label: "every minute" },
@@ -105,32 +105,7 @@ function Alert({ children, tone = "error" }: { children: React.ReactNode; tone?:
   );
 }
 
-function FlaggedEmail({ e, extra }: { e: MailboxEmail; extra?: string }) {
-  return (
-    <li className="space-y-1 py-2 text-sm">
-      <p className="font-medium">{e.subject || "(no subject)"}</p>
-      <p className="text-xs text-slate-400">
-        {e.sender ?? "unknown sender"}
-        {e.date ? ` · ${e.date}` : ""}
-        {extra ? ` · ${extra}` : ""} · {e.links_flagged} of {e.links_scored} links flagged
-        {e.max_score != null && `, highest ${e.max_score.toFixed(3)}`}
-      </p>
-      {!!e.flagged_links?.length && (
-        <details className="mt-2">
-          <summary className="font-medium">Review flagged links</summary>
-          <ul className="my-2">
-            {e.flagged_links.map((link, index) => (
-              <LinkReview key={`${link.url}-${index}`} link={link} verdict="Phishing flagged" flagged />
-            ))}
-          </ul>
-          <MarkAllSafe urls={e.flagged_links.map((link) => link.url)} />
-        </details>
-      )}
-    </li>
-  );
-}
-
-function ConnectForm({ onDone }: { onDone: (s: MailboxStatus, note: string) => void }) {
+function ConnectForm({ onDone, outlookAvailable }: { onDone: (s: MailboxStatus, note: string) => void; outlookAvailable: boolean }) {
   const id = useId();
   const [provider, setProvider] = useState<(typeof PROVIDERS)[number]["id"]>("gmail");
   const [host, setHost] = useState("imap.gmail.com");
@@ -141,11 +116,27 @@ function ConnectForm({ onDone }: { onDone: (s: MailboxStatus, note: string) => v
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const p = PROVIDERS.find((x) => x.id === provider)!;
+  const outlook = provider === "outlook";
 
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
     setBusy(true);
     setError(null);
+    if (outlook) {
+      try {
+        const r = await api.outlookSignIn(username.trim());
+        if (r.ok) {
+          sessionStorage.setItem(OUTLOOK_STATE, r.data.state);
+          window.location.assign(r.data.authorize_url);
+          return;
+        }
+        setError(failureText(r));
+      } catch {
+        setError("Could not start Microsoft sign-in. Try again.");
+      }
+      setBusy(false);
+      return;
+    }
     const r = await api.mailboxConfigure({ host, port, username, password, folder });
     setBusy(false);
     setPassword("");
@@ -173,6 +164,8 @@ function ConnectForm({ onDone }: { onDone: (s: MailboxStatus, note: string) => v
               const next = PROVIDERS.find((x) => x.id === e.target.value)!;
               setProvider(next.id);
               setHost(next.host);
+              setPassword("");
+              setError(null);
             }}
             className={field}
           >
@@ -185,7 +178,7 @@ function ConnectForm({ onDone }: { onDone: (s: MailboxStatus, note: string) => v
           <label htmlFor={`${id}-user`} className="block text-sm font-medium">Email address</label>
           <input id={`${id}-user`} type="email" required value={username} onChange={(e) => setUsername(e.target.value)} className={field} />
         </div>
-        <div className="space-y-1.5">
+        {!outlook && <div className="space-y-1.5">
           <label htmlFor={`${id}-pw`} className="block text-sm font-medium">App password</label>
           <input
             id={`${id}-pw`}
@@ -196,10 +189,13 @@ function ConnectForm({ onDone }: { onDone: (s: MailboxStatus, note: string) => v
             onChange={(e) => setPassword(e.target.value)}
             className={field}
           />
-        </div>
+        </div>}
       </div>
-      <p className="text-sm text-slate-400">{p.help}</p>
-      <details className="inbox-options" open={provider === "other" ? true : undefined}>
+      <p className="text-sm text-slate-400">
+        {outlook && !outlookAvailable ? "Outlook needs a one-time Microsoft Entra setup. See the Outlook setup guide in the project README." : p.help}
+        {provider === "gmail" && <> Then <a className="underline underline-offset-2" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer">create a Google app password</a> and paste it above.</>}
+      </p>
+      {!outlook && <details className="inbox-options" open={provider === "other" ? true : undefined}>
         <summary>Server settings</summary>
         <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid grid-cols-[1fr_6rem] gap-2">
@@ -217,30 +213,39 @@ function ConnectForm({ onDone }: { onDone: (s: MailboxStatus, note: string) => v
             <input id={`${id}-folder`} required value={folder} onChange={(e) => setFolder(e.target.value)} className={field} />
           </div>
         </div>
-      </details>
-      <p className="text-sm text-slate-400">For Outlook, upload an exported .eml file below.</p>
+      </details>}
       <button
         type="submit"
-        disabled={busy}
+        disabled={busy || (outlook && !outlookAvailable)}
         className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50"
       >
-        {busy ? "Testing the sign-in…" : "Connect mailbox"}
+        {outlook ? (busy ? "Opening Microsoft…" : "Sign in with Outlook") : (busy ? "Testing the sign-in…" : "Connect mailbox")}
       </button>
       {error && <Alert>{error}</Alert>}
     </form>
   );
 }
 
-export function Mailbox({ models }: { models: ModelInfo[] }) {
+export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onReview, onOpen }: {
+  models: ModelInfo[];
+  loadingModels: boolean;
+  alerts: MailboxAlert[];
+  reviewed: ReadonlySet<string>;
+  onAlerts: (alerts: MailboxAlert[]) => void;
+  onReview: (alert: MailboxAlert) => void;
+  onOpen: () => void;
+}) {
   const id = useId();
   const [status, setStatus] = useState<MailboxStatus | null>(null);
   const [down, setDown] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [model, setModel] = useState("");
+  const [completingOutlook, setCompletingOutlook] = useState(false);
+  const [modelOverride, setModelOverride] = useState("");
+  const model = models.some((item) => item.configuration_id === modelOverride && item.available) ? modelOverride : defaultInboxModel(models);
   const [limit, setLimit] = useState("");
   const [interval, setIntervalS] = useState(300);
-  const [alerts, setAlerts] = useState<MailboxAlert[]>([]);
+  const [pendingAction, setPendingAction] = useState(false);
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">("default");
   const lastAlert = useRef<number | null>(null);
 
@@ -248,11 +253,6 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPerm(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
   }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setModel((cur) => cur || defaultInboxModel(models));
-  }, [models]);
 
   const refresh = useCallback(async () => {
     const r = await api.mailbox();
@@ -264,6 +264,44 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
     setStatus(r.data);
   }, []);
 
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const returnedState = url.searchParams.get("state");
+    const code = url.searchParams.get("code");
+    if (!returnedState && !code && !url.searchParams.has("error")) return;
+    onOpen();
+    for (const key of ["state", "code", "error", "error_description", "error_uri", "session_state"]) url.searchParams.delete(key);
+    window.history.replaceState(window.history.state, "", url);
+    const expectedState = sessionStorage.getItem(OUTLOOK_STATE);
+    sessionStorage.removeItem(OUTLOOK_STATE);
+
+    async function finish() {
+      if (!expectedState || returnedState !== expectedState) {
+        setError("This Outlook sign-in could not be verified. Start again from the Inbox.");
+        return;
+      }
+      if (!code) {
+        setError("Microsoft sign-in did not finish. You can try again.");
+        return;
+      }
+      setCompletingOutlook(true);
+      try {
+        const r = await api.outlookComplete(expectedState, code);
+        if (r.ok) {
+          setStatus(r.data.status);
+          setNote(`Outlook connected. ${r.data.messages.toLocaleString()} messages in your Inbox.`);
+          await refresh();
+        } else setError(failureText(r));
+      } catch {
+        setError("Could not complete Outlook sign-in. Try again.");
+      } finally {
+        setCompletingOutlook(false);
+      }
+    }
+    // Read the OAuth response once when the browser returns from Microsoft.
+    void finish();
+  }, [refresh, onOpen]);
+
   const pollAlerts = useCallback(async () => {
     const r = await api.mailboxAlerts(0);
     if (!r.ok) return;
@@ -271,15 +309,16 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
     const maxId = list.reduce((m, a) => Math.max(m, a.id), 0);
     if (lastAlert.current !== null && typeof Notification !== "undefined" && Notification.permission === "granted") {
       for (const a of list.filter((x) => x.id > (lastAlert.current ?? 0) && x.source === "monitor")) {
-        new Notification(`Phishing link in: ${a.subject || "(no subject)"}`, {
+        const notification = new Notification(`Suspicious link in: ${a.subject || "(no subject)"}`, {
           body: `${a.sender ?? "unknown sender"} · ${a.links_flagged} flagged link(s). Don't click links in this email.`,
           tag: `phishguard-${a.id}`,
         });
+        notification.onclick = () => { window.focus(); onReview(a); notification.close(); };
       }
     }
     lastAlert.current = maxId;
-    setAlerts(list.slice().reverse());
-  }, []);
+    onAlerts(list.slice().reverse());
+  }, [onAlerts, onReview]);
 
   const running = status?.job?.status === "running";
   useEffect(() => {
@@ -296,175 +335,143 @@ export function Mailbox({ models }: { models: ModelInfo[] }) {
     return () => clearInterval(t);
   }, [refresh, pollAlerts, running]);
 
-  async function act(p: Promise<{ ok: true } | ({ ok: false } & ApiFailure)>) {
+  async function act(action: () => Promise<{ ok: true } | ({ ok: false } & ApiFailure)>) {
+    if (pendingAction) return false;
+    setPendingAction(true);
     setError(null);
-    const r = await p;
-    if (!r.ok) setError(failureText(r));
-    await refresh();
-    await pollAlerts();
+    try {
+      const result = await action();
+      if (!result.ok) setError(failureText(result));
+      await refresh();
+      await pollAlerts();
+      return result.ok;
+    } catch {
+      setError("The mailbox action did not finish. Try again.");
+      return false;
+    } finally {
+      setPendingAction(false);
+    }
   }
 
-  if (down) return null; // the page above already reports that the API is unreachable
+  if (down) return <p role="status" className="text-sm text-slate-400">The mailbox service is offline. Start PhishGuard’s backend and try again.</p>;
   if (!status) return <p role="status" className="text-sm text-slate-400">Loading mailbox…</p>;
 
-  const field = "rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm";
-  const btn = "rounded-md bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50";
-  const btn2 = "rounded-md border border-slate-700 px-3 py-2 text-sm hover:bg-slate-800 disabled:opacity-50";
   const job = status.job;
-  const mon = status.monitor;
+  const monitor = status.monitor;
+  const waiting = pendingAction || !model || !status.password_stored;
+  const field = "w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm";
+  const secondary = "guard-text-button";
+  const primary = "ink-button guard-action";
 
   return (
-    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-xl border border-slate-800 p-4">
-      <h2 id={`${id}-h`} className="text-lg font-semibold">
-        {status.configured ? "Connected mailbox" : "Mailbox sign-in"}
-      </h2>
+    <div className="space-y-4">
       {note && <Alert tone="ok">{note}</Alert>}
       {error && <Alert>{error}</Alert>}
 
-      {!status.configured ? (
-        <ConnectForm
-          onDone={(s, n) => {
-            setStatus(s);
-            setNote(n);
-          }}
-        />
+      {completingOutlook ? <p role="status">Connecting to Outlook…</p> : !status.configured ? (
+        <>
+          <p className="text-sm text-slate-400">Choose your email provider and sign in. The Guard can check links without opening them or changing your mail.</p>
+          <ConnectForm outlookAvailable={status.outlook_available ?? false} onDone={(s, n) => { setStatus(s); setNote(n); }} />
+        </>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <p>
-              <span className="text-slate-400">Signed in as</span> {status.username} <span className="text-slate-400">on</span> {status.host}
-              <span className="text-slate-400">, folder</span> {status.folder} <span className="text-slate-400">(read-only)</span>
+          <p className="text-sm text-slate-400 break-words">Connected as <strong className="text-slate-100">{status.username}</strong></p>
+          {!status.password_stored && <Alert tone="warn">Your sign-in is missing. Disconnect under Settings, then sign in again.</Alert>}
+          {!model && <p className="text-sm text-slate-400" role="status">{loadingModels ? "Getting the email checker ready…" : "There are no models available to check your email yet."}</p>}
+
+          <section className="guard-task" aria-labelledby={`${id}-auto`}>
+            <h3 id={`${id}-auto`}>Automatic checks</h3>
+            <p className="text-sm text-slate-400" role="status">
+              {monitor.running
+                ? `On · ${monitor.checked ?? 0} new emails checked${monitor.last_check_utc ? ` · Last check at ${new Date(monitor.last_check_utc).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}`
+                : `Check incoming mail ${INTERVALS.find((option) => option.s === interval)?.label} and get an alert when a link looks suspicious.`}
             </p>
-            <button type="button" className={btn2} onClick={() => act(api.mailboxForget()).then(() => setNote("Mailbox disconnected and the stored password removed."))}>
-              Disconnect and forget password
-            </button>
-          </div>
-          {!status.password_stored && (
-            <Alert tone="warn">The app password is not stored any more (the API restarted without a credential manager). Disconnect and connect again.</Alert>
-          )}
-          {status.password_storage === "memory" && status.password_stored && (
-            <Alert tone="warn">No system credential manager was found, so the password is kept in memory until the API stops.</Alert>
-          )}
+            {monitor.running
+              ? <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxMonitorStop)}>Turn off automatic checks</button>
+              : <button className={primary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxMonitorStart(model, interval))}>Turn on automatic checks</button>}
+            {monitor.running && <p className="text-xs text-slate-400">You can close this panel while checks run.</p>}
+            {monitor.last_error && <Alert tone="warn">{monitor.last_error}</Alert>}
+          </section>
 
-          <details className="inbox-options">
-            <summary>Scan settings</summary>
-            <label htmlFor={`${id}-model`} className="block text-sm font-medium">Model for the mailbox</label>
-            <select id={`${id}-model`} value={model} onChange={(e) => setModel(e.target.value)} className={`${field} min-w-72`}>
-              {groupModels(models).map((g) => (
-                <optgroup key={g.label} label={g.label}>
-                  {g.models.map((m) => (
-                    <option key={m.configuration_id} value={m.configuration_id} disabled={!m.available}>{m.label}</option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </details>
+          <section className="guard-task" aria-labelledby={`${id}-scan`}>
+            <h3 id={`${id}-scan`}>Check emails already in your inbox</h3>
+            <p className="text-sm text-slate-400">Look through existing emails for suspicious links.</p>
+            {running
+              ? <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxScanCancel)}>Cancel check</button>
+              : <div className="flex flex-wrap gap-2">
+                  <button className={primary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxScan(model, Number(limit) || undefined))}>Check inbox now</button>
+                  {job && (job.status === "failed" || job.status === "cancelled") && job.last_uid != null && job.configuration_id === model &&
+                    <button className={secondary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxScan(model, undefined, true))}>Resume check</button>}
+                </div>}
+            {job && (
+              <>
+                {running && <progress className="w-full" aria-label="Emails checked" value={job.done} max={Math.max(1, job.total)} />}
+                <p className="text-sm text-slate-400" role="status">
+                  {job.status === "complete" ? "Done" : job.status === "running" ? "Checking" : job.status === "cancelled" ? "Cancelled" : "Check stopped"}
+                  {" · "}{job.done.toLocaleString()} of {job.total.toLocaleString()} emails checked · {job.flagged} suspicious
+                </p>
+                {job.error && <Alert>{job.error}</Alert>}
+              </>
+            )}
+          </section>
 
-          <div className="grid gap-4">
-            {/* full scan */}
-            <div className="space-y-3 rounded-lg border border-slate-800 p-3">
-              <h3 className="font-medium">Scan all emails</h3>
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="space-y-1.5">
-                  <label htmlFor={`${id}-limit`} className="block text-xs text-slate-400">Most recent (empty = all)</label>
-                  <input id={`${id}-limit`} type="number" min={1} value={limit} onChange={(e) => setLimit(e.target.value)} className={`${field} w-32`} placeholder="all" />
-                </div>
-                {running ? (
-                  <button type="button" className={btn2} onClick={() => act(api.mailboxScanCancel())}>Cancel scan</button>
-                ) : (
-                  <>
-                    {job && (job.status === "failed" || job.status === "cancelled") && job.last_uid != null && job.configuration_id === model && (
-                      <button type="button" className={btn} disabled={!status.password_stored} onClick={() => act(api.mailboxScan(model, undefined, true))}>
-                        Resume scan
-                      </button>
-                    )}
-                    <button type="button" className={btn} disabled={!model || !status.password_stored} onClick={() => act(api.mailboxScan(model, Number(limit) || undefined))}>
-                      {job ? "Scan again from the start" : "Scan mailbox"}
-                    </button>
-                  </>
-                )}
-              </div>
-              {job && (
-                <div className="space-y-2">
-                  <div className="h-2 overflow-hidden rounded bg-slate-800" role="progressbar" aria-valuemin={0} aria-valuemax={job.total} aria-valuenow={job.done} aria-label="Scan progress">
-                    <div className="h-full bg-sky-500" style={{ width: `${job.total ? (100 * job.done) / job.total : 100}%` }} />
-                  </div>
-                  <p className="text-sm text-slate-300" aria-live="polite">
-                    {job.status === "running" ? "Scanning" : job.status === "complete" ? "Finished" : job.status === "cancelled" ? "Cancelled" : "Failed"}: {job.done.toLocaleString()} of{" "}
-                    {job.total.toLocaleString()} emails · <strong className="text-red-300">{job.flagged} flagged</strong> · {job.not_flagged} not flagged · {job.no_links} without links
-                    {job.unreadable ? ` · ${job.unreadable} unreadable` : ""}
-                    {job.reconnects ? ` · reconnected ${job.reconnects} time(s)` : ""}
-                    {job.flagged_raw !== job.flagged && ` · the raw model alone would have flagged ${job.flagged_raw}`}
-                  </p>
-                  {job.error && <Alert>{job.error}</Alert>}
-                  {job.results.length > 0 && (
-                    <ul className="max-h-96 space-y-2 overflow-y-auto">
-                      {job.results.map((e) => (
-                        <FlaggedEmail key={e.uid} e={e} />
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
+          <section className="guard-task" aria-labelledby={`${id}-alerts`}>
+            <div className="flex items-center justify-between gap-2">
+              <h3 id={`${id}-alerts`}>Suspicious email alerts</h3>
+              {!!alerts.length && <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxAlertsClear)}>Clear</button>}
             </div>
-
-            {/* monitor */}
-            <details className="inbox-options space-y-3" open={mon.running ? true : undefined}>
-              <summary>Watch for new emails</summary>
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="space-y-1.5">
-                  <label htmlFor={`${id}-int`} className="block text-xs text-slate-400">Check</label>
-                  <select id={`${id}-int`} value={interval} onChange={(e) => setIntervalS(Number(e.target.value))} className={field} disabled={mon.running}>
-                    {INTERVALS.map((x) => (
-                      <option key={x.s} value={x.s}>{x.label}</option>
-                    ))}
-                  </select>
-                </div>
-                {mon.running ? (
-                  <button type="button" className={btn2} onClick={() => act(api.mailboxMonitorStop())}>Stop watching</button>
-                ) : (
-                  <button type="button" className={btn} disabled={!model || !status.password_stored} onClick={() => act(api.mailboxMonitorStart(model, interval))}>
-                    Start watching
-                  </button>
-                )}
-              </div>
-              <p className="text-sm text-slate-300" aria-live="polite">
-                {mon.running
-                  ? `Watching with ${mon.model_version}. Last check: ${mon.last_check_utc ? new Date(mon.last_check_utc).toLocaleTimeString() : "starting"}. ${mon.checked ?? 0} new email(s) checked.`
-                  : "Not watching. Only emails that arrive after you start are checked."}
-              </p>
-              {mon.last_error && <Alert tone="warn">{mon.last_error}</Alert>}
-              {perm === "unsupported" ? (
-                <p className="text-xs text-slate-400">This browser does not support notifications; alerts appear in the list below.</p>
-              ) : perm === "granted" ? (
-                <p className="text-xs text-slate-400">Desktop notifications are on. They appear while this PhishGuard page is open in a browser tab.</p>
-              ) : (
-                <button type="button" className={btn2} onClick={() => Notification.requestPermission().then(setPerm)} disabled={perm === "denied"}>
-                  {perm === "denied" ? "Notifications are blocked in the browser settings" : "Turn on desktop notifications"}
-                </button>
-              )}
-            </details>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h3 className="font-medium">Alerts ({alerts.length})</h3>
-              {alerts.length > 0 && (
-                <button type="button" className={btn2} onClick={() => act(api.mailboxAlertsClear())}>Clear alerts</button>
-              )}
-            </div>
-            {alerts.length === 0 ? (
-              <p className="text-sm text-slate-400">No flagged emails yet.</p>
-            ) : (
-              <ul className="max-h-[32rem] space-y-2 overflow-y-auto">
+            {alerts.length === 0 ? <p className="text-sm text-slate-400">No suspicious links found yet.</p> : (
+              <ul className="guard-alerts">
                 {alerts.map((a) => (
-                  <FlaggedEmail key={a.id} e={a} extra={`${a.source === "monitor" ? "new mail" : "mailbox scan"}, ${new Date(a.created_at_utc).toLocaleString()}`} />
+                  <li key={a.id}>
+                    <button type="button" className="guard-alert-row" onClick={() => onReview(a)}>
+                      <span>
+                        <strong className="block break-words">{a.subject || "Email without a subject"}</strong>
+                        <span className="block text-xs text-slate-400">{a.links_flagged} suspicious {a.links_flagged === 1 ? "link" : "links"} · {new Date(a.created_at_utc).toLocaleString()}</span>
+                      </span>
+                      {reviewed.has(alertKey(a)) ? <span className="text-xs">Review</span> : <span className="guard-new">New</span>}
+                    </button>
+                  </li>
                 ))}
               </ul>
             )}
-          </div>
+          </section>
+
+          <details className="inbox-options guard-settings">
+            <summary>Settings</summary>
+            <div className="grid gap-3">
+              <label className="grid gap-1 text-sm">How often to check new mail
+                <select value={interval} onChange={(e) => setIntervalS(Number(e.target.value))} className={field} disabled={monitor.running}>
+                  {INTERVALS.map((x) => <option key={x.s} value={x.s}>{x.label}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-sm">How many recent emails to check now
+                <input type="number" min={1} value={limit} onChange={(e) => setLimit(e.target.value)} className={field} placeholder="All emails" />
+              </label>
+              <label className="grid gap-1 text-sm">Detection model
+                <select value={model} onChange={(e) => setModelOverride(e.target.value)} className={field}>
+                  {groupModels(models).map((g) => (
+                    <optgroup key={g.label} label={g.label}>
+                      {g.models.map((m) => <option key={m.configuration_id} value={m.configuration_id} disabled={!m.available}>{m.label}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+              {perm === "default" && (
+                <button className={secondary} type="button" onClick={() => Notification.requestPermission().then(setPerm)}>Turn on desktop notifications</button>
+              )}
+              {perm === "granted" && <p className="text-xs text-slate-400">Desktop alerts are on while PhishGuard is open.</p>}
+              <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxForget).then((ok) => {
+                if (ok) setNote("Mailbox disconnected.");
+              })}>Disconnect mailbox</button>
+            </div>
+          </details>
         </>
       )}
-    </section>
+    </div>
   );
+}
+
+export function alertKey(alert: MailboxAlert) {
+  return `${alert.created_at_utc}:${alert.id}`;
 }

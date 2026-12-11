@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api, type EvaluatedModel, type Evaluation, type EvaluationSummary, type Metric, type Metrics } from "@/api/client";
+import { TableScroll } from "@/components/TableScroll";
 
 // Chart colors for Logistic Regression and Random Forest
 const FAMILY_COLOR: Record<string, string> = { logistic_regression: "#338ced", random_forest: "#e76624", blend: "#2fa36b" };
@@ -100,9 +101,9 @@ export function Analytics() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end gap-4">
-        <label className="space-y-1 text-sm">
+        <label className="min-w-0 max-w-full space-y-1 text-sm">
           <span className="block font-medium">Evaluation run</span>
-          <select value={runId} onChange={(e) => setRunId(e.target.value)} className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs">
+          <select value={runId} onChange={(e) => setRunId(e.target.value)} className="max-w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs">
             {state.runs.map((r) => (
               <option key={r.run_id} value={r.run_id}>
                 {r.run_id}
@@ -180,35 +181,37 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
       </dl>
 
       <Section id="dataset" title="Dataset and split">
-        <div className="grid gap-4 md:grid-cols-2">
-          <table className="w-full text-sm">
-            <caption className="mb-1 text-left text-xs text-slate-400">Partitions (grouped by registrable domain)</caption>
-            <thead>
-              <tr className="border-b border-slate-800">
-                {["Partition", "URLs", "Benign", "Phishing", "Hosts", "Groups"].map((h) => (
-                  <th key={h} scope="col" className={th}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(d.partitions).map(([p, c]) => (
-                <tr key={p} className="border-b border-slate-800/60">
-                  <th scope="row" className={`${th} text-slate-200`}>
-                    {p}
-                  </th>
-                  <td className={td}>{c.urls.toLocaleString()}</td>
-                  <td className={td}>{c.benign.toLocaleString()}</td>
-                  <td className={td}>
-                    {c.phishing.toLocaleString()} <span className="text-slate-500">({pct(c.phishing / c.urls, 1)})</span>
-                  </td>
-                  <td className={td}>{c.unique_hosts.toLocaleString()}</td>
-                  <td className={td}>{c.unique_groups.toLocaleString()}</td>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <TableScroll label="Dataset partitions">
+            <table className="w-full text-sm">
+              <caption className="mb-1 text-left text-xs text-slate-400">Partitions (grouped by registrable domain)</caption>
+              <thead>
+                <tr className="border-b border-slate-800">
+                  {["Partition", "URLs", "Benign", "Phishing", "Hosts", "Groups"].map((h) => (
+                    <th key={h} scope="col" className={th}>
+                      {h}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {Object.entries(d.partitions).map(([p, c]) => (
+                  <tr key={p} className="border-b border-slate-800/60">
+                    <th scope="row" className={`${th} text-slate-200`}>
+                      {p}
+                    </th>
+                    <td className={td}>{c.urls.toLocaleString()}</td>
+                    <td className={td}>{c.benign.toLocaleString()}</td>
+                    <td className={td}>
+                      {c.phishing.toLocaleString()} <span className="text-slate-500">({pct(c.phishing / c.urls, 1)})</span>
+                    </td>
+                    <td className={td}>{c.unique_hosts.toLocaleString()}</td>
+                    <td className={td}>{c.unique_groups.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
           <ul className="space-y-1 text-sm text-slate-300">
             {Object.entries(d.sources).map(([k, s]) => (
               <li key={k}>
@@ -229,7 +232,7 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
       </Section>
 
       <Section id="metrics" title={`Model comparison on the test partition: ${OP_LABEL[op]}`} note="Thresholds were fixed on validation before the test partition was scored. N/A means the metric is undefined (hover for the reason), not zero.">
-        <div className="overflow-x-auto">
+        <TableScroll label="Model comparison">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="border-b border-slate-800">
@@ -248,8 +251,8 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
               })}
             </tbody>
           </table>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        </TableScroll>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {full.map((m) => {
             const t = m.operating_points[op]?.test;
             return t ? <ConfusionMatrix key={m.configuration_id} title={m.label} m={t} /> : null;
@@ -266,46 +269,48 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
       </Section>
 
       <Section id="host-vs-full" title="Host-only vs full URL at the common FPR target" note={`Thresholds chosen on validation for a ${pct(run.comparisons.be03_host_vs_full.fpr_target, 0)} false-positive rate; achieved test rates shown.`}>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-slate-800">
-              {["Configuration", "Threshold", "Val FPR", "Test FPR", "Test recall", "Test precision", "TP", "FP"].map((h) => (
-                <th key={h} scope="col" className={th}>
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {run.comparisons.be03_host_vs_full.rows.map((r) => (
-              <tr key={r.configuration_id} className="border-b border-slate-800/60">
-                <th scope="row" className={`${th} text-slate-200`}>
-                  {r.configuration_id}
-                </th>
-                {r.note && r.threshold == null ? (
-                  <td colSpan={7} className="px-2 text-slate-400">
-                    {r.note}
-                  </td>
-                ) : (
-                  <>
-                    <td className={td}>{num(r.threshold)}</td>
-                    <td className={td}>{pct(r.val_fpr)}</td>
-                    <td className={td}>{pct(r.test_fpr)}</td>
-                    <td className={td}>{num(r.test_recall)}</td>
-                    <td className={td}>{num(r.test_precision)}</td>
-                    <td className={td}>{r.confusion?.tp.toLocaleString()}</td>
-                    <td className={td}>{r.confusion?.fp.toLocaleString()}</td>
-                  </>
-                )}
+        <TableScroll label="Host-only and full URL comparison">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-800">
+                {["Configuration", "Threshold", "Val FPR", "Test FPR", "Test recall", "Test precision", "TP", "FP"].map((h) => (
+                  <th key={h} scope="col" className={th}>
+                    {h}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {run.comparisons.be03_host_vs_full.rows.map((r) => (
+                <tr key={r.configuration_id} className="border-b border-slate-800/60">
+                  <th scope="row" className={`${th} text-slate-200`}>
+                    {r.configuration_id}
+                  </th>
+                  {r.note && r.threshold == null ? (
+                    <td colSpan={7} className="px-2 text-slate-400">
+                      {r.note}
+                    </td>
+                  ) : (
+                    <>
+                      <td className={td}>{num(r.threshold)}</td>
+                      <td className={td}>{pct(r.val_fpr)}</td>
+                      <td className={td}>{pct(r.test_fpr)}</td>
+                      <td className={td}>{num(r.test_recall)}</td>
+                      <td className={td}>{num(r.test_precision)}</td>
+                      <td className={td}>{r.confusion?.tp.toLocaleString()}</td>
+                      <td className={td}>{r.confusion?.fp.toLocaleString()}</td>
+                    </>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
         {run.comparisons.be03_host_vs_full.note && <Box title="Unequal alert burden" tone="info">{run.comparisons.be03_host_vs_full.note}</Box>}
       </Section>
 
       <Section id="ablation" title="Feature-group ablation (test, max validation F1 threshold)" note="Each configuration was retrained with the same split, seed, search grid and threshold rule. Δ is relative to the full feature set of the same model.">
-        <div className="overflow-x-auto">
+        <TableScroll label="Feature group comparison">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-slate-800">
@@ -333,11 +338,11 @@ function RunView({ run, op }: { run: Evaluation; op: string }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </Section>
 
       <Section id="errors" title="Error cases (test, full models)" note="Chosen deterministically by hash rather than cherry-picking. URLs are redacted and defanged; they are not links.">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {Object.entries(run.error_cases).map(([kind, c]) => (
             <div key={kind} className="space-y-2 rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm">
               <h3 className="font-semibold">{kind === "missed_phishing" ? "Missed phishing URL" : "Benign URL flagged"}</h3>
@@ -453,38 +458,40 @@ function ConfusionMatrix({ title, m }: { title: string; m: Metrics }) {
   const c = m.confusion;
   const cell = "border border-slate-800 px-3 py-2 text-right font-mono tabular-nums";
   return (
-    <table className="w-full text-sm">
-      <caption className="mb-1 text-left text-xs text-slate-400">
-        {title}: confusion matrix (n = {m.n.toLocaleString()})
-      </caption>
-      <thead>
-        <tr>
-          <td />
-          <th scope="col" className={th}>
-            Predicted benign
-          </th>
-          <th scope="col" className={th}>
-            Predicted phishing
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row" className={th}>
-            Actual benign
-          </th>
-          <td className={cell}>TN {c.tn.toLocaleString()}</td>
-          <td className={cell}>FP {c.fp.toLocaleString()}</td>
-        </tr>
-        <tr>
-          <th scope="row" className={th}>
-            Actual phishing
-          </th>
-          <td className={cell}>FN {c.fn.toLocaleString()}</td>
-          <td className={cell}>TP {c.tp.toLocaleString()}</td>
-        </tr>
-      </tbody>
-    </table>
+    <TableScroll label={`${title} confusion matrix`}>
+      <table className="w-full text-sm">
+        <caption className="mb-1 text-left text-xs text-slate-400">
+          {title}: confusion matrix (n = {m.n.toLocaleString()})
+        </caption>
+        <thead>
+          <tr>
+            <td />
+            <th scope="col" className={th}>
+              Predicted benign
+            </th>
+            <th scope="col" className={th}>
+              Predicted phishing
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" className={th}>
+              Actual benign
+            </th>
+            <td className={cell}>TN {c.tn.toLocaleString()}</td>
+            <td className={cell}>FP {c.fp.toLocaleString()}</td>
+          </tr>
+          <tr>
+            <th scope="row" className={th}>
+              Actual phishing
+            </th>
+            <td className={cell}>FN {c.fn.toLocaleString()}</td>
+            <td className={cell}>TP {c.tp.toLocaleString()}</td>
+          </tr>
+        </tbody>
+      </table>
+    </TableScroll>
   );
 }
 

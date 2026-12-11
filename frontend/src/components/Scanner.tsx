@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { api, type ApiResult, type ModelInfo, type PredictResponse } from "@/api/client";
+import { VerdictLegend } from "@/components/VerdictLegend";
 
 type Diagnostic = { model: ModelInfo; result?: ApiResult<PredictResponse> };
 type Scan = { url: string; rows: Diagnostic[] };
@@ -9,7 +10,7 @@ type Scan = { url: string; rows: Diagnostic[] };
 function outcome({ model, result }: Diagnostic) {
   if (!result) return model.unavailable_reason || "Model unavailable";
   if (!result.ok) return ("error" in result && result.error?.message) || "Could not score this link";
-  return result.data.predicted_class === "phishing" ? "Phishing flagged" : "Not flagged";
+  return result.data.predicted_class === "phishing" ? "Suspicious" : "Not flagged";
 }
 
 export function Scanner() {
@@ -82,7 +83,8 @@ export function Scanner() {
           <h3 id={id + "-results"} className="text-3xl">Model diagnostics</h3>
           <p className="mt-1 break-all font-mono text-sm text-slate-400">{scan.url}</p>
           {scan.url !== url.trim() && <p className="mt-2 text-sm text-amber-300">These results are for the previous address.</p>}
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4"><VerdictLegend /></div>
+          <div className="overflow-x-auto">
             <table className="scan-diagnostics w-full text-left text-sm">
               <caption className="sr-only">Phishing diagnostics by model configuration</caption>
               <thead><tr><th scope="col">Model</th><th scope="col">Verdict</th><th scope="col">Score</th><th scope="col">Threshold</th></tr></thead>
@@ -102,7 +104,7 @@ export function Scanner() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm text-slate-400">A link that passes these checks can still be unsafe. Demo scores do not estimate risk.</p>
+          {scan.rows.some(({ model }) => model.mock) && <p className="mt-4 text-sm text-slate-400">Demo scores do not estimate risk.</p>}
         </section>
       )}
     </div>

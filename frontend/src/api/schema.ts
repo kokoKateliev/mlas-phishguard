@@ -200,6 +200,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mailbox/outlook/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mailbox Outlook Start */
+        post: operations["mailbox_outlook_start_api_v1_mailbox_outlook_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailbox/outlook/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mailbox Outlook Complete */
+        post: operations["mailbox_outlook_complete_api_v1_mailbox_outlook_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mailbox/scan": {
         parameters: {
             query?: never;
@@ -265,6 +299,23 @@ export interface paths {
         post?: never;
         /** Mailbox Alerts Clear */
         delete: operations["mailbox_alerts_clear_api_v1_mailbox_alerts_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailbox/alerts/{alert_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mailbox Alert */
+        get: operations["mailbox_alert_api_v1_mailbox_alerts__alert_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1428,6 +1479,10 @@ export interface components {
             anchor_text?: string | null;
             /** Anchor Mismatch */
             anchor_mismatch: boolean;
+            /** Destination */
+            destination?: string | null;
+            /** Diagnostics */
+            diagnostics?: components["schemas"]["MailboxLinkDiagnostic"][];
         };
         /** MailboxJob */
         MailboxJob: {
@@ -1484,6 +1539,19 @@ export interface components {
             error?: string | null;
             /** Results */
             results: components["schemas"]["MailboxEmail"][];
+        };
+        /** MailboxLinkDiagnostic */
+        MailboxLinkDiagnostic: {
+            /** Configuration Id */
+            configuration_id: string;
+            /** Label */
+            label: string;
+            /** Score */
+            score: number;
+            /** Threshold */
+            threshold: number;
+            /** Flagged */
+            flagged: boolean;
         };
         /** MailboxMonitor */
         MailboxMonitor: {
@@ -1553,6 +1621,13 @@ export interface components {
             job?: components["schemas"]["MailboxJob"] | null;
             /** Alerts */
             alerts: number;
+            /** Auth */
+            auth?: ("password" | "outlook") | null;
+            /**
+             * Outlook Available
+             * @default false
+             */
+            outlook_available: boolean;
         };
         /** Metric */
         Metric: {
@@ -1696,6 +1771,25 @@ export interface components {
             note?: string | null;
             val?: components["schemas"]["Metrics"] | null;
             test?: components["schemas"]["Metrics"] | null;
+        };
+        /** OutlookSignIn */
+        OutlookSignIn: {
+            /** Authorize Url */
+            authorize_url: string;
+            /** State */
+            state: string;
+        };
+        /** OutlookSignInComplete */
+        OutlookSignInComplete: {
+            /** State */
+            state: string;
+            /** Code */
+            code: string;
+        };
+        /** OutlookSignInRequest */
+        OutlookSignInRequest: {
+            /** Username */
+            username: string;
         };
         /** PRPoint */
         PRPoint: {
@@ -2304,6 +2398,126 @@ export interface operations {
             };
         };
     };
+    mailbox_outlook_start_api_v1_mailbox_outlook_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutlookSignInRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutlookSignIn"];
+                };
+            };
+            /** @description Unknown model configuration */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No mailbox connected, password missing, or a scan is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request, or the mail server refused the connection */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Model unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mailbox_outlook_complete_api_v1_mailbox_outlook_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutlookSignInComplete"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxConfigured"];
+                };
+            };
+            /** @description Unknown model configuration */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No mailbox connected, password missing, or a scan is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid request, or the mail server refused the connection */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Model unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     mailbox_scan_api_v1_mailbox_scan_post: {
         parameters: {
             query?: never;
@@ -2511,6 +2725,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MailboxAlertList"];
+                };
+            };
+        };
+    };
+    mailbox_alert_api_v1_mailbox_alerts__alert_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxAlert"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

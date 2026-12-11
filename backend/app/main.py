@@ -18,9 +18,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app import errors, evaluations, inbox, lab, labels, models
-from backend.app.errors import APIError, error_response
-from backend.app.mailbox import MailboxError, mailbox
+from backend.app import errors, evaluations, inbox, lab, labels, models, outlook
+from backend.app.errors import APIError, MailboxError, error_response
+from backend.app.mailbox import mailbox
 from backend.app.schemas import (
     API_VERSION,
     ErrorResponse,
@@ -38,6 +38,7 @@ from backend.app.schemas import (
     LabSummary,
     LinkLabels,
     LinkLabelsUpdate,
+    MailboxAlert,
     MailboxAlertList,
     MailboxConfigRequest,
     MailboxConfigured,
@@ -47,6 +48,9 @@ from backend.app.schemas import (
     MailboxScanRequest,
     MailboxStatus,
     ModelList,
+    OutlookSignIn,
+    OutlookSignInComplete,
+    OutlookSignInRequest,
     PredictRequest,
     PredictResponse,
     TrustedDomains,
@@ -224,7 +228,7 @@ def inbox_scan(body: InboxScanRequest, request: Request) -> InboxScanResponse:
 
 # ------------------------------------------------------------ mailbox (IMAP)
 
-MAILBOX_STATUS = {"not_configured": 409, "password_missing": 409, "scan_running": 409, "login_failed": 422,
+MAILBOX_STATUS = {"not_configured": 409, "password_missing": 409, "scan_running": 409, "login_failed": 422, "alert_not_found": 404,
                   "connect_failed": 422, "folder_not_found": 422, "unknown_model": 404, "model_unavailable": 503}
 MAILBOX_ERRORS = {
     404: {"model": ErrorResponse, "description": "Unknown model configuration"},
@@ -259,6 +263,17 @@ def mailbox_forget() -> MailboxStatus:
     return MailboxStatus.model_validate(mailbox.status())
 
 
+@app.post("/api/v1/mailbox/outlook/start", response_model=OutlookSignIn, responses=MAILBOX_ERRORS)
+def mailbox_outlook_start(body: OutlookSignInRequest) -> OutlookSignIn:
+    return OutlookSignIn(**_mailbox_call(outlook.start, body.username, FRONTEND_ORIGIN))
+
+
+@app.post("/api/v1/mailbox/outlook/complete", response_model=MailboxConfigured, responses=MAILBOX_ERRORS)
+def mailbox_outlook_complete(body: OutlookSignInComplete) -> MailboxConfigured:
+    result = _mailbox_call(mailbox.configure_outlook, body.state, body.code)
+    return MailboxConfigured(**result, status=MailboxStatus.model_validate(mailbox.status()))
+
+
 @app.post("/api/v1/mailbox/scan", response_model=MailboxJob, responses=MAILBOX_ERRORS)
 def mailbox_scan(body: MailboxScanRequest) -> MailboxJob:
     return MailboxJob.model_validate(_mailbox_call(mailbox.start_scan, body.configuration_id, body.limit, body.resume))
@@ -290,6 +305,11 @@ def mailbox_alerts(after_id: int = Query(default=0, ge=0)) -> MailboxAlertList:
 def mailbox_alerts_clear() -> MailboxAlertList:
     mailbox.clear_alerts()
     return MailboxAlertList(alerts=[])
+
+
+@app.get("/api/v1/mailbox/alerts/{alert_id}", response_model=MailboxAlert, responses={404: {"model": ErrorResponse}})
+def mailbox_alert(alert_id: int) -> MailboxAlert:
+    return MailboxAlert.model_validate(_mailbox_call(mailbox.alert, alert_id))
 
 
 @app.get("/api/v1/inbox/trusted", response_model=TrustedDomains)

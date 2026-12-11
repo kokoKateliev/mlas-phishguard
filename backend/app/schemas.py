@@ -592,6 +592,20 @@ class MailboxConfigRequest(BaseModel):
     folder: str = Field(default="INBOX", max_length=255)
 
 
+class OutlookSignInRequest(BaseModel):
+    username: str = Field(max_length=320, pattern=r"^[^\s\x00-\x1f\x7f@]+@[^\s\x00-\x1f\x7f@]+$")
+
+
+class OutlookSignIn(BaseModel):
+    authorize_url: str
+    state: str
+
+
+class OutlookSignInComplete(BaseModel):
+    state: str = Field(min_length=1, max_length=100)
+    code: str = Field(min_length=1, max_length=8192)
+
+
 class MailboxMonitor(BaseModel):
     running: bool
     configuration_id: str | None = None
@@ -603,11 +617,21 @@ class MailboxMonitor(BaseModel):
     checked: int | None = None
 
 
+class MailboxLinkDiagnostic(BaseModel):
+    configuration_id: str
+    label: str
+    score: float
+    threshold: float
+    flagged: bool
+
+
 class MailboxFlaggedLink(BaseModel):
     url: str
     positive_score: float | None = None
     anchor_text: str | None = None
     anchor_mismatch: bool
+    destination: str | None = None
+    diagnostics: list[MailboxLinkDiagnostic] = Field(default_factory=list)
 
 
 class MailboxEmail(BaseModel):
@@ -660,6 +684,8 @@ class MailboxStatus(BaseModel):
     monitor: MailboxMonitor
     job: MailboxJob | None = None
     alerts: int
+    auth: Literal["password", "outlook"] | None = None
+    outlook_available: bool = False
 
 
 class MailboxConfigured(BaseModel):

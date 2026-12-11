@@ -24,17 +24,21 @@ import base64
 import imaplib
 import json
 import logging
+import math
 import os
 import re
+import ssl
 import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from backend.app import inbox, models
+from backend.app import inbox, models, outlook
+from backend.app.errors import MailboxError
 from backend.app.schemas import InboxEmailIn
 from ml.config import REPO_ROOT
+from ml.parse import URLRejected, parse_url
 
 log = logging.getLogger("phishguard.mailbox")
 SERVICE = "phishguard-imap"
@@ -59,18 +63,13 @@ def _now() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-class MailboxError(Exception):
-    def __init__(self, code: str, message: str):
-        super().__init__(message)
-        self.code, self.message = code, message
-
-
 # --------------------------------------------------------------- credentials
 
 class Secrets:
-    """App password storage: OS keyring if usable, else memory; env var overrides."""
+    """Keep passwords and Outlook refresh tokens in separate credential namespaces."""
 
-    def __init__(self) -> None:
+    def __init__(self, service: str = SERVICE) -> None:
+        self._service = service
         self._memory: dict[str, str] = {}
 
     @staticmethod
@@ -83,27 +82,35 @@ class Secrets:
         except Exception:
             return None
 
-    def storage(self) -> str:
-        if os.environ.get("PHISHGUARD_IMAP_PASSWORD"):
+    def _environment_password(self) -> str | None:
+        return os.environ.get("PHISHGUARD_IMAP_PASSWORD") if self._service == SERVICE else None
+
+    def storage(self, user: str | None = None) -> str:
+        if self._environment_password():
             return "environment"
+        if user in self._memory:
+            return "memory"
         return "keyring" if self._keyring() else "memory"
 
     def get(self, user: str) -> str | None:
-        if os.environ.get("PHISHGUARD_IMAP_PASSWORD"):
-            return os.environ["PHISHGUARD_IMAP_PASSWORD"]
+        if password := self._environment_password():
+            return password
+        if user in self._memory:
+            return self._memory[user]
         kr = self._keyring()
         if kr:
             try:
-                return kr.get_password(SERVICE, user)
+                return kr.get_password(self._service, user)
             except Exception:
                 return None
-        return self._memory.get(user)
+        return None
 
     def set(self, user: str, password: str) -> str:
         kr = self._keyring()
         if kr:
             try:
-                kr.set_password(SERVICE, user, password)
+                kr.set_password(self._service, user, password)
+                self._memory.pop(user, None)
                 return "keyring"
             except Exception:
                 pass
@@ -115,7 +122,7 @@ class Secrets:
         kr = self._keyring()
         if kr:
             try:
-                kr.delete_password(SERVICE, user)
+                kr.delete_password(self._service, user)
             except Exception:
                 pass
 
@@ -124,18 +131,27 @@ class Secrets:
 
 def _connect(s: dict, password: str):
     """Open a read-only session. Tests replace this with a fake server."""
+    oauth = s.get("auth") == "outlook"
     try:
-        conn = imaplib.IMAP4_SSL(s["host"], int(s["port"]), timeout=20)
+        host, port = (outlook.HOST, 993) if oauth else (s["host"], int(s["port"]))
+        conn = imaplib.IMAP4_SSL(host, port, ssl_context=ssl.create_default_context(), timeout=20)
     except (OSError, imaplib.IMAP4.error):
         raise MailboxError("connect_failed", "Could not reach the mail server. Check the host and port.") from None
     try:
-        conn.login(s["username"], password)
+        if oauth:
+            # Only send the token in the first SASL response. Abort any follow-up challenge.
+            responses = iter([f"user={s['username']}\x01auth=Bearer {password}\x01\x01".encode()])
+            conn.authenticate("XOAUTH2", lambda _: next(responses, None))
+        else:
+            conn.login(s["username"], password)
     except imaplib.IMAP4.error:
         try:
             conn.logout()
         except Exception:
             pass
-        raise MailboxError("login_failed", "The mail server refused the sign-in. Check the user name and app password.") from None
+        message = ("Outlook refused mailbox access. Check that you signed in to the email address entered and that IMAP is enabled."
+                   if oauth else "The mail server refused the sign-in. Check the user name and app password.")
+        raise MailboxError("login_failed", message) from None
     try:
         conn.sock.settimeout(SOCKET_TIMEOUT)  # reading a batch of large messages can take longer than the connect timeout
     except (AttributeError, OSError):
@@ -241,6 +257,8 @@ def _batches(uids: list[int], sizes: dict[int, int]) -> list[tuple[list[int], bo
 class Mailbox:
     def __init__(self) -> None:
         self.secrets = Secrets()
+        self.outlook_secrets = Secrets("phishguard-outlook")
+        self._outlook_lock = threading.Lock()
         self._lock = threading.RLock()
         self._state_lock = threading.Lock()
         self._job: dict[str, Any] | None = None
@@ -283,42 +301,67 @@ class Mailbox:
         tmp.replace(self._state_path())
 
     # ---------------------------------------------------------------- config
+    def _credentials(self, settings: dict | None) -> Secrets:
+        return self.outlook_secrets if settings and settings.get("auth") == "outlook" else self.secrets
+
     def configure(self, host: str, port: int, username: str, password: str, folder: str) -> dict:
         s = {"host": host.strip(), "port": int(port), "username": username.strip(), "folder": folder.strip() or "INBOX"}
-        conn = self.connect(s, password)  # test the sign-in before saving anything
+        return self._configure(s, password, password)
+
+    def configure_outlook(self, state: str, code: str) -> dict:
+        username, access, refresh = outlook.complete(state, code)
+        s = {"host": outlook.HOST, "port": 993, "username": username, "folder": "INBOX", "auth": "outlook"}
+        return self._configure(s, access, refresh)
+
+    def _configure(self, s: dict, test_credential: str, stored_credential: str) -> dict:
+        conn = self.connect(s, test_credential)  # test before saving anything
         try:
             n = len(_search_uids(conn))
         finally:
             _logout(conn)
-        self.stop_monitor()
-        old = self.settings()
-        if old and old.get("username") != s["username"]:
-            self.secrets.delete(old["username"])
-        where = self.secrets.set(s["username"], password)
-        _dir().mkdir(parents=True, exist_ok=True)
-        self._settings_path().write_text(json.dumps(s, indent=1), encoding="utf-8")
-        if not old or (old.get("host"), old.get("username"), old.get("folder")) != (s["host"], s["username"], s["folder"]):
-            self._save_state({"alerts": [], "next_alert_id": 1, "last_uid": None, "uidvalidity": None})
-        log.info("mailbox configured (password storage: %s)", where)
+        with self._lock:
+            if self._job and self._job["status"] == "running":
+                raise MailboxError("scan_running", "Finish the mailbox scan before changing the connection.")
+            self.stop_monitor()
+            with self._outlook_lock:
+                old = self.settings()
+                if old and (old["username"], old.get("auth")) != (s["username"], s.get("auth")):
+                    self._credentials(old).delete(old["username"])
+                where = self._credentials(s).set(s["username"], stored_credential)
+                _dir().mkdir(parents=True, exist_ok=True)
+                self._settings_path().write_text(json.dumps(s, indent=1), encoding="utf-8")
+            if not old or any(old.get(key) != s.get(key) for key in ("host", "username", "folder", "auth")):
+                self._job = None
+                with self._state_lock:
+                    self._save_state({"alerts": [], "next_alert_id": 1, "last_uid": None, "uidvalidity": None})
+        log.info("mailbox configured (credential storage: %s)", where)
         return {"messages": n, "password_storage": where}
 
     def forget(self) -> None:
         self.stop_monitor()
         self.cancel_job()
-        s = self.settings()
-        if s:
-            self.secrets.delete(s["username"])
-        for p in (self._settings_path(), self._state_path()):
-            p.unlink(missing_ok=True)
+        with self._outlook_lock:
+            s = self.settings()
+            if s:
+                self._credentials(s).delete(s["username"])
+            for p in (self._settings_path(), self._state_path()):
+                p.unlink(missing_ok=True)
 
     def _open(self):
-        s = self.settings()
-        if not s:
-            raise MailboxError("not_configured", "No mailbox is connected yet.")
-        pw = self.secrets.get(s["username"])
-        if not pw:
-            raise MailboxError("password_missing", "The app password is not stored (the API was restarted without a keyring). Enter it again.")
-        return self.connect(s, pw)
+        with self._outlook_lock:
+            s = self.settings()
+            if not s:
+                raise MailboxError("not_configured", "No mailbox is connected yet.")
+            credentials = self._credentials(s)
+            secret = credentials.get(s["username"])
+            if not secret:
+                raise MailboxError("password_missing", "The mailbox credentials are missing. Disconnect and sign in again.")
+            if s.get("auth") == "outlook":
+                access, refresh = outlook.refresh_access(secret)
+                if refresh != secret:
+                    credentials.set(s["username"], refresh)
+                secret = access
+        return self.connect(s, secret)
 
     # ---------------------------------------------------------------- scoring
     def _score(self, uid: int, raw: bytes, model) -> dict:
@@ -330,15 +373,57 @@ class Mailbox:
                 "max_score": res.max_score, "links_scored": res.links_scored, "links_flagged": res.links_flagged,
                 "anchor_mismatches": res.anchor_mismatches,
                 "flagged_links": [{"url": lnk.url, "positive_score": lnk.positive_score, "anchor_text": lnk.anchor_text,
-                                   "anchor_mismatch": lnk.anchor_mismatch}
+                                   "anchor_mismatch": lnk.anchor_mismatch, "destination": lnk.destination}
                                   for lnk in res.links if lnk.predicted_class == "phishing"][:10]}
+
+    @staticmethod
+    def _diagnose_alert_links(rows: list[dict]) -> None:
+        """Snapshot a second opinion from each available trained model for flagged links."""
+        links: dict[str, list[dict]] = {}
+        for row in rows:
+            if row["verdict"] == "flagged":
+                for link in row["flagged_links"]:
+                    links.setdefault(link.get("destination") or link["url"], []).append(link)
+        if not links:
+            return
+
+        parsed, groups = [], []
+        for url, group in links.items():
+            try:
+                address = parse_url(url, missing_scheme="reject")
+            except URLRejected:
+                continue
+            parsed.append(address)
+            groups.append(group)
+        if not parsed:
+            return
+
+        for model in models.registry.all():
+            if model.mock or models.unavailable_reason(model) is not None:
+                continue
+            try:
+                scores = list(zip(groups, model.score_many(parsed), strict=True))
+            except Exception:
+                log.warning("Mailbox alert diagnostics failed for model %s", model.configuration_id)
+                continue
+            for group, score in scores:
+                score = float(score)
+                if math.isfinite(score):
+                    for link in group:
+                        link.setdefault("diagnostics", []).append({
+                            "configuration_id": model.configuration_id, "label": model.label, "score": score,
+                            "threshold": model.threshold, "flagged": score >= model.threshold,
+                        })
 
     def _commit(self, rows: list[dict], model, source: str, last_uid: int | None = None, uidvalidity=None,
                 set_uidvalidity: bool = False) -> None:
         """Add alerts and advance the monitor position in one locked read-modify-write."""
+        alert_rows = [{**row, "flagged_links": [dict(link) for link in row["flagged_links"]]}
+                      for row in rows if row["verdict"] == "flagged"]
+        self._diagnose_alert_links(alert_rows)
         with self._state_lock:
             st = self._state()
-            for row in rows:
+            for row in alert_rows:
                 self._alert(st, row, model, source)
             if last_uid is not None:
                 st["last_uid"] = max(st.get("last_uid") or 0, last_uid)
@@ -536,7 +621,14 @@ class Mailbox:
 
     # ----------------------------------------------------------------- alerts
     def alerts(self, after_id: int = 0) -> list[dict]:
-        return [a for a in self._state()["alerts"] if a["id"] > after_id]
+        return [{**a, "flagged_links": [{k: v for k, v in link.items() if k != "diagnostics"} for link in a.get("flagged_links", [])]}
+                for a in self._state()["alerts"] if a["id"] > after_id]
+
+    def alert(self, alert_id: int) -> dict:
+        for alert in self._state()["alerts"]:
+            if alert["id"] == alert_id:
+                return alert
+        raise MailboxError("alert_not_found", "This alert is no longer available.")
 
     def clear_alerts(self) -> None:
         with self._state_lock:
@@ -546,9 +638,11 @@ class Mailbox:
 
     def status(self) -> dict:
         s = self.settings()
+        credentials = self._credentials(s)
         return {"configured": bool(s), "host": s and s["host"], "port": s and s["port"], "username": s and s["username"],
-                "folder": s and s["folder"], "password_stored": bool(s and self.secrets.get(s["username"])),
-                "password_storage": self.secrets.storage(), "monitor": self.monitor(), "job": self.job(),
+                "folder": s and s["folder"], "password_stored": bool(s and credentials.get(s["username"])),
+                "password_storage": credentials.storage(s and s["username"]), "monitor": self.monitor(), "job": self.job(),
+                "auth": s and s.get("auth", "password"), "outlook_available": bool(outlook.client_id()),
                 "alerts": len(self._state()["alerts"])}
 
 

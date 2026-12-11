@@ -302,6 +302,22 @@ pytest && ruff check . && cd frontend && npm run lint && npm run typecheck
 The API loads any model in `artifacts/models/` whose `.joblib` matches its manifest SHA-256 and marks others as
 unavailable. After editing `backend/app/schemas.py`, regenerate the OpenAPI schema and TS types with `make openapi`.
 
+### Outlook sign-in setup
+
+1. In [Microsoft Entra app registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade), create a registration for PhishGuard. Choose **Accounts in any organizational directory and personal Microsoft accounts** if you want to support both work and personal Outlook accounts.
+2. Under **Authentication**, add the **Mobile and desktop applications** platform and register `http://localhost:3000/inbox` as a custom redirect URI. Enable **Allow public client flows**. If your local frontend uses a different port, use the same localhost origin in `PHISHGUARD_FRONTEND_ORIGIN` and the registered redirect URI.
+3. If you configure permissions in the portal, add the delegated **Office 365 Exchange Online** permission `IMAP.AccessAsUser.All`. PhishGuard requests this scope and `offline_access` during sign-in. A work or school account may need administrator consent.
+4. Copy the registration's **Application (client) ID**. In the shell where you launch the backend, set it and start the API. In PowerShell:
+
+   ```powershell
+   $env:PHISHGUARD_OUTLOOK_CLIENT_ID = "your-application-client-id"
+   .venv/Scripts/python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+   ```
+
+5. [Enable IMAP in Outlook.com](https://support.microsoft.com/en-us/outlook/settings-for-imap4-access-to-microsoft-personal-email-accounts) if it is disabled. Start the frontend, open `http://localhost:3000/inbox`, select **Outlook**, enter your email address and choose **Sign in with Outlook**. Use that same account on Microsoft's sign-in page. Work and school mailboxes need IMAP enabled by the organization.
+
+PhishGuard opens the Inbox read-only. It keeps the refresh token in your system credential store, or in memory until the API exits if no credential store is available. The registration requires a client ID and no client secret. [Microsoft's OAuth for IMAP guide](https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth)
+
 Project layout: `ml/` (data prep, features, training, evaluation, defenses, lab, plotting), `backend/` (FastAPI),
 `frontend/` (Next.js), `configs/`, `fixtures/` (`.example`/`.test` synthetic data), `artifacts/` (manifests, audits,
 runs, and lab results), `tests/`, `docs/` (logs and figures), `data/` (git-ignored).

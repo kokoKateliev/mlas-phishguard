@@ -17,6 +17,12 @@ from backend.app.schemas import ErrorResponse, FieldError
 log = logging.getLogger("phishguard.api")
 
 
+class MailboxError(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code, self.message = code, message
+
+
 class APIError(Exception):
     def __init__(self, status: int, code: str, message: str, field_errors: list[FieldError] | None = None):
         self.status = status

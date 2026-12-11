@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, groupModels, type InboxEmailResult, type InboxScanResponse, type ModelInfo } from "@/api/client";
 import { LabelsPanel, MarkAllSafe } from "@/components/Labels";
 import { LinkReview } from "@/components/LinkReview";
-import { Mailbox, TrustedDomainsEditor, defaultInboxModel } from "@/components/Mailbox";
+import { TrustedDomainsEditor, defaultInboxModel } from "@/components/Mailbox";
 
 const MAX_FILES = 20;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -142,7 +142,6 @@ export function Inbox() {
 
   return (
     <div className="inbox-workspace space-y-4">
-      <Mailbox models={models} />
       <details id="upload-email" className="inbox-options">
         <summary>Upload email files (.eml)</summary>
         <section aria-label="Upload emails" className="space-y-4">

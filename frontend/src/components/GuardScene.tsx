@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { HelmetLines } from "@/components/GuardHelmet";
 
 function Knight() {
   return (
     <svg viewBox="0 0 170 150" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M92 37C92 16 117 8 139 19c-14 0-19 10-31 13" fill="currentColor" />
-      <path d="M67 39c5-12 21-16 32-9 12 8 16 27 9 44H70L59 63z" fill="var(--paper)" />
-      <path d="M67 44h36M60 62l35-5v12H68m6-8v6m9-7v6M92 34l9 7" />
+      <HelmetLines />
       <path d="M106 78c19 7 22 22 27 45l-25-10-12-30" fill="var(--paper)" />
       <path d="M75 73h27l9 27-16 13-27-13zM84 108l-7 21H61m41-21 7 21h16" fill="var(--paper)" />
       <path d="M74 81l-14 11-13-8M47 85 25 58 11 48l6 17 26 24m-4 4 14-13" />

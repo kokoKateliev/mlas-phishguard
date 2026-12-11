@@ -172,6 +172,28 @@ def test_monitor_only_scores_new_mail(api_client, fake):
     assert api_client.post("/api/v1/mailbox/monitor", json={"configuration_id": "lr-full", "interval_seconds": 5}).status_code == 422
 
 
+def test_alert_detail_keeps_the_link_and_each_models_saved_verdict(api_client, fake):
+    models = api_client.get("/api/v1/models").json()["models"]
+    expected_models = {model["configuration_id"] for model in models if model["available"] and not model["mock"]}
+    assert {"lr-full", "rf-full"} <= expected_models
+    row = {"uid": 12, "verdict": "flagged", "links_flagged": 1,
+           "flagged_links": [{"url": "https://example.test/receipt", "anchor_mismatch": False}]}
+    mb.mailbox._commit([row], mb.mailbox._model("rf-full"), "monitor")
+
+    [summary] = api_client.get("/api/v1/mailbox/alerts").json()["alerts"]
+    assert summary["flagged_links"][0]["diagnostics"] == []
+    assert "diagnostics" not in row["flagged_links"][0]
+    detail = api_client.get(f"/api/v1/mailbox/alerts/{summary['id']}")
+    assert detail.status_code == 200
+    [link] = detail.json()["flagged_links"]
+    assert link["url"] == row["flagged_links"][0]["url"]
+    assert {result["configuration_id"] for result in link["diagnostics"]} == expected_models
+    assert all(result["flagged"] == (result["score"] >= result["threshold"]) for result in link["diagnostics"])
+
+    api_client.delete("/api/v1/mailbox/alerts")
+    assert api_client.get(f"/api/v1/mailbox/alerts/{summary['id']}").status_code == 404
+
+
 def test_password_missing_after_restart_without_keyring(api_client, fake):
     api_client.put("/api/v1/mailbox", json=CFG)
     mb.mailbox.secrets._memory.clear()  # what a restart does when no OS keyring is available

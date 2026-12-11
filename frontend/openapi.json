@@ -526,6 +526,142 @@
         }
       }
     },
+    "/api/v1/mailbox/outlook/start": {
+      "post": {
+        "summary": "Mailbox Outlook Start",
+        "operationId": "mailbox_outlook_start_api_v1_mailbox_outlook_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutlookSignInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutlookSignIn"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No mailbox connected, password missing, or a scan is already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request, or the mail server refused the connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mailbox/outlook/complete": {
+      "post": {
+        "summary": "Mailbox Outlook Complete",
+        "operationId": "mailbox_outlook_complete_api_v1_mailbox_outlook_complete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutlookSignInComplete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxConfigured"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No mailbox connected, password missing, or a scan is already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request, or the mail server refused the connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/mailbox/scan": {
       "post": {
         "summary": "Mailbox Scan",
@@ -746,6 +882,55 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MailboxAlertList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mailbox/alerts/{alert_id}": {
+      "get": {
+        "summary": "Mailbox Alert",
+        "operationId": "mailbox_alert_api_v1_mailbox_alerts__alert_id__get",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxAlert"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -3965,6 +4150,24 @@
           "anchor_mismatch": {
             "type": "boolean",
             "title": "Anchor Mismatch"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxLinkDiagnostic"
+            },
+            "type": "array",
+            "title": "Diagnostics"
           }
         },
         "type": "object",
@@ -4127,6 +4330,39 @@
           "results"
         ],
         "title": "MailboxJob"
+      },
+      "MailboxLinkDiagnostic": {
+        "properties": {
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "flagged": {
+            "type": "boolean",
+            "title": "Flagged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configuration_id",
+          "label",
+          "score",
+          "threshold",
+          "flagged"
+        ],
+        "title": "MailboxLinkDiagnostic"
       },
       "MailboxMonitor": {
         "properties": {
@@ -4352,6 +4588,26 @@
           "alerts": {
             "type": "integer",
             "title": "Alerts"
+          },
+          "auth": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "password",
+                  "outlook"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auth"
+          },
+          "outlook_available": {
+            "type": "boolean",
+            "title": "Outlook Available",
+            "default": false
           }
         },
         "type": "object",
@@ -4846,6 +5102,61 @@
           "threshold"
         ],
         "title": "OperatingPoint"
+      },
+      "OutlookSignIn": {
+        "properties": {
+          "authorize_url": {
+            "type": "string",
+            "title": "Authorize Url"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authorize_url",
+          "state"
+        ],
+        "title": "OutlookSignIn"
+      },
+      "OutlookSignInComplete": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "State"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "code"
+        ],
+        "title": "OutlookSignInComplete"
+      },
+      "OutlookSignInRequest": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 320,
+            "pattern": "^[^\\s\\x00-\\x1f\\x7f@]+@[^\\s\\x00-\\x1f\\x7f@]+$",
+            "title": "Username"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username"
+        ],
+        "title": "OutlookSignInRequest"
       },
       "PRPoint": {
         "properties": {

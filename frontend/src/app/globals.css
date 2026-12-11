@@ -139,3 +139,93 @@ h1, h2, h3 { font-family: var(--serif); }
 .link-review summary strong { overflow-wrap: anywhere; }
 .link-review .inspect-label { margin-inline-start: auto; text-decoration: underline; text-underline-offset: .2em; }
 .link-review dt { color: var(--muted); font-size: .75rem; }
+
+.guard-dock {
+  position: fixed;
+  z-index: 20;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.guard-launcher {
+  display: grid;
+  place-items: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 3px 14px #24231f16;
+}
+.guard-launcher:hover { background: #f0ede4; }
+.guard-launcher svg { width: 2.85rem; }
+.guard-badge {
+  position: absolute;
+  top: -.25rem;
+  right: -.25rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.65rem;
+  min-height: 1.65rem;
+  padding-inline: .2rem;
+  border: 2px solid var(--paper);
+  border-radius: 2rem;
+  background: var(--red);
+  color: white;
+  font-size: .73rem;
+  font-weight: 650;
+}
+.guard-dialog, .guard-alert-dialog {
+  position: fixed;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: .8rem;
+  box-shadow: 0 12px 50px #24231f30;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.guard-dialog {
+  inset: auto max(1rem, env(safe-area-inset-right)) max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem)) auto;
+  margin: 0;
+  width: min(25rem, calc(100vw - 2rem));
+  max-height: min(36rem, calc(100dvh - 7rem));
+}
+.guard-alert-dialog {
+  inset: 0;
+  margin: auto;
+  width: min(43rem, calc(100vw - 2rem));
+  max-height: min(48rem, calc(100dvh - 2rem));
+}
+.guard-dialog::backdrop { background: #24231f23; }
+.guard-alert-dialog::backdrop { background: #24231f52; }
+.guard-dialog-inner { padding: clamp(1rem, 3vw, 1.55rem); }
+.guard-dialog-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.guard-dialog-heading h2 { font-size: 2rem; line-height: 1; letter-spacing: -.035em; }
+.guard-dialog .guard-dialog-heading { margin-bottom: 1rem; }
+.guard-text-button { padding: .35rem .2rem; font-size: .85rem; text-decoration: underline; text-underline-offset: .23em; }
+.guard-text-button:disabled { opacity: .5; }
+.guard-action { padding: .55rem .85rem; font-size: .85rem; }
+.guard-task { display: grid; justify-items: start; gap: .5rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.guard-task h3 { font-size: 1.3rem; line-height: 1.15; }
+.guard-task .flex { width: 100%; }
+.guard-alerts { width: 100%; max-height: 13rem; overflow: auto; }
+.guard-alert-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  border-top: 1px solid var(--rule);
+  padding: .7rem .35rem;
+  text-align: left;
+  font-size: .875rem;
+}
+.guard-alert-row:hover { background: #f3efe6; }
+.guard-new { color: var(--red); font-size: .75rem; font-weight: 650; }
+.guard-settings label { min-width: 0; }
+.guard-diagnostics-list > li { border-top: 1px solid var(--rule); padding-block: 1rem; margin-top: 1rem; }
+@media (max-width: 35rem) {
+  .guard-alert-dialog .scan-diagnostics th,
+  .guard-alert-dialog .scan-diagnostics td { padding-inline: .35rem; }
+}

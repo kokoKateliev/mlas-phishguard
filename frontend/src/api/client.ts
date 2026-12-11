@@ -86,6 +86,10 @@ export const api = {
   inboxModelTrain: () => request<InboxModelJob>("/inbox/model", { method: "POST" }),
   mailbox: () => request<MailboxStatus>("/mailbox"),
   mailboxConfigure: (body: MailboxConfigRequest) => request<MailboxConfigured>("/mailbox", { method: "PUT", body: JSON.stringify(body) }),
+  outlookSignIn: (username: string) =>
+    request<components["schemas"]["OutlookSignIn"]>("/mailbox/outlook/start", { method: "POST", body: JSON.stringify({ username }) }),
+  outlookComplete: (state: string, code: string) =>
+    request<MailboxConfigured>("/mailbox/outlook/complete", { method: "POST", body: JSON.stringify({ state, code }) }),
   mailboxForget: () => request<MailboxStatus>("/mailbox", { method: "DELETE" }),
   mailboxScan: (configuration_id: string, limit?: number, resume = false) =>
     request<MailboxJob>("/mailbox/scan", { method: "POST", body: JSON.stringify({ configuration_id, limit: limit || null, resume }) }),
@@ -94,6 +98,7 @@ export const api = {
     request<MailboxMonitor>("/mailbox/monitor", { method: "POST", body: JSON.stringify({ configuration_id, interval_seconds }) }),
   mailboxMonitorStop: () => request<MailboxMonitor>("/mailbox/monitor", { method: "DELETE" }),
   mailboxAlerts: (after_id = 0) => request<{ alerts: MailboxAlert[] }>(`/mailbox/alerts?after_id=${after_id}`),
+  mailboxAlert: (id: number) => request<MailboxAlert>(`/mailbox/alerts/${id}`),
   mailboxAlertsClear: () => request<{ alerts: MailboxAlert[] }>("/mailbox/alerts", { method: "DELETE" }),
   predict: (url: string, configuration_id: string) =>
     request<PredictResponse>("/predict", { method: "POST", body: JSON.stringify({ url, configuration_id }) }),

@@ -12,6 +12,7 @@ import {
   type Metric,
   type ModelInfo,
 } from "@/api/client";
+import { TableScroll } from "@/components/TableScroll";
 
 const pct = (v: number | null | undefined, d = 1) => (v == null ? "N/A" : `${(100 * v).toFixed(d)}%`);
 const num = (v: number | null | undefined, d = 3) => (v == null ? "N/A" : v.toFixed(d));
@@ -74,7 +75,7 @@ function SummaryView({ s }: { s: LabSummary }) {
           each model&apos;s validation-chosen threshold; robustness numbers are on the synthetic suites.
         </p>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-slate-800">
+      <TableScroll label="Clean test performance" className="rounded-lg border border-slate-800">
         <table className="w-full text-sm">
           <caption className="px-2 py-2 text-left text-sm font-medium">Clean test performance (real data)</caption>
           <thead className="border-b border-slate-800">
@@ -103,9 +104,9 @@ function SummaryView({ s }: { s: LabSummary }) {
             })}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       {s.suites.map((suite) => (
-        <div key={suite.suite_id} className="overflow-x-auto rounded-lg border border-slate-800">
+        <TableScroll key={suite.suite_id} label={`${suite.suite_id} summary`} className="rounded-lg border border-slate-800">
           <table className="w-full text-sm">
             <caption className="px-2 py-2 text-left text-sm font-medium">
               {suite.suite_id}{" "}
@@ -145,7 +146,7 @@ function SummaryView({ s }: { s: LabSummary }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       ))}
     </section>
   );
@@ -155,7 +156,7 @@ function SummaryView({ s }: { s: LabSummary }) {
 
 function ModelResult({ m }: { m: LabModelResult }) {
   return (
-    <div className="space-y-2 rounded-lg border border-slate-800 p-3">
+    <div className="min-w-0 space-y-2 rounded-lg border border-slate-800 p-3">
       <h4 className="font-medium">
         {m.label} <span className="text-sm font-normal text-slate-400">threshold {num(m.threshold, 4)}</span>
       </h4>
@@ -177,7 +178,7 @@ function ModelResult({ m }: { m: LabModelResult }) {
         <dt className="text-slate-400">Queries</dt>
         <dd className="tabular-nums">{m.query_count}</dd>
       </dl>
-      <div className="overflow-x-auto">
+      <TableScroll label={`${m.label} results by transform`}>
         <table className="w-full text-sm">
           <caption className="sr-only">Per-transform results for {m.label}</caption>
           <thead className="border-b border-slate-800">
@@ -201,7 +202,7 @@ function ModelResult({ m }: { m: LabModelResult }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       {m.evasion_examples.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer text-slate-300">Synthetic evasion examples ({m.evasion_examples.length})</summary>
@@ -225,7 +226,7 @@ function ModelResult({ m }: { m: LabModelResult }) {
 function RunView({ run }: { run: LabRun }) {
   return (
     <section aria-labelledby="lab-run" className="space-y-3">
-      <h3 id="lab-run" className="text-base font-semibold">
+      <h3 id="lab-run" className="break-words text-base font-semibold">
         Run {run.run_id}
       </h3>
       <Banner text={run.banner} />
@@ -239,7 +240,7 @@ function RunView({ run }: { run: LabRun }) {
         {Object.keys(run.variants_invalid).length > 0 && `, ${Object.values(run.variants_invalid).reduce((a, b) => a + b, 0)} invalid`} ·{" "}
         {run.elapsed_seconds.toFixed(2)}s of {run.deadline_seconds}s
       </p>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {run.models.map((m) => (
           <ModelResult key={m.configuration_id} m={m} />
         ))}
@@ -344,7 +345,7 @@ export function Lab() {
           Run a suite
         </h2>
         <div className="flex flex-wrap gap-6">
-          <div className="space-y-1.5">
+          <div className="min-w-0 max-w-full space-y-1.5">
             <label htmlFor={suiteId} className="block text-sm font-medium">
               Suite
             </label>
@@ -352,7 +353,7 @@ export function Lab() {
               id={suiteId}
               value={suite}
               onChange={(e) => setSuite(e.target.value)}
-              className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+              className="max-w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
             >
               {s.suites.map((x) => (
                 <option key={x.suite_id} value={x.suite_id}>
@@ -408,7 +409,7 @@ export function Lab() {
           </Box>
         )}
         {runs.length > 0 && (
-          <div className="space-y-1.5">
+          <div className="min-w-0 max-w-full space-y-1.5">
             <label htmlFor={`${suiteId}-runs`} className="block text-sm font-medium">
               Saved runs
             </label>
@@ -416,7 +417,7 @@ export function Lab() {
               id={`${suiteId}-runs`}
               defaultValue=""
               onChange={(e) => void open(e.target.value)}
-              className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+              className="max-w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
             >
               <option value="">Choose a saved run…</option>
               {runs.map((r) => (
