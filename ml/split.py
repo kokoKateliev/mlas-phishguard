@@ -86,6 +86,42 @@ def assign_partitions(df: pd.DataFrame, split_cfg: dict, seed: int) -> pd.DataFr
     return out
 
 
+def inherit_partitions(df: pd.DataFrame, parent: pd.DataFrame, split_cfg: dict, seed: int) -> tuple[pd.DataFrame, dict]:
+    """Keep the parent split's partition and CV fold for every group it already has; deal only new groups.
+
+    parent holds group_id, partition, cv_fold for the parent dataset's records. New groups go through the
+    same greedy rule (assign_partitions) on their own, so they are spread over train, val and test as usual.
+    """
+    known = parent.drop_duplicates("group_id").set_index("group_id")
+    is_old = df["group_id"].isin(known.index)
+    out = pd.DataFrame({"record_id": df["record_id"], "partition": "", "cv_fold": -1})
+    out.loc[is_old, "partition"] = df.loc[is_old, "group_id"].map(known["partition"]).to_numpy()
+    out.loc[is_old, "cv_fold"] = df.loc[is_old, "group_id"].map(known["cv_fold"]).to_numpy()
+    new = df[~is_old]
+    if len(new):
+        if new["group_id"].nunique() < split_cfg["n_buckets"]:
+            raise SystemExit("Too few new groups to deal into buckets")
+        sub = assign_partitions(new, split_cfg, seed + 7)
+        out.loc[~is_old, "partition"] = sub["partition"].to_numpy()
+        out.loc[~is_old, "cv_fold"] = sub["cv_fold"].to_numpy()
+    out["cv_fold"] = out["cv_fold"].astype(int)
+    stats = {"inherited_records": int(is_old.sum()), "inherited_groups": int(df.loc[is_old, "group_id"].nunique()),
+             "new_records": int(len(new)), "new_groups": int(new["group_id"].nunique())}
+    return out, stats
+
+
+def parent_assignments(cfg: dict) -> tuple[pd.DataFrame, dict]:
+    inh = cfg["split"]["inherit"]
+    pcfg = load_config(repo_path("configs") / inh["config"])
+    if inh.get("processed_dir"):  # tests point at a temporary parent
+        pcfg["paths"]["processed_dir"] = inh["processed_dir"]
+    pds = resolve_dataset_id(pcfg, None)
+    psid = (dataset_dir(pcfg, pds) / "LATEST_SPLIT").read_text().strip()
+    rec = load_records(pcfg, pds)[["record_id", "group_id"]]
+    asg = pd.read_csv(assignments_path(pcfg, pds, psid))
+    return rec.merge(asg, on="record_id", validate="one_to_one"), {"dataset_id": pds, "split_id": psid}
+
+
 def check_isolation(df: pd.DataFrame) -> dict[str, int]:
     """Number of canonical URLs, hosts and groups that occur in more than one partition."""
     result = {}
@@ -113,7 +149,13 @@ def _partition_stats(g: pd.DataFrame) -> dict:
 def make_split(cfg: dict, dataset_id: str) -> dict:
     df = load_records(cfg, dataset_id)
     seed = cfg["seed"]
-    asg = assign_partitions(df, cfg["split"], seed)
+    inherit = None
+    if cfg["split"].get("inherit"):
+        parent, parent_ids = parent_assignments(cfg)
+        asg, inherit_stats = inherit_partitions(df, parent, cfg["split"], seed)
+        inherit = {**parent_ids, **inherit_stats}
+    else:
+        asg = assign_partitions(df, cfg["split"], seed)
     merged = df.merge(asg, on="record_id")
     overlap = check_isolation(merged)
     if any(overlap.values()):
@@ -145,6 +187,7 @@ def make_split(cfg: dict, dataset_id: str) -> dict:
         "partitions": parts,
         "row_shares": {p: round(parts[p]["urls"] / len(merged), 4) for p in PARTITIONS},
         "overlap": overlap,
+        **({"inherited_from": inherit} if inherit else {}),
         "cv_folds": folds,
         "cv_folds_usable": len(folds) == cfg["split"]["cv_folds"] and all(f["phishing_groups"] > 0 and f["benign"] > 0 for f in folds),
         "fpr_target": {

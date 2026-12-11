@@ -2,10 +2,10 @@
   "configuration_id": "lr-norm",
   "family": "logistic_regression",
   "label": "Logistic Regression (full features, norm-1 normalization defense)",
-  "version": "lr-norm@d3d5c59fc9",
+  "version": "lr-norm@b5066c7032",
   "model_file": "model.joblib",
-  "model_sha256": "d3d5c59fc935950778cecb0e7f33d9735c9aac29c4a093dd618c216b1ed8f434",
-  "trained_at_utc": "2026-12-05T16:15:14Z",
+  "model_sha256": "b5066c70328459f3cdc9a0cb1ed64b4ce150d1569326f6550c174060a2389796",
+  "trained_at_utc": "2026-12-09T17:06:30Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "full",
@@ -66,11 +66,11 @@
     1
   ],
   "positive_class": 1,
-  "threshold": 0.4001047663783621,
+  "threshold": 0.4001047917255106,
   "threshold_rule": "max_val_f1_ties_to_higher_recall",
   "operating_points": {
     "max_val_f1": {
-      "threshold": 0.4001047663783621,
+      "threshold": 0.4001047917255106,
       "validation": {
         "n": 56472,
         "confusion": {
@@ -115,7 +115,7 @@
     },
     "val_fpr_target": {
       "target": 0.01,
-      "threshold": 0.6615902888569243,
+      "threshold": 0.6615902903438959,
       "validation": {
         "n": 56472,
         "confusion": {
@@ -169,7 +169,7 @@
   },
   "class_weight": null,
   "selection": {
-    "rule": "hyperparameters copied from lr-full (lr-full@b280309389)",
+    "rule": "hyperparameters copied from lr-full (lr-full@a4be9b83b5)",
     "params": {
       "C": 1
     }
@@ -177,7 +177,7 @@
   "training": {
     "rows": 274316,
     "phishing": 32413,
-    "fit_seconds": 2.06,
+    "fit_seconds": 1.74,
     "convergence_warnings": []
   },
   "test_partition_used": false,

@@ -33,6 +33,7 @@ import numpy as np
 
 from ml.groups import registrable_domain
 from ml.parse import PREFIX_NORMALIZATION, ParsedURL, strip_www
+from ml.popularity import POP_FEATURES, POPULARITY_VERSION, popularity_features
 
 FEATURE_SCHEMA_VERSION = "fs-1"
 
@@ -162,6 +163,29 @@ FEATURE_SETS: dict[str, tuple[str, ...]] = {
     **{f"no_{g}": tuple(n for n in BASE_FEATURE_NAMES if FEATURE_TAGS[n][1] != g) for g in ("keywords", "entropy", "structure")},
     "full_platform": FEATURE_NAMES,
 }
+# Trusted-data experiment (2026-12-09): fs-1 plus the Tranco popularity feature (ml.popularity, pop-1).
+FEATURE_SETS["full_pop"] = (*FEATURE_SETS["full"], *POP_FEATURES)
+FEATURE_SETS["full_platform_pop"] = (*FEATURE_SETS["full_platform"], *POP_FEATURES)
+FEATURE_SETS["host_only_pop"] = (*FEATURE_SETS["host_only"], *POP_FEATURES)
+ALL_FEATURE_NAMES: tuple[str, ...] = (*FEATURE_NAMES, *POP_FEATURES)
+POP_SCHEMA_VERSION = f"{FEATURE_SCHEMA_VERSION}+{POPULARITY_VERSION}"
+SCHEMA_VERSIONS = (FEATURE_SCHEMA_VERSION, POP_SCHEMA_VERSION)
+
+
+def uses_popularity(names) -> bool:
+    return any(n in POP_FEATURES for n in names)
+
+
+def schema_version_for(names) -> str:
+    return POP_SCHEMA_VERSION if uses_popularity(names) else FEATURE_SCHEMA_VERSION
+
+
+def extract_all(url: ParsedURL, popularity: dict[str, int] | None = None) -> dict[str, float]:
+    """fs-1 features, plus the pop-1 feature when a popularity table is given."""
+    f = extract(url)
+    if popularity is not None:
+        f.update(popularity_features(url, popularity))
+    return f
 
 
 def schema() -> dict:

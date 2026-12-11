@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app import errors, evaluations, inbox, lab, models
+from backend.app import errors, evaluations, inbox, lab, labels, models
 from backend.app.errors import APIError, error_response
 from backend.app.mailbox import MailboxError, mailbox
 from backend.app.schemas import (
@@ -28,6 +28,7 @@ from backend.app.schemas import (
     EvaluationList,
     FieldError,
     Health,
+    InboxModelJob,
     InboxScanRequest,
     InboxScanResponse,
     LabRun,
@@ -35,6 +36,8 @@ from backend.app.schemas import (
     LabRunRequest,
     LabSuiteList,
     LabSummary,
+    LinkLabels,
+    LinkLabelsUpdate,
     MailboxAlertList,
     MailboxConfigRequest,
     MailboxConfigured,
@@ -298,3 +301,37 @@ def inbox_trusted() -> TrustedDomains:
 @app.put("/api/v1/inbox/trusted", response_model=TrustedDomains)
 def inbox_trusted_set(body: TrustedDomains) -> TrustedDomains:
     return TrustedDomains(domains=inbox.set_trusted_domains(body.domains))
+
+
+def _labels_view(changed: int | None = None, rejected: int | None = None) -> LinkLabels:
+    from ml.email_adapt import MIN_LABELS
+
+    c = labels.counts()
+    return LinkLabels(labels=labels.all_labels(), safe=c["safe"], phishing=c["phishing"], min_for_training=MIN_LABELS,
+                      changed=changed, rejected=rejected)
+
+
+@app.get("/api/v1/inbox/labels", response_model=LinkLabels)
+def inbox_labels() -> LinkLabels:
+    """Links the user marked safe or phishing. Stored on this machine only (data/mailbox, git-ignored)."""
+    return _labels_view()
+
+
+@app.put("/api/v1/inbox/labels", response_model=LinkLabels)
+def inbox_labels_set(body: LinkLabelsUpdate) -> LinkLabels:
+    changed, rejected = labels.set_labels([(i.url, i.label) for i in body.items])
+    return _labels_view(changed, rejected)
+
+
+@app.get("/api/v1/inbox/model", response_model=InboxModelJob)
+def inbox_model_job() -> InboxModelJob:
+    return InboxModelJob(**labels.job())
+
+
+@app.post("/api/v1/inbox/model", response_model=InboxModelJob, responses=ERRORS)
+def inbox_model_train() -> InboxModelJob:
+    """Train rf-full-inbox / rf-host-only-inbox on the M1 data plus the user's labels (ml.email_adapt), in the background."""
+    try:
+        return InboxModelJob(**labels.start_training())
+    except ValueError as exc:
+        raise APIError(409, "not_enough_labels", str(exc)) from exc

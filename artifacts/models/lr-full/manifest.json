@@ -2,10 +2,10 @@
   "configuration_id": "lr-full",
   "family": "logistic_regression",
   "label": "Logistic Regression (full features)",
-  "version": "lr-full@b280309389",
+  "version": "lr-full@a4be9b83b5",
   "model_file": "model.joblib",
-  "model_sha256": "b280309389f2a9925388963f5ec8b66e270ff1052becce309fdc232456148a8d",
-  "trained_at_utc": "2026-12-04T22:31:51Z",
+  "model_sha256": "a4be9b83b56c766e25c68df4e8c6a5ac594f6fd348ddcf9416905d7dbc67354f",
+  "trained_at_utc": "2026-12-09T16:47:03Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "full",
@@ -65,11 +65,11 @@
     1
   ],
   "positive_class": 1,
-  "threshold": 0.3412577269033678,
+  "threshold": 0.34125772685158046,
   "threshold_rule": "max_val_f1_ties_to_higher_recall",
   "operating_points": {
     "max_val_f1": {
-      "threshold": 0.3412577269033678,
+      "threshold": 0.34125772685158046,
       "validation": {
         "n": 56472,
         "confusion": {
@@ -114,7 +114,7 @@
     },
     "val_fpr_target": {
       "target": 0.01,
-      "threshold": 0.663712189657999,
+      "threshold": 0.6637121901777451,
       "validation": {
         "n": 56472,
         "confusion": {
@@ -162,7 +162,7 @@
   "dataset_id": "ds-b7710492a262",
   "split_id": "split-4b075a1d1ab5",
   "seed": 20261204,
-  "config_hash": "93207da3a0a3",
+  "config_hash": "f59801de2658",
   "params": {
     "C": 1
   },
@@ -183,9 +183,9 @@
         "mean_f1": 0.5393636355758594,
         "std_f1": 0.2501428269049764,
         "fit_seconds": [
-          1.44,
-          1.32,
-          1.25
+          1.28,
+          1.41,
+          1.15
         ],
         "convergence_warnings": []
       },
@@ -201,9 +201,9 @@
         "mean_f1": 0.5404415993387309,
         "std_f1": 0.2491987442969649,
         "fit_seconds": [
-          1.44,
-          1.87,
-          1.16
+          1.28,
+          1.64,
+          1.21
         ],
         "convergence_warnings": []
       },
@@ -219,9 +219,9 @@
         "mean_f1": 0.5404031883295856,
         "std_f1": 0.24904054401474823,
         "fit_seconds": [
-          1.15,
-          1.49,
-          1.18
+          1.26,
+          1.43,
+          1.21
         ],
         "convergence_warnings": []
       }
@@ -230,7 +230,7 @@
   "training": {
     "rows": 274316,
     "phishing": 32413,
-    "fit_seconds": 2.05,
+    "fit_seconds": 1.76,
     "convergence_warnings": []
   },
   "test_partition_used": false,

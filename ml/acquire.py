@@ -34,7 +34,8 @@ from ml.config import REPO_ROOT, load_config, repo_path, sha256_file, write_json
 
 SOURCES_FILE = REPO_ROOT / "configs" / "sources.json"
 USER_AGENT = "phishguard-academic-project/0.1 (offline research pipeline)"
-FETCHABLE = {"phishtank", "openphish"}
+FETCHABLE = {"phishtank", "openphish", "tranco", "phiusiil", "commoncrawl"}
+TRUSTED = ("tranco", "phiusiil", "commoncrawl")  # trusted-data experiment (configs/experiment-trusted.json)
 
 
 def _sources_meta() -> dict:
@@ -54,7 +55,8 @@ def snapshot_path(cfg: dict, source: str) -> Path:
     return repo_path(cfg["paths"]["raw_dir"]) / source / "snapshot.json"
 
 
-def write_snapshot(cfg: dict, source: str, file: Path, retrieved_at: str | None, method: str) -> dict:
+def write_snapshot(cfg: dict, source: str, file: Path, retrieved_at: str | None, method: str,
+                   extra: dict | None = None) -> dict:
     if not file.exists():
         raise FileNotFoundError(file)
     meta = _sources_meta()[source]
@@ -85,6 +87,7 @@ def write_snapshot(cfg: dict, source: str, file: Path, retrieved_at: str | None,
         "terms": meta["terms"],
         "redistribution": meta["redistribution"],
         "role": meta["role"],
+        **(extra or {}),
     }
     write_json(snapshot_path(cfg, source), record)
     write_json(repo_path(cfg["paths"]["artifacts_dir"]) / "snapshots" / f"{source}.json", record)
@@ -120,12 +123,16 @@ def fetch(cfg: dict, source: str) -> dict:
     if source not in FETCHABLE:
         meta = _sources_meta()[source]
         raise SystemExit(f"{source} cannot be fetched automatically. {meta['acquisition']}")
+    if source not in cfg["sources"]:
+        raise SystemExit(f"{source} is not configured here. Use --config configs/experiment-trusted.json")
     url = _sources_meta()[source]["url"]
     dest = repo_path(cfg["sources"][source]["file"])
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():
         raise SystemExit(f"{dest} already exists. Move it away first; snapshots are never overwritten silently.")
     started = _utc_now()
+    if source in TRUSTED:
+        return _fetch_trusted(cfg, source, url, dest, started)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=120) as resp, tempfile.NamedTemporaryFile(
         delete=False, dir=dest.parent
@@ -135,12 +142,31 @@ def fetch(cfg: dict, source: str) -> dict:
     return write_snapshot(cfg, source, dest, started, f"fetched from {url}")
 
 
+def _fetch_trusted(cfg: dict, source: str, url: str, dest: Path, started: str) -> dict:
+    from ml import trusted_fetch as tf
+
+    if source == "tranco":
+        list_id = tf.fetch_tranco(dest)
+        return write_snapshot(cfg, source, dest, started, f"fetched from {tf.TRANCO_ZIP}",
+                              {"tranco_list_id": list_id, "permalink": f"https://tranco-list.eu/list/{list_id}/1000000"})
+    if source == "phiusiil":
+        tf.fetch_phiusiil(url, dest)
+        return write_snapshot(cfg, source, dest, started, f"fetched from {url}")
+    tranco = verify_snapshot(cfg, "tranco")
+    t = cfg["trusted"]
+    info = tf.fetch_commoncrawl(repo_path(cfg["sources"]["tranco"]["file"]), dest, domains=t["cc_domains"],
+                                per_domain=t["cc_per_domain"], fetch_limit=t["cc_fetch"], delay=t["cc_delay_seconds"],
+                                seed=cfg["seed"], crawl=t["cc_crawl"])
+    return write_snapshot(cfg, source, dest, started, "sampled from the Common Crawl URL index (index only, no pages)",
+                          {**info, "tranco_list_id": tranco.get("tranco_list_id"), "tranco_sha256": tranco["sha256"]})
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("snapshot", help="freeze a file that is already in place")
-    s.add_argument("source", choices=["kaggle", "phishtank", "openphish"])
+    s.add_argument("source", choices=["kaggle", "phishtank", "openphish", *TRUSTED])
     s.add_argument("--file", default=None, help="defaults to the path in the config")
     s.add_argument("--retrieved-at", default=None, help="UTC time the file was downloaded (ISO 8601)")
     f = sub.add_parser("fetch", help="download a keyless feed and freeze it")

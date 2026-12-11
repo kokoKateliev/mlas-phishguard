@@ -9,7 +9,7 @@
   "lines": 42209,
   "retrieved_at_utc": "2026-12-04T17:24:52Z",
   "retrieved_at_note": "given on the command line",
-  "snapshot_recorded_at_utc": "2026-12-04T17:25:03Z",
+  "snapshot_recorded_at_utc": "2026-12-09T16:44:48Z",
   "acquisition_method": "manual download",
   "terms": "See https://phishtank.org/developer_info.php and record the terms in force at download time.",
   "redistribution": "Do not commit raw rows; ship the acquisition script.",

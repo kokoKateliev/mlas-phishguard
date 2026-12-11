@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, groupModels, type InboxEmailResult, type InboxScanResponse, type ModelInfo } from "@/api/client";
+import { LabelButtons, LabelsPanel, MarkAllSafe } from "@/components/Labels";
 import { Mailbox, TrustedDomainsEditor, defaultInboxModel } from "@/components/Mailbox";
 
 const MAX_FILES = 20;
@@ -56,6 +57,7 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
           {e.attachments.length > 0 && ` · ${e.attachments.length} attachment(s) not checked`}
         </p>
       )}
+      {e.verdict === "flagged" && <MarkAllSafe urls={e.links.filter((l) => l.predicted_class === "phishing").map((l) => l.url)} />}
       {e.links.length > 0 && (
         <details open={e.verdict === "flagged"}>
           <summary className="cursor-pointer text-sm text-slate-300">Links ({e.links.length})</summary>
@@ -95,6 +97,11 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
                         <span className="text-red-300">⚠ Phishing</span>
                       ) : (
                         <span className="text-slate-300">Not flagged</span>
+                      )}
+                      {l.status === "scored" && (
+                        <span className="mt-1 block">
+                          <LabelButtons url={l.url} />
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -176,6 +183,7 @@ export function Inbox() {
   return (
     <div className="space-y-6">
       <Mailbox models={models} />
+      <LabelsPanel />
       <TrustedDomainsEditor />
       <section aria-label="Upload emails" className="space-y-4 rounded-xl border border-slate-800 p-4">
         <h2 className="text-lg font-semibold">Upload .eml files</h2>
