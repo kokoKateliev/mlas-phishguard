@@ -132,6 +132,8 @@ _EXTRA_SENTENCES = {
     "brand_lookalike": lambda v, n, u: (f"The site name \"{_site_label(u)}\" is one or two letters away from a well-known brand."
                                         if n else None),
     "is_brand_domain": lambda v, n, u: None,
+    "tld_vs_tranco": lambda v, n, u: ("The domain ending is used far more often by phishing than by popular websites."
+                                      if v >= 1.0 else None),
 }
 
 

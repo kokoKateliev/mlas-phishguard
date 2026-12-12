@@ -75,3 +75,20 @@ def test_extra_feature_sentences():
     assert "brand" in sentence("brand_lookalike", 1, u)
     assert "real words" in sentence("rl_word", -4.5, u)
     assert sentence("rl_word", -2.0, u) is None
+
+
+def test_blend_v3_logit_average_and_tenant_popularity():
+    from ml.blend import popularity
+
+    ranks = {"blogspot.com": 30}
+    tenant = parse_url("https://instagramlogin68.blogspot.com/")
+    assert popularity(tenant, ranks) < 2 and popularity(tenant, ranks, private=True) == UNRANKED
+    urls, y = _urls()
+    v3 = fit(urls, y, ranks, trees=10, min_df=1)
+    assert v3.combine == "logit" and v3.private_popularity and v3.extra_names[-1] == "tld_vs_tranco"
+    s = v3.score_urls(urls)
+    assert ((s >= 0) & (s <= 1)).all() and s[y == 1].mean() > s[y == 0].mean()
+    v2 = fit(urls, y, ranks, trees=10, min_df=1, version=2)
+    assert v2.combine == "mean" and "tld_vs_tranco" not in v2.extra_names
+    del v2.combine, v2.private_popularity  # as unpickled from a version-2 file
+    assert v2.score_urls(urls[:2]).shape == (2,)

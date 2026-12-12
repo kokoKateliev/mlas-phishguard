@@ -20,6 +20,9 @@ OpenPhish allows academic use but **not redistribution**, so leave it out of the
 | Tranco top sites | Popular domains | https://tranco-list.eu ([file](https://tranco-list.eu/top-1m.csv.zip)) | Legitimate test homepages, popularity feature | `tranco/top1m.zip` |
 | Hacker News (Algolia API) | Links people submitted and upvoted | https://hn.algolia.com/api | Legitimate links for testing and training | `hn/stories.txt`, `hn_train/urls.txt` |
 | JPCERT/CC phishing URL list | Confirmed phishing URLs, one CSV per month (mostly Japanese brands) | https://github.com/JPCERTCC/phishurl-list | Blend training (2025-01 to 2026-06); held-out test (2026-07 to 09) | `data/extra/jpcert.txt`, `data/scratch/bench/jpcert_dated.csv` |
+| PhreshPhish | Phishing and legitimate URLs with pages, Jul 2024 – Sep 2025 (CC-BY-4.0) | https://huggingface.co/datasets/phreshphish/phreshphish | Blend v3 training (url and label columns only) | `data/extra/phreshphish_{phish,legit}.txt` |
+| TweetFeed / Phishunt | Community phishing IOCs (CC0) | https://github.com/0xDanielLopez/TweetFeed, https://phishunt.io/feed.txt | Tested, not used (no gain) | `data/scratch/external2/` |
+| GDELT 2.0 events | News article links | http://data.gdeltproject.org/gdeltv2/masterfilelist.txt | Tested as legitimate training data, not used (no gain) | `data/scratch/external2/gdelt/` |
 | Wikipedia external links (API) | Links cited on random articles in en, de, fr, es, pt, ja, nl | https://en.wikipedia.org/w/api.php (same path on each language's site) | Held-out legitimate test; setting the blend's served threshold | `wikipedia/urls.txt`, `data/scratch/bench/wiki_*.txt`, `data/extra/wikipedia_links.txt` |
 
 ## Notes

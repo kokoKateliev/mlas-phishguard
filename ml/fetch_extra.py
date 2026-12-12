@@ -24,6 +24,7 @@ HN = "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1000&n
 JPCERT = "https://raw.githubusercontent.com/JPCERTCC/phishurl-list/main/{y}/{y}{m:02d}.csv"
 WIKI = ("https://{lang}.wikipedia.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=50"
         "&prop=extlinks&ellimit=max&format=json")
+PHRESHPHISH = "https://huggingface.co/datasets/phreshphish/phreshphish"
 WIKI_LANGS = {"en": 4000, "de": 1000, "fr": 1000, "es": 1000, "pt": 1000, "ja": 1000, "nl": 1000}
 
 
@@ -46,6 +47,28 @@ def jpcert(first_year: int = 2025) -> list[str]:
             for row in csv.reader(io.StringIO(raw)):
                 urls.update({c.strip(): None for c in row if c.strip().startswith(("http://", "https://"))})
     return list(urls)
+
+
+def phreshphish() -> tuple[list[str], list[str]]:
+    """PhreshPhish (Hugging Face, CC-BY-4.0): phishing and legitimate URLs, July 2024 to September 2025.
+
+    The parquet shards also hold page HTML (about 190 GB); only the url and label columns are read, over HTTP
+    range requests. Needs `pip install pyarrow fsspec aiohttp` (not in requirements.txt)."""
+    import fsspec
+    import pyarrow.parquet as pq
+
+    fs = fsspec.filesystem("https", headers={"User-Agent": "link-list-client/1.0"}, block_size=2**20)
+    tree = json.loads(_get("https://huggingface.co/api/datasets/phreshphish/phreshphish/tree/main/data"))
+    phish: dict[str, None] = {}
+    legit: dict[str, None] = {}
+    for f in sorted(x["path"] for x in tree if x["path"].endswith(".parquet")):
+        with fs.open(f"{PHRESHPHISH}/resolve/main/{f}", "rb") as fh:
+            t = pq.ParquetFile(fh).read(columns=["url", "label"]).to_pydict()
+        for u, label in zip(t["url"], t["label"], strict=True):
+            u = (u or "").strip()
+            if u.startswith(("http://", "https://")) and "\n" not in u:
+                (phish if label == "phish" else legit if label == "benign" else {})[u] = None
+    return list(phish), list(legit)
 
 
 def wikipedia_links(langs: dict[str, int] = WIKI_LANGS) -> list[str]:
@@ -99,6 +122,13 @@ def main() -> int:
     urls = jpcert()
     (out / "jpcert.txt").write_text("\n".join(urls), encoding="utf-8")
     print(f"jpcert.txt done ({len(urls)} links)", flush=True)
+    try:
+        ph, lg = phreshphish()
+        (out / "phreshphish_phish.txt").write_text("\n".join(ph), encoding="utf-8")
+        (out / "phreshphish_legit.txt").write_text("\n".join(lg), encoding="utf-8")
+        print(f"phreshphish done ({len(ph)} phishing, {len(lg)} legitimate)", flush=True)
+    except ImportError:
+        print("phreshphish skipped: pip install pyarrow fsspec aiohttp", flush=True)
     urls = wikipedia_links()
     (out / "wikipedia_links.txt").write_text("\n".join(urls), encoding="utf-8")
     print(f"wikipedia_links.txt done ({len(urls)} links)")

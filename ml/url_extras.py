@@ -22,17 +22,23 @@ own domain much more often than legitimate links do. Nothing is hand-listed.
     brand_in_domain  the registrable label contains a brand but is not one (paypal-secure.com)
     brand_lookalike  the label is 1 edit (2 for 9+ characters) from a brand (paypa1.com)
     is_brand_domain  the label is itself a brand
+
+TLD prior (blend version 3): how much more common the public suffix is among
+training phishing than among the Tranco top million.
+
+    tld_vs_tranco    log((phishing share + 0.001) / (Tranco share + 0.001)) of the suffix
 """
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from collections import Counter
 
 import numpy as np
 
-from ml.groups import registrable_domain
+from ml.groups import group_for_host, registrable_domain
 from ml.parse import ParsedURL
 
 _SPLIT = re.compile(r"[^A-Za-z0-9]+")
@@ -180,9 +186,57 @@ class BrandFeatures:
         return [elsewhere, in_domain, look, int(own)]
 
 
-def fit_extras(urls: list[ParsedURL], y: np.ndarray, ranks: dict[str, int]) -> list:
-    """Both extractors, fitted on training rows only."""
-    return [RandomnessFeatures.fit(urls, y), BrandFeatures(find_brands(urls, y, ranks))]
+def public_suffix(u: ParsedURL) -> str:
+    if u.is_ip:
+        return "<ip>"
+    reg = registrable_domain(u.host, u.is_ip) or ""
+    return reg.split(".", 1)[1] if "." in reg else u.host.rsplit(".", 1)[-1]
+
+
+class TLDPrior:
+    """Suffix phishing rate in training, relative to the suffix's share of popular sites.
+
+    Measured against Tranco rather than against the training legitimate URLs: those come from a few sources and
+    make common country suffixes (.de, .br, .ru) look like phishing."""
+
+    names = ("tld_vs_tranco",)
+
+    def __init__(self, table: dict[str, float], default: float):
+        self.table, self.default = table, default
+
+    @classmethod
+    def fit(cls, urls: list[ParsedURL], y: np.ndarray, ranks: dict[str, int], a: float = 1e-3) -> TLDPrior:
+        phish = Counter(public_suffix(u) for u, label in zip(urls, y, strict=True) if label)
+        n = sum(phish.values()) or 1
+        tranco = Counter(d.split(".", 1)[1] if "." in d else d for d in ranks)
+        m = sum(tranco.values()) or 1
+        table = {s: math.log((phish[s] / n + a) / (tranco[s] / m + a)) for s in set(phish) | set(tranco)}
+        return cls(table, 0.0)
+
+    def __call__(self, u: ParsedURL) -> list[float]:
+        return [self.table.get(public_suffix(u), self.default)]
+
+    @staticmethod
+    def out_of_fold(urls: list[ParsedURL], y: np.ndarray, ranks: dict[str, int], folds: int = 5) -> np.ndarray:
+        """Training-row values from priors fitted without the row's site, so the forest never sees its own label."""
+        fold = np.array([int(hashlib.sha256(group_for_host(u.host, u.is_ip, True).encode()).hexdigest(), 16) % folds
+                         for u in urls])
+        y = np.asarray(y)
+        out = np.zeros(len(urls), dtype=np.float32)
+        for f in range(folds):
+            idx = np.where(fold != f)[0]
+            prior = TLDPrior.fit([urls[i] for i in idx], y[idx], ranks)
+            for i in np.where(fold == f)[0]:
+                out[i] = prior(urls[i])[0]
+        return out
+
+
+def fit_extras(urls: list[ParsedURL], y: np.ndarray, ranks: dict[str, int], tld_prior: bool = False) -> list:
+    """The extractors, fitted on training rows only (the TLD prior from blend version 3)."""
+    extras = [RandomnessFeatures.fit(urls, y), BrandFeatures(find_brands(urls, y, ranks))]
+    if tld_prior:
+        extras.append(TLDPrior.fit(urls, y, ranks))
+    return extras
 
 
 def extra_matrix(urls: list[ParsedURL], extras: list) -> np.ndarray:

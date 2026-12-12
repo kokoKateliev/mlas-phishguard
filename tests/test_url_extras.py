@@ -57,3 +57,18 @@ def test_fit_extras_without_ranks_still_gives_fixed_width_rows():
     extras = fit_extras(urls, np.zeros(len(urls), dtype=int), {})
     assert extras[1].brands == []
     assert len([v for e in extras for v in e(urls[0])]) == 14
+
+
+def test_tld_prior_is_measured_against_tranco():
+    from ml.url_extras import TLDPrior
+
+    ranks = {f"site{i}.com": i for i in range(1, 900)} | {f"site{i}.de": 900 + i for i in range(100)}
+    phish = [parse_url(f"http://login{i}.cfd/x") for i in range(30)] + [parse_url(f"http://a{i}.com/") for i in range(10)]
+    legit = [parse_url(f"https://shop{i}.de/") for i in range(40)]  # .de is rare in training legit only by accident
+    y = np.array([1] * 40 + [0] * 40)
+    prior = TLDPrior.fit(phish + legit, y, ranks)
+    cfd, com, de = (prior(parse_url(u))[0] for u in ("http://x.cfd/", "https://y.com/", "https://z.de/"))
+    assert cfd > com and cfd > de
+    assert de < 0  # popular-site suffix with no phishing is not pushed towards phishing
+    oof = TLDPrior.out_of_fold(phish + legit, y, ranks)
+    assert oof.shape == (80,)

@@ -403,9 +403,112 @@ sources, and an error analysis of V5's 546 missed phishing links and 54 false al
 | **W12** | **W5 + W8 + W9** | **84.7%** | **0.976** | **0.900** | **best so far** |
 
 W12 at the calibrated threshold: precision 0.982, recall 0.830, F1 0.900, FPR 0.82% (TP 2400, FP 44, FN 492, TN 5313).
-Rejected ideas only ever existed in the experiment scripts. Not yet done: W12 on the final half, and W12 retrained with
-new data (PhreshPhish 2024–25: 298k phishing / 362k legitimate URLs, CC-BY-4.0; GDELT news links; TweetFeed and
-Phishunt), which is running.
+Rejected ideas only ever existed in the experiment scripts; W12 was combined with new data in step 8.
+
+### Step 7 · Every method from the course slides and notebooks (12 Dec, dev half, W12 features, no new data)
+
+The course repository was pulled and every method that applies to a binary text/tabular classifier was tested with
+the course's own settings: classifiers, text representations, one-class anomaly detectors, imbalance handling,
+ensembles and cascades, the threshold rules of `src/thresholds.py`, and McNemar and bootstrap tests (`malwlib.mcnemar`).
+Not tested: fastText, Word2Vec, LLM embeddings and Keras CNNs (packages or the llama.cpp server not installed), and
+PSO (taught as an optimiser and attack, not for feature selection). Adversarial training and normalisation were already
+covered by the robustness lab (section 6).
+
+**Single models** (calibrated-threshold columns as in step 5):
+
+| Model | Recall @1% FP | PR-AUC | Precision | Recall | F1 | FPR |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| Random forest (ours, 150 trees) | 76.4% | 0.961 | 0.972 | 0.807 | 0.882 | 1.25% |
+| Random forest (course: 200 trees) | 76.1% | 0.960 | 0.972 | 0.806 | 0.882 | 1.23% |
+| Random forest, class_weight=balanced | 75.8% | 0.965 | 0.975 | 0.798 | 0.878 | 1.12% |
+| Random forest, random undersampling | 75.7% | 0.964 | 0.972 | 0.790 | 0.872 | 1.21% |
+| Random forest + anomaly scores as features | 75.3% | 0.958 | 0.971 | 0.790 | 0.871 | 1.27% |
+| Extra trees | 74.3% | 0.954 | 0.978 | 0.761 | 0.856 | 0.93% |
+| HistGradientBoosting (course: max_iter=200) | 70.4% | 0.959 | 0.971 | 0.707 | 0.818 | 1.12% |
+| SVC RBF (15k-row subsample) | 62.1% | 0.937 | 0.952 | 0.631 | 0.759 | 1.72% |
+| Char n-grams + word 1-2-gram tokens, LR | 52.4% | 0.920 | 0.965 | 0.528 | 0.683 | 1.03% |
+| char_wb 2-5-grams (course), LR | 52.0% | 0.943 | 0.972 | 0.622 | 0.759 | 0.95% |
+| Char n-grams, chi² top 50k, LR | 50.7% | 0.920 | 0.967 | 0.536 | 0.690 | 0.99% |
+| Char 3-5-grams, LR C=5 (ours) | 48.3% | 0.925 | 0.964 | 0.561 | 0.709 | 1.12% |
+| Char 3-5-grams, LR C=30 (course) | 48.0% | 0.923 | 0.972 | 0.544 | 0.697 | 0.86% |
+| Char 3-5-grams, LinearSVC | 48.0% | 0.922 | 0.964 | 0.566 | 0.713 | 1.16% |
+| Char 3-5-grams, LR balanced | 47.8% | 0.925 | 0.964 | 0.550 | 0.700 | 1.10% |
+| Char 3-5-grams, multinomial NB (alpha=0.1) | 42.7% | 0.936 | 0.963 | 0.510 | 0.667 | 1.05% |
+| MLP (128,), early stopping | 42.6% | 0.924 | 0.963 | 0.611 | 0.748 | 1.27% |
+| Logistic regression on numeric features | 32.3% | 0.894 | 0.953 | 0.449 | 0.610 | 1.19% |
+| Isolation Forest (legit only) | 7.2% | 0.508 | 0.711 | 0.067 | 0.123 | 1.47% |
+| Gaussian mixture (legit only) | 4.3% | 0.544 | 0.686 | 0.068 | 0.124 | 1.68% |
+| Mahalanobis, Ledoit-Wolf (legit only) | 0.6% | 0.560 | 0.294 | 0.003 | 0.007 | 0.45% |
+| PCA reconstruction (legit only) | 0.4% | 0.549 | 0.590 | 0.042 | 0.078 | 1.57% |
+| Decision tree* | 0.0% | 0.845 | 0.895 | 0.765 | 0.825 | 4.85% |
+| Gaussian NB* | 0.0% | 0.642 | 0.721 | 0.372 | 0.491 | 7.78% |
+| kNN k=5 (60k-row subsample)* | 0.0% | 0.847 | 0.932 | 0.554 | 0.695 | 2.18% |
+
+\* Scores come in a few discrete values (kNN outputs 0, 0.2, …, 1), so no threshold flags exactly 1%: unusable at this
+operating point. One-class detectors trained on legitimate URLs alone are near useless when labelled phishing exists
+(as in the course's own anomaly notebook), and as extra forest features they cost 1.1 points.
+
+**Ensembles** (best combining rule per member set; rules tried: soft voting, log-odds average, rank-mean
+(`robustlib.RankEnsemble`), OR by rank-max, max of standardised scores (the spam OR ensemble), stacking):
+
+| Members | Best rule | Recall @1% FP | F1 (calibrated) |
+|:--|:--|:-:|:-:|
+| **RF + char LR (= W12)** | **log-odds average** | **84.7%** | **0.900** |
+| RF + gradient boosting + char LR | log-odds average | 83.7% | – |
+| RF + char LR + word tokens | stacking | 83.4% | – |
+| all numeric + all text models | stacking | 83.4% | – |
+| RF + word-token model | log-odds / stacking | 83.3% | – |
+| RF + char LR + multinomial NB | stacking | 82.4% | – |
+| course spam OR set (NB, LR, SVM, word tokens) | stacking | 56.8% | – |
+
+OR-style rules (rank-max, max-z) were 8–36 points worse: every member's false alarms add up. **Cascades** (a text model
+decides, only its 0.1–0.9 band goes to W12) reached 43–65%, because the text models alone are too weak to decide first.
+**Threshold rules** on the calibration links: `quantile` (ours) gives 0.82% FP and 82.8% recall; `sigma` and `mad` give
+0.02% FP but only 22–23% recall; `isodata` and `otsu` flag 79% of legitimate links. **Significance** (paired bootstrap of
+recall @1% FP and McNemar at calibrated thresholds): W12 vs V5 +1.1 to +7.1 points, p = 7·10⁻¹⁰; W12 vs W5 +0.5 to +4.1,
+p = 1·10⁻¹²; W5 vs V5 −0.4 to +4.1, p = 0.88. W12's own 95% interval is 80.5–87.7%, so one-point differences between
+single variants are noise. **Result: no course method beats W12; none was added to the code.**
+
+### Step 8 · More training data and blend version 3 (12 Dec)
+
+New sources (`dataset_links.md`): PhreshPhish (Hugging Face, CC-BY-4.0; 298k phishing / 362k legitimate, Jul 2024 – Sep
+2025, only the url and label columns read), TweetFeed and Phishunt (CC0, December 2026 phishing) and GDELT news links
+(legitimate). Each was added to V5's training rows (≤4 phishing / ≤10 legitimate per site, benchmark sites excluded):
+
+| Training data added | Recall @0.5% / 1% / 3% FP | Calibrated FP / recall | Kept? |
+|:--|:-:|:-:|:-:|
+| none (V5) | 72.7 / 80.0 / 89.3% | 0.88% / 79.1% | – |
+| GDELT news links | 74.2 / 80.2 / 90.1% | 0.77% / 77.8% | no |
+| PhreshPhish + TweetFeed/Phishunt | 81.6 / 88.7 / 94.6% | 0.78% / 86.8% | no (fresh feeds add nothing) |
+| **PhreshPhish** | 82.6 / 88.2 / 94.5% | 0.84% / 86.0% | **yes** |
+| **PhreshPhish + W12 (= blend v3)** | **86.3 / 89.0 / 94.1%** | 0.86% / 88.2% | **yes** |
+
+The December feeds came from the same weeks as the PhishTank/OpenPhish test links and added only 0.5 points, so they
+were dropped (possible shared campaigns).
+
+**Final half, scored once** (V0 and V5 rows from step 5):
+
+| Model | Recall @0.5% / 1% / 3% FP | JPCERT / OpenPhish / PhishTank @1% | Calibrated FP / recall |
+|:--|:-:|:-:|:-:|
+| V0 blend v1 | 55.0 / 63.9 / 73.5% | 42 / 77 / 73% | 1.03% / 64.2% |
+| V5 blend v2 | 68.4 / 75.0 / 83.2% | 77 / 73 / 75% | 1.31% / 78.0% |
+| **blend v3** | **77.5 / 82.5 / 89.0%** | 78 / 83 / 86% | 1.37% / 84.9% |
+
+**Project test set** (blend v3 trained end to end with `ml.train_blend`, 545,665 rows including 160,000 PhreshPhish;
+same rebuilt split as steps 3 and 5). PR-AUC 0.929 (v2 0.927), ROC-AUC 0.988 (v2 0.989).
+
+| Threshold | Precision | Recall | F1 | FPR | TP / FP / FN / TN |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| max validation F1 (0.385) | 0.876 | 0.805 | 0.839 | 1.02% | 3730 / 529 / 903 / 51306 |
+| 1% validation FPR (0.552) | 0.950 | 0.726 | 0.823 | 0.34% | 3363 / 176 / 1270 / 51659 |
+| **served: 1% of Wikipedia links (0.670)** | 0.976 | **0.676** | **0.799** | 0.15% | 3132 / 77 / 1501 / 51758 |
+
+At matched FPR against v2: 0.10% → recall 50.0% → 63.7%; 0.5% → 72.6% → 75.1%; 0.95% → 82.3% → 79.9% (v3 is 2.4 points
+worse at the loosest point on this Kaggle-based test). At the served threshold F1 rises from 0.658 to 0.799.
+
+**In the code (blend version 3):** log-odds average of the two halves; Tranco popularity looked up on the PSL-private
+site (tenants on shared hosting are unranked); TLD prior `tld_vs_tranco` (out-of-fold for training rows); PhreshPhish
+in `ml.fetch_extra` (needs `pyarrow fsspec aiohttp`) and `ml.train_blend`. Version 1 and 2 model files still load.
 
 **Remaining limits seen in the error analysis:** about 140 missed phishing links are plain `.com` homepages with clean
 names (`china-drilling.com/`) that no URL-text model can catch; legitimate Japanese university and city sites are the

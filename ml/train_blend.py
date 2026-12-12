@@ -4,7 +4,7 @@
     python -m ml.train_blend
 
 Extra training data: Hacker News links (legitimate), Phishing.Database and
-JPCERT/CC (phishing). Only domains absent from the project's validation and test
+JPCERT/CC (phishing), and PhreshPhish (both classes, 2024-25) when downloaded. Only domains absent from the project's validation and test
 splits are added, so those splits stay unseen.
 
 Served threshold: validation mixes project, Hacker News and phishing-list
@@ -45,7 +45,7 @@ from ml.metrics import binary_metrics
 from ml.parse import ParsedURL, try_parse
 from ml.prepare import resolve_dataset_id
 from ml.train import choose_threshold_f1, choose_threshold_fpr
-from ml.url_extras import fit_extras
+from ml.url_extras import TLDPrior, fit_extras
 
 
 def _group(u: ParsedURL) -> str:
@@ -84,15 +84,20 @@ def extra_rows(urls: list[str], label: int, per_site: int, limit: int, excluded:
 
 
 def fit(train_urls: list[ParsedURL], train_y: np.ndarray, ranks: dict[str, int], *, trees: int = 150,
-        min_df: int = 5, seed: int = 7, extras: bool = True) -> BlendModel:
-    found = fit_extras(train_urls, train_y, ranks) if extras else []
+        min_df: int = 5, seed: int = 7, extras: bool = True, version: int = 3) -> BlendModel:
+    v3 = extras and version >= 3
+    found = fit_extras(train_urls, train_y, ranks, tld_prior=v3) if extras else []
+    X = numeric_rows(train_urls, ranks, found, private=v3)
+    if v3:  # the TLD prior is the last column; training rows get out-of-fold values
+        X[:, -1] = TLDPrior.out_of_fold(train_urls, train_y, ranks)
     forest = RandomForestClassifier(n_estimators=trees, min_samples_leaf=2, n_jobs=-1, random_state=seed)
-    forest.fit(numeric_rows(train_urls, ranks, found), train_y)
+    forest.fit(X, train_y)
     vectorizer = TfidfVectorizer(analyzer="char", ngram_range=(3, 5), min_df=min_df, max_features=300_000,
                                  sublinear_tf=True, lowercase=False, dtype=np.float32)
     linear = LogisticRegression(C=5.0, solver="liblinear", max_iter=300)
     linear.fit(vectorizer.fit_transform([url_text(u) for u in train_urls]), train_y)
-    return BlendModel(forest, vectorizer, linear, ranks, found)
+    return BlendModel(forest, vectorizer, linear, ranks, found, combine="logit" if v3 else "mean",
+                      private_popularity=v3)
 
 
 def calibration_threshold(model: BlendModel, urls: list[ParsedURL], rate: float = 0.01) -> float:
@@ -140,6 +145,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--legit", nargs="+", default=["data/extra/hackernews.txt"])
     ap.add_argument("--phishing", nargs="+", default=["data/extra/phishing_database.txt"])
     ap.add_argument("--jpcert", nargs="*", default=["data/extra/jpcert.txt"])
+    ap.add_argument("--phreshphish", nargs=2, default=["data/extra/phreshphish_phish.txt", "data/extra/phreshphish_legit.txt"],
+                    metavar=("PHISH", "LEGIT"), help="skipped if the files are missing")
     ap.add_argument("--calibration", default="data/extra/wikipedia_links.txt",
                     help="legitimate links for the served threshold; skipped if the file is missing")
     ap.add_argument("--tranco", default="data/extra/tranco.zip")
@@ -161,9 +168,14 @@ def main(argv: list[str] | None = None) -> int:
     phish = extra_rows([x for p in args.phishing for x in _lines(repo_path(p))], 1, 4, 60_000, held_sites, known, rng)
     jp_paths = [repo_path(p) for p in args.jpcert if repo_path(p).exists()]
     jp = extra_rows([x for p in jp_paths for x in _lines(p)], 1, 3, 50_000, held_sites, known, rng)
+    pp_ph, pp_lg = (repo_path(p) for p in args.phreshphish)
+    pp = []
+    if pp_ph.exists() and pp_lg.exists():
+        pp = (extra_rows(_lines(pp_ph), 1, 4, 80_000, held_sites, known, rng)
+              + extra_rows(_lines(pp_lg), 0, 10, 80_000, held_sites, known, rng))
     print(f"project rows {len(rows)} (+{len(test_rows)} test), extra legit {len(legit)}, "
-          f"extra phishing {len(phish)} + JPCERT {len(jp)}", flush=True)
-    rows += legit + phish + jp
+          f"extra phishing {len(phish)} + JPCERT {len(jp)}, PhreshPhish {len(pp)}", flush=True)
+    rows += legit + phish + jp + pp
 
     train = [(u, y) for u, y, p in rows if p == "train"]
     val = [(u, y) for u, y, p in rows if p == "val"]
@@ -185,7 +197,8 @@ def main(argv: list[str] | None = None) -> int:
     manifest = save(model, out, y_val, s_val, fpr_target, {
         "dataset_id": ds, "split_id": sid,
         "training": {"rows": len(train), "extra_legit": len(legit), "extra_phishing": len(phish),
-                     "extra_phishing_jpcert": len(jp)}, "test_partition_used": False}, calibration)
+                     "extra_phishing_jpcert": len(jp), "extra_phreshphish": len(pp)},
+        "blend_version": 3, "test_partition_used": False}, calibration)
 
     s_test = model.score_urls([u for u, _, _ in test_rows])
     y_test = np.array([y for _, y, _ in test_rows])
