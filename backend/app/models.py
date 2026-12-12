@@ -133,7 +133,7 @@ def _load_one(manifest_path: Path) -> ServedModel:
             sm.unavailable_reason = "Popularity table missing or changed. Run the trusted-data training again."
             return sm
         try:
-            est = joblib.load(model_file)
+            est = _single_threaded(joblib.load(model_file))
             sm.estimator = est
             sm.positive_index = list(est.classes_).index(1)
             if getattr(est, "n_features_in_", len(sm.feature_order)) != len(sm.feature_order):
@@ -143,6 +143,19 @@ def _load_one(manifest_path: Path) -> ServedModel:
             sm.estimator = None
             sm.unavailable_reason = "Model file could not be loaded."
     return sm
+
+
+def _single_threaded(est):
+    """Score with one thread (n_jobs=1).
+
+    The forests were trained with n_jobs=-1. Predicting that way runs sklearn's joblib workers in threads, and each
+    worker resets the process-wide warning filters inside catch_warnings(). Concurrent workers race on that list and
+    can leave it empty, after which every prediction prints sklearn's "delayed should be used with Parallel" warning.
+    The API scores a handful of links at a time, so one thread costs nothing measurable."""
+    for obj in (est, getattr(est, "forest", None), *(step for _, step in getattr(est, "steps", []))):
+        if obj is not None and hasattr(obj, "n_jobs"):
+            obj.n_jobs = 1
+    return est
 
 
 MOCKS = [

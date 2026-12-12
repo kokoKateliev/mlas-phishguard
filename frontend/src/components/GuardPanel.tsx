@@ -180,8 +180,8 @@ function AlertDetails({ summary }: { summary: MailboxAlert }) {
               <p className="my-2 break-all font-mono text-sm">{link.url}</p>
               {link.anchor_text && <p className="text-sm break-words"><span className="text-slate-400">Text in the email:</span> {link.anchor_text}{link.anchor_mismatch ? " (shows a different address)" : ""}</p>}
               {link.destination && <p className="text-sm break-all"><span className="text-slate-400">Destination checked:</span> {link.destination}</p>}
-              <div className="my-2"><Reasons reasons={link.reasons} warnings={index === 0 ? emailWarnings(alert.reasons) : undefined} /></div>
               <LabelButtons url={link.url} />
+              <div className="mt-3"><Reasons reasons={link.reasons} warnings={index === 0 ? emailWarnings(alert.reasons) : undefined} /></div>
               {link.diagnostics?.length
                 ? <AlertModelResults diagnostics={link.diagnostics} />
                 : saved && <p className="mt-2 text-sm text-slate-400">There are no saved model results for this link.</p>}

@@ -23,7 +23,7 @@ export function Reasons({ reasons, warnings, note }: { reasons?: Reason[] | null
   return (
     <div className="reasons text-sm">
       <button type="button" className="guard-text-button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
-        {open ? "Hide" : "Show"} why it was flagged <span aria-hidden="true">{open ? "⌃" : "⌄"}</span>
+        {open ? "Hide" : "Show"} why it was flagged
       </button>
       <div id={panelId} hidden={!open} className="mt-2 space-y-2">
         {model.length > 0 && (

@@ -504,7 +504,8 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
               <p className="text-sm text-slate-400">Look through existing emails for suspicious links.</p>
               <div className="mailbox-check-actions">
                 {running
-                  ? <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxScanCancel)}>Cancel check</button>
+                  ? <button className={secondary} type="button" disabled={pendingAction || job?.cancel_requested} onClick={() => act(api.mailboxScanCancel)}>
+                    {job?.cancel_requested ? "Stopping…" : "Cancel check"}</button>
                   : <>
                     <button className={primary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxScan(model, Number(limit) || undefined))}>Check inbox now</button>
                     {job && (job.status === "failed" || job.status === "cancelled") && job.last_uid != null && job.configuration_id === model &&
@@ -515,7 +516,7 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
                 <div className="mailbox-check-status w-full space-y-2">
                   {running && <progress className="w-full" aria-label="Emails checked" value={job.done} max={Math.max(1, job.total)} />}
                   <p className="text-sm text-slate-400" role="status">
-                    {job.status === "complete" ? "Done" : job.status === "running" ? "Checking" : job.status === "cancelled" ? "Cancelled" : "Check stopped"}
+                    {job.status === "complete" ? "Done" : job.status === "running" ? (job.cancel_requested ? "Stopping" : "Checking") : job.status === "cancelled" ? "Cancelled" : "Check stopped"}
                     {" · "}{job.done.toLocaleString()} of {job.total.toLocaleString()} emails checked · {job.flagged} suspicious
                   </p>
                   {job.error && <Alert>{job.error}</Alert>}

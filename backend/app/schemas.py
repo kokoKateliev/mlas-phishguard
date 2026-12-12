@@ -684,6 +684,7 @@ class MailboxJob(BaseModel):
     threshold: float | None = None
     threshold_raw: float | None = None
     reconnects: int = 0
+    cancel_requested: bool = Field(default=False, description="Cancel was pressed; the scan stops after the email it is checking.")
     resumed: bool = False
     last_uid: int | None = None
     error: str | None = None

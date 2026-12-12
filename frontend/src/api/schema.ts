@@ -1547,6 +1547,12 @@ export interface components {
              */
             reconnects: number;
             /**
+             * Cancel Requested
+             * @description Cancel was pressed; the scan stops after the email it is checking.
+             * @default false
+             */
+            cancel_requested: boolean;
+            /**
              * Resumed
              * @default false
              */

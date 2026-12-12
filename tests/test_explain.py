@@ -149,3 +149,10 @@ def test_inbox_scan_returns_reasons_offline(api_client, monkeypatch):
         assert e["verdict"] == "flagged"
         assert e["reasons"][:len(flagged[0]["reasons"])] == flagged[0]["reasons"]  # the top link's reasons lead
         assert "sender_mismatch" in rules
+
+
+def test_served_forests_score_single_threaded(api_client):
+    from backend.app import models
+
+    rf = models.registry.get("rf-full")
+    assert rf.estimator.n_jobs == 1  # parallel predict leaves the warning filters empty (sklearn delayed warning)

@@ -203,7 +203,7 @@ def test_password_missing_after_restart_without_keyring(api_client, fake):
 
 def test_scan_reconnects_batches_and_reads_large_mail_partly(api_client, fake, monkeypatch):
     server, _ = fake
-    monkeypatch.setattr(mb, "_sleep", lambda s: None)
+    monkeypatch.setattr(mb, "_sleep", lambda *a: None)
     monkeypatch.setattr(mb, "BATCH", 2)
     monkeypatch.setattr(mb, "LARGE_BYTES", 600)
     big = _msg("big phish", PHISH + "\n" + "x" * 2000)
@@ -223,7 +223,7 @@ def test_scan_reconnects_batches_and_reads_large_mail_partly(api_client, fake, m
 
 def test_failed_scan_can_resume(api_client, fake, monkeypatch):
     server, _ = fake
-    monkeypatch.setattr(mb, "_sleep", lambda s: None)
+    monkeypatch.setattr(mb, "_sleep", lambda *a: None)
     monkeypatch.setattr(mb, "BATCH", 1)
     api_client.put("/api/v1/mailbox", json=CFG)
     server.fail_fetches = 1
@@ -254,3 +254,36 @@ def test_failed_scan_can_resume(api_client, fake, monkeypatch):
     assert r.json()["resumed"] is True
     j = _wait_job(api_client)
     assert j["status"] == "complete" and j["done"] == j["total"] == 7 and done < 7
+
+
+def test_cancel_stops_between_emails_and_while_backing_off(api_client, fake, monkeypatch):
+    server, _ = fake
+    for u in range(4, 40):
+        server.messages[u] = _msg(f"m{u}", SAFE)
+    api_client.put("/api/v1/mailbox", json=CFG)
+    real_score = mb.mailbox._score
+    seen = []
+
+    def score_then_cancel(uid, raw, model):
+        seen.append(uid)
+        if len(seen) == 2:
+            mb.mailbox.cancel_job()
+            assert mb.mailbox.job()["cancel_requested"] is True
+        return real_score(uid, raw, model)
+    monkeypatch.setattr(mb.mailbox, "_score", score_then_cancel)
+    api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full"})  # one batch of 25
+    j = _wait_job(api_client)
+    assert j["status"] == "cancelled" and j["done"] == 2 and j["total"] == 39
+    # a cancel during a reconnect back-off ends the wait at once
+    monkeypatch.setattr(mb.mailbox, "_score", real_score)
+    monkeypatch.setattr(mb, "RETRIES", 4)
+    waits = []
+
+    def slow_backoff(seconds, stop=None):
+        waits.append(seconds)
+        mb.mailbox.cancel_job()
+    monkeypatch.setattr(mb, "_sleep", slow_backoff)
+    server.fail_fetches = 10
+    api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full"})
+    j = _wait_job(api_client)
+    assert j["status"] == "cancelled" and len(waits) == 1 and j["unreadable"] == 0
