@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, groupModels, type InboxEmailResult, type InboxScanResponse, type ModelInfo } from "@/api/client";
 import { LabelsPanel, MarkAllSafe } from "@/components/Labels";
 import { LinkReview } from "@/components/LinkReview";
-import { Reasons } from "@/components/Reasons";
+import { emailWarnings } from "@/components/Reasons";
 import { TrustedDomainsEditor, defaultInboxModel } from "@/components/Mailbox";
 
 const MAX_FILES = 20;
@@ -33,6 +33,7 @@ const VERDICT: Record<InboxEmailResult["verdict"], { label: string; cls: string 
 
 function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number }) {
   const v = VERDICT[e.verdict];
+  const topFlagged = e.links.findIndex((l) => l.predicted_class === "phishing");
   return (
     <li className="space-y-2 rounded-lg border border-slate-800 p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -56,7 +57,6 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
           {e.attachments.length > 0 && ` · ${e.attachments.length} attachment(s) not checked`}
         </p>
       )}
-      <Reasons reasons={e.reasons} flagged={e.verdict === "flagged"} note={e.explanation_note} />
       {e.verdict === "flagged" && <MarkAllSafe urls={e.links.filter((l) => l.predicted_class === "phishing").map((l) => l.url)} />}
       {e.links.length > 0 && (
         <details>
@@ -68,7 +68,8 @@ function EmailCard({ e, threshold }: { e: InboxEmailResult; threshold: number })
                 link.policy === "tracking" ? "Tracking link" :
                 link.policy === "trusted" ? "Trusted domain" :
                 flagged ? "Phishing flagged" : "Not flagged";
-              return <LinkReview key={`${link.url}-${index}`} link={link} verdict={verdict} flagged={flagged} canLabel={link.status === "scored"} />;
+              return <LinkReview key={`${link.url}-${index}`} link={link} verdict={verdict} flagged={flagged} canLabel={link.status === "scored"}
+                warnings={index === topFlagged ? emailWarnings(e.reasons) : undefined} note={index === topFlagged ? e.explanation_note : undefined} />;
             })}
           </ul>
         </details>

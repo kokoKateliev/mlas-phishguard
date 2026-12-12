@@ -566,7 +566,6 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
                         <span>
                           <strong className="block break-words">{a.subject || "Email without a subject"}</strong>
                           <span className="block text-xs text-slate-400">{a.links_flagged} suspicious {a.links_flagged === 1 ? "link" : "links"} · {new Date(a.created_at_utc).toLocaleString()}</span>
-                          {a.reasons?.[0] && <span className="block text-xs text-slate-300">{a.reasons[0].text}</span>}
                         </span>
                         {reviewed.has(key)
                           ? <span className="text-xs">Review</span> : <span className="guard-new">New · Review</span>}

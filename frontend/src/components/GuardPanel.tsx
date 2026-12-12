@@ -6,7 +6,7 @@ import { api, type MailboxAlert, type ModelInfo } from "@/api/client";
 import type { components } from "@/api/schema";
 import { GuardHelmet } from "@/components/GuardHelmet";
 import { LabelButtons, MarkAllSafe } from "@/components/Labels";
-import { Reasons } from "@/components/Reasons";
+import { Reasons, emailWarnings } from "@/components/Reasons";
 import { Mailbox, alertKey } from "@/components/Mailbox";
 import { TableScroll } from "@/components/TableScroll";
 import { VerdictLegend } from "@/components/VerdictLegend";
@@ -168,7 +168,6 @@ function AlertDetails({ summary }: { summary: MailboxAlert }) {
   return (
     <div className="alert-details">
         <p className="break-words text-sm text-slate-400">{alert.sender || "Unknown sender"}{alert.date ? ` · ${alert.date}` : ""}</p>
-        <div className="mt-3"><Reasons reasons={alert.reasons} flagged /></div>
         <p className="mt-3 text-sm text-slate-400">If the email asks you to sign in or pay, visit the service through your usual app or bookmark.</p>
         {!saved && !failed && <p className="mt-3 text-sm" role="status">Loading model results…</p>}
         {failed && <p className="mt-3 text-sm text-red-200" role="alert">Could not load the saved model results.{" "}
@@ -181,7 +180,7 @@ function AlertDetails({ summary }: { summary: MailboxAlert }) {
               <p className="my-2 break-all font-mono text-sm">{link.url}</p>
               {link.anchor_text && <p className="text-sm break-words"><span className="text-slate-400">Text in the email:</span> {link.anchor_text}{link.anchor_mismatch ? " (shows a different address)" : ""}</p>}
               {link.destination && <p className="text-sm break-all"><span className="text-slate-400">Destination checked:</span> {link.destination}</p>}
-              {link.reasons?.length ? <div className="my-2"><Reasons reasons={link.reasons} flagged compact /></div> : null}
+              <div className="my-2"><Reasons reasons={link.reasons} warnings={index === 0 ? emailWarnings(alert.reasons) : undefined} /></div>
               <LabelButtons url={link.url} />
               {link.diagnostics?.length
                 ? <AlertModelResults diagnostics={link.diagnostics} />
