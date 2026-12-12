@@ -33,3 +33,25 @@ def test_blend_round_trip_through_the_server_loader(tmp_path):
     score, feats = served.score(urls[-1])
     assert abs(score - scores[-1]) < 1e-9 and "host_len" in feats
     assert scores[y == 1].mean() > scores[y == 0].mean()
+    assert "rl_word" in served.estimator.extra_names
+
+
+def test_calibrated_threshold_is_served(tmp_path):
+    from backend.app.models import _load_one
+    from ml.train_blend import calibration_threshold
+
+    urls, y = _urls()
+    model = fit(urls, y, {}, trees=10, min_df=1)
+    t = calibration_threshold(model, urls[:40])
+    out = tmp_path / "blend"
+    m = save(model, out, y, model.score_urls(urls), 0.01, {}, {"target": 0.01, "threshold": t, "links": 40})
+    assert m["threshold"] == t and m["threshold_rule"].startswith("flags_1pct")
+    served = _load_one(out / "manifest.json")
+    assert served.threshold == t and served.threshold_low_fpr >= t
+
+
+def test_models_saved_without_extras_still_score():
+    urls, y = _urls()
+    model = fit(urls, y, {}, trees=10, min_df=1, extras=False)
+    del model.extras  # as unpickled from a version-1 file
+    assert model.score_urls(urls[:3]).shape == (3,)

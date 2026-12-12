@@ -1,6 +1,6 @@
 # Datasets used in PhishGuard
 
-Last updated 9 December 2026. Raw files are kept in `data/`, which is gitignored: share the links, not the data.
+Last updated 12 December 2026. Raw files are kept in `data/`, which is gitignored: share the links, not the data.
 
 ## Used for the project's reported results
 
@@ -19,10 +19,14 @@ OpenPhish allows academic use but **not redistribution**, so leave it out of the
 | Phishing.Database | Phishing URLs (active links list) | https://github.com/Phishing-Database/Phishing.Database ([file](https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-links-ACTIVE.txt)) | Testing, then extra training | `phishdb/active.txt` |
 | Tranco top sites | Popular domains | https://tranco-list.eu ([file](https://tranco-list.eu/top-1m.csv.zip)) | Legitimate test homepages, popularity feature | `tranco/top1m.zip` |
 | Hacker News (Algolia API) | Links people submitted and upvoted | https://hn.algolia.com/api | Legitimate links for testing and training | `hn/stories.txt`, `hn_train/urls.txt` |
-| JPCERT/CC phishing URL list | Confirmed phishing URLs, 2026 | https://github.com/JPCERTCC/phishurl-list | Held-out phishing test | `jpcert/urls.txt` |
-| Wikipedia external links (API) | Links cited on random English articles | https://en.wikipedia.org/w/api.php | Held-out legitimate test | `wikipedia/urls.txt` |
+| JPCERT/CC phishing URL list | Confirmed phishing URLs, one CSV per month (mostly Japanese brands) | https://github.com/JPCERTCC/phishurl-list | Blend training (2025-01 to 2026-06); held-out test (2026-07 to 09) | `data/extra/jpcert.txt`, `data/scratch/bench/jpcert_dated.csv` |
+| Wikipedia external links (API) | Links cited on random articles in en, de, fr, es, pt, ja, nl | https://en.wikipedia.org/w/api.php (same path on each language's site) | Held-out legitimate test; setting the blend's served threshold | `wikipedia/urls.txt`, `data/scratch/bench/wiki_*.txt`, `data/extra/wikipedia_links.txt` |
 
 ## Notes
+
+- `python -m ml.fetch_extra` downloads the files `ml.train_blend` needs into `data/extra/`: Phishing.Database, Tranco, Hacker News, JPCERT (2025 onwards) and Wikipedia external links.
+- PhishTank entries added after the 9 December snapshot (`data/scratch/bench/phishtank_new.txt`) were used only as a held-out test.
+- Phishing.Database's links file has not changed since 22 December 2025, so it adds no recent phishing.
 
 - The feeds change daily, so a new download will not match the files used before.
 - "Legitimate" lists are not hand-checked: popular or upvoted does not guarantee safe.

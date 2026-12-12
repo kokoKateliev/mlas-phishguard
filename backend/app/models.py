@@ -95,7 +95,8 @@ def _load_one(manifest_path: Path) -> ServedModel:
                      threshold=float(m["threshold"]), feature_schema_version=m["feature_schema_version"],
                      feature_order=list(m["feature_order"]), feature_set=m.get("feature_set", "full"),
                      normalization=m.get("normalization", "none"), defense=m.get("defense", {}).get("kind", "none"),
-                     threshold_low_fpr=(m.get("operating_points", {}).get("val_fpr_target") or {}).get("threshold"))
+                     threshold_low_fpr=m.get("threshold_low_fpr",
+                                             (m.get("operating_points", {}).get("val_fpr_target") or {}).get("threshold")))
     model_file = manifest_path.parent / m["model_file"]
     if Path(m["model_file"]).name != m["model_file"] or manifest_path.parent.name != m["configuration_id"]:
         sm.unavailable_reason = "Manifest does not match its directory."
