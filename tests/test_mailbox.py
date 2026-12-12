@@ -245,10 +245,16 @@ def test_failed_scan_can_resume(api_client, fake, monkeypatch):
     server.fail_fetches = 0
     for u in range(4, 8):
         server.messages[u] = _msg(f"m{u}", SAFE)
+    real_score = mb.mailbox._score
+
+    def score_then_drop(uid, raw, model):  # drop the connection after the first email, whatever the thread timing
+        server.fail_fetches = 1
+        monkeypatch.setattr(mb.mailbox, "_score", real_score)
+        return real_score(uid, raw, model)
+    monkeypatch.setattr(mb.mailbox, "_score", score_then_drop)
     api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full"})
-    server.fail_fetches = 1
     j = _wait_job(api_client)
-    assert j["status"] == "failed" and j["done"] < 7
+    assert j["status"] == "failed" and 0 < j["done"] < 7
     done = j["done"]
     r = api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full", "resume": True})
     assert r.json()["resumed"] is True
