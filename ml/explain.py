@@ -108,6 +108,33 @@ def _plural(n: int, one: str, many: str | None = None) -> str:
     return f"{n} {one if n == 1 else (many or one + 's')}"
 
 
+def _site_label(url: ParsedURL) -> str:
+    reg = registrable_domain(url.host, url.is_ip) or url.host
+    return reg.split(".")[0]
+
+
+# The blend's extra features (ml.url_extras). Word scores are mean log-probabilities: about -2 is word-like, -4 random.
+_EXTRA_SENTENCES = {
+    "rl_word": lambda v, n, u: f"The site name \"{_site_label(u)}\" does not look like real words." if v < -3.2 else None,
+    "rl_vowel": lambda v, n, u: f"The site name \"{_site_label(u)}\" has unusually few vowels." if 0 < v < 0.2 else None,
+    "rl_cons_run": lambda v, n, u: f"The site name has {n} consonants in a row." if n >= 5 else None,
+    "rl_digits": lambda v, n, u: f"The site name contains {_plural(n, 'digit')}." if n else None,
+    "sub_min_word": lambda v, n, u: "A subdomain looks like random characters." if v < -3.2 else None,
+    "path_ntok": lambda v, n, u: None,
+    "path_min_word": lambda v, n, u: "Part of the path looks like random characters." if v < -3.2 else None,
+    "path_mean_word": lambda v, n, u: "The path is made of random-looking strings." if v < -3.0 else None,
+    "path_mixcase": lambda v, n, u: "The path contains a random-looking code in mixed upper and lower case." if n else None,
+    "path_rand_share": lambda v, n, u: f"{v:.0%} of the path's words look randomly generated." if v >= 0.5 else None,
+    "brand_elsewhere": lambda v, n, u: ("A well-known brand name appears in the link, but the site is not that brand's own."
+                                        if n else None),
+    "brand_in_domain": lambda v, n, u: (f"The site name \"{_site_label(u)}\" contains a well-known brand name "
+                                        "but is not that brand's site." if n else None),
+    "brand_lookalike": lambda v, n, u: (f"The site name \"{_site_label(u)}\" is one or two letters away from a well-known brand."
+                                        if n else None),
+    "is_brand_domain": lambda v, n, u: None,
+}
+
+
 def sentence(name: str, v: float, url: ParsedURL) -> str | None:
     """A plain sentence for one feature value, or None when the value is not worth stating (for example "0 hyphens")."""
     n = _n(v)
@@ -125,6 +152,8 @@ def sentence(name: str, v: float, url: ParsedURL) -> str | None:
             "host_reg_label_digit_ratio": f"{v:.0%} of the site name \"{label}\" is digits." if v > 0 else None,
             "host_reg_label_hyphens": f"The site name \"{label}\" contains {_plural(n, 'hyphen')}." if n else None,
         }.get(name)
+    if name in _EXTRA_SENTENCES:
+        return _EXTRA_SENTENCES[name](v, n, url)
     fixed = {
         "host_len": f"The domain name is {_plural(n, 'character')} long.",
         "host_labels": f"The domain name has {_plural(n, 'dot-separated part')}.",

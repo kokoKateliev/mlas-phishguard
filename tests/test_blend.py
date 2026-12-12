@@ -55,3 +55,23 @@ def test_models_saved_without_extras_still_score():
     model = fit(urls, y, {}, trees=10, min_df=1, extras=False)
     del model.extras  # as unpickled from a version-1 file
     assert model.score_urls(urls[:3]).shape == (3,)
+
+
+def test_blend_v2_explanations_cover_the_extra_features(tmp_path):
+    from backend.app.models import _load_one
+
+    urls, y = _urls()
+    model = fit(urls, y, {}, trees=10, min_df=1)
+    out = tmp_path / "blend"
+    save(model, out, y, model.score_urls(urls), 0.01, {})
+    reasons, note = _load_one(out / "manifest.json").explain(parse_url("http://qzxkvbw.example.test/xJkQpWzr/"))
+    assert note and isinstance(reasons, list)
+
+
+def test_extra_feature_sentences():
+    from ml.explain import sentence
+
+    u = parse_url("https://paypa1.com/xQwErTyU")
+    assert "brand" in sentence("brand_lookalike", 1, u)
+    assert "real words" in sentence("rl_word", -4.5, u)
+    assert sentence("rl_word", -2.0, u) is None

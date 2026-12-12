@@ -82,8 +82,9 @@ class ServedModel:
         if hasattr(self.estimator, "score_urls"):  # blend: explain its Random Forest half
             from ml.blend import numeric_rows
 
-            names = [*FEATURE_NAMES, POP_FEATURE]
-            row = dict(zip(names, (float(v) for v in numeric_rows([u], self.estimator.ranks)[0]), strict=True))
+            extras = getattr(self.estimator, "extras", [])  # blend v2: randomness and brand features
+            names = [*FEATURE_NAMES, POP_FEATURE, *(n for e in extras for n in e.names)]
+            row = dict(zip(names, (float(v) for v in numeric_rows([u], self.estimator.ranks, extras)[0]), strict=True))
             return (explain(self.estimator.forest, names, row, u),
                     "Reasons cover the blend's Random Forest half; its character n-gram half is not broken down.")
         row = extract_all(u, self.popularity)
