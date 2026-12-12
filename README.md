@@ -250,6 +250,168 @@ phishing hosted on clean domains (like compromised sites or legitimate form buil
 n-gram or lightweight neural models alongside host-based features (to compare directly with Ma et al.), add probability
 calibration and adaptive search-based adversarial training, and split shared-hosting domains by tenant.
 
+## Development history after the frozen results (draft, to be edited into the report)
+
+> **Status: working notes.** This section records, in order, everything done after the frozen M3 results, with the
+> numbers measured at each step, so it can later be turned into sections 5–7 (or a separate file). Details and dates are
+> in `docs/experiment_log.md`. Unless stated otherwise, none of this changes the frozen tables above: every model below
+> is exploratory and was built after the test set had been scored.
+
+### Step 0 · Frozen baseline (4–5 Dec, reported in section 5)
+
+Kaggle benign + PhishTank phishing, 387,262 URLs, split by registrable domain (train 274,316 / val 56,472 / test 56,474;
+test has 4,638 phishing). Test results, max-validation-F1 threshold:
+
+| Model | Precision | Recall | F1 | FPR | PR-AUC | ROC-AUC |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| Majority class | N/A | 0.000 | N/A | 0.00% | 0.082 | 0.500 |
+| LR, 45 features | 0.744 | 0.590 | 0.658 | 1.82% | 0.696 | 0.907 |
+| RF, 45 features | 0.790 | 0.771 | 0.780 | 1.84% | 0.809 | 0.952 |
+
+RF confusion matrix: TP 3,577, FN 1,061, FP 952, TN 50,884. At the strict 1% validation-FPR threshold RF recall falls to
+0.402 (FPR 0.42%). OpenPhish external check: RF catches 18 of 29 unseen-domain URLs. Robustness lab: percent-encoding
+one character changed almost every score; the `norm-1` defence removed all 320 invariance violations at a cost of
+0.018 F1 for RF.
+
+### Step 1 · The app in real use: inbox false alarms (9 Dec)
+
+**Problem.** Scanning a real mailbox flagged almost every email. Links with a hash or long token
+(`*.ct.sendgrid.net/ss/c/<token>`) look like PhishTank URLs because the Kaggle benign URLs are short. In 500 real emails
+the raw RF flagged 477 and LR 488. This is a training/deployment distribution shift, and it is the main reason for
+the steps below.
+
+**What we discussed.** Whether to score only the domain, since the domain decides who controls the page. Answer: the
+domain is the stronger signal for links in emails from known senders (path tokens are noise there), but for arbitrary
+links the path still carries most of the signal (the host-only ablation loses 0.265 F1 for RF).
+
+**What we built** (email rules, `ml/email_policy.py`; models unchanged):
+
+| Policy | Idea | Flagged emails of 500 (RF) | RF recall on test | Benign FPR on test |
+|:--|:--|:-:|:-:|:-:|
+| none (raw) | – | 477 | 0.771 | 1.8% |
+| `email-1` | unwrap redirectors, skip mail-provider tracking links, strict threshold | 382 | 0.397 | 0.42% |
+| `email-2` | long-token links and DKIM-verified sender links judged by the host-only model | **59** | 0.378 | ~0.4% |
+
+`email-2` is the Inbox default. The 500-email result is optimistic because the rule was designed on that mailbox.
+
+### Step 2 · Platform (shared-hosting) features (9 Dec)
+
+Five features describing the tenant on shared hosting (`abc123` in `abc123.github.io`). On a retrained split with a
+newer PhishTank snapshot (not comparable with step 0): RF with `email-2`, test recall 59.1% → 69.5% and FPR
+1.55% → 1.20%. When compared at a matched false-alarm rate on outside links, the gain disappeared, so these features
+help mainly on the project's own data.
+
+### Step 3 · Testing on large public link lists; blend v1 (9–11 Dec)
+
+**Test.** Phishing from JPCERT/CC and OpenPhish (unseen domains) against legitimate links from Wikipedia citations and
+Tranco homepages. Share of phishing caught at 1% false alarms:
+
+| Model | vs Wikipedia links | vs Tranco homepages |
+|:--|:-:|:-:|
+| RF (project model) | 28.1% | 28.6% |
+| **Blend v1** | **54.0%** | **62.3%** |
+
+**Blend v1** (`ml/blend.py`, `ml/train_blend.py`): average of an RF on the 50 lexical features + Tranco popularity and a
+logistic regression on character 3–5-grams, trained with extra data (Hacker News links as legitimate, Phishing.Database
+as phishing, only on domains absent from validation and test). On the rebuilt project test: recall 80.0% at 0.95%
+FPR (`rf-full`: 59.1% at 1.55%). Through the email rules it flagged 140 of 600 synthetic legitimate email links, so the
+Inbox kept the RF. A problems report and a comparison with the teammate's branch were written; the combined version was
+merged (pull requests #1, #2, #3 and #5). `dataset_links.md` lists every source.
+
+### Step 4 · Teammate's work merged (9–12 Dec)
+
+Tranco popularity feature, trusted legitimate data (Common Crawl, PhiUSIIL): on the M3 test rows RF F1 0.780 → 0.798
+and FPR 1.84% → 0.60% (`rf-full-platform-pop-trusted`), but PhiUSIIL legitimate URLs are all bare homepages, a known
+shortcut. Inbox model from the user's own labels (`inbox-1`): flagged emails 59 → 14 on the newest 500. Later:
+"why was this flagged" explanations (SHAP), Outlook sign-in, UI redesign.
+
+### Step 5 · Better detection of random links: blend v2 (12 Dec)
+
+**Benchmark, fixed before any model was trained.** Phishing: JPCERT/CC July–Sept 2026, PhishTank entries added after
+the 9 Dec snapshot, OpenPhish. Legitimate: external links of random Wikipedia articles in 7 languages. All sites used
+in any training data removed; at most 3 URLs per site. Sites are hashed into a **dev half** (all choices) and a
+**final half** (scored once), and 25% of Wikipedia sites (3,506 links) are kept apart to set the threshold.
+Dev half: 2,892 phishing (2,540 JPCERT, 139 OpenPhish, 213 PhishTank) and 5,357 legitimate; final half: 2,879 and 5,420.
+
+**Error analysis of blend v1** (dev half). Its served threshold flagged 11.1% of legitimate links. Misses were
+random-string domains and paths (`zqlkf.com/press/qbvmhzeeva`), cheap TLDs (.cn, .top, .cfd) and Japanese brand names
+in subdomains (`kuronekoyamato.<random>.cn`).
+
+**Variants (dev half).** "Recall @1% FP" is recall averaged over the three phishing sources at a threshold that flags 1%
+of the dev legitimate links (used to compare models). The other columns use the honest threshold set on the separate
+calibration links (flags 1% of them); there, precision is high because legitimate links outnumber phishing only ~2:1,
+and pooled recall is dominated by JPCERT.
+
+| Variant | Recall @1% FP | PR-AUC | ROC-AUC | Precision | Recall | F1 | FPR | TP / FP / FN / TN |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| V0 blend v1 | 64.7% | 0.888 | 0.918 | 0.966 | 0.481 | 0.642 | 0.91% | 1390 / 49 / 1502 / 5308 |
+| V1 + randomness features | 72.0% | 0.929 | 0.946 | 0.975 | 0.565 | 0.715 | 0.78% | 1634 / 42 / 1258 / 5315 |
+| V2 + brand features | 67.2% | 0.888 | 0.919 | 0.971 | 0.478 | 0.641 | 0.77% | 1383 / 41 / 1509 / 5316 |
+| V3 randomness + brand | 73.4% | 0.933 | 0.948 | 0.975 | 0.569 | 0.719 | 0.80% | 1646 / 43 / 1246 / 5314 |
+| V4 + older JPCERT data | 73.6% | 0.961 | 0.974 | 0.983 | 0.678 | 0.803 | 0.63% | 1962 / 34 / 930 / 5323 |
+| **V5 all three** | **80.0%** | **0.974** | **0.981** | 0.980 | 0.801 | **0.882** | 0.88% | 2317 / 47 / 575 / 5310 |
+| V6 V5, gradient boosting | 76.3% | 0.974 | 0.983 | 0.981 | 0.754 | 0.853 | 0.78% | 2181 / 42 / 711 / 5315 |
+| V7 V5, stacked | 81.3% | 0.973 | 0.981 | 0.986 | 0.778 | 0.870 | 0.62% | 2251 / 33 / 641 / 5324 |
+| V8 V6, stacked | 78.6% | 0.974 | 0.984 | 0.979 | 0.759 | 0.855 | 0.86% | 2196 / 46 / 696 / 5311 |
+
+V5 was chosen (V7 is 1.3 points better at 1% but worse at 3% and has a hard-to-explain threshold of 0.94).
+
+**Final half, scored once:**
+
+| Model | Recall @0.5% / 1% / 3% FP | PR-AUC | ROC-AUC | Precision | Recall | F1 | FPR | TP / FP / FN / TN |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| V0 blend v1 | 55.0 / 63.9 / 73.5% | 0.871 | 0.908 | 0.960 | 0.468 | 0.629 | 1.03% | 1347 / 56 / 1532 / 5364 |
+| **V5 blend v2** | **68.4 / 75.0 / 83.2%** | **0.967** | **0.977** | 0.970 | 0.803 | **0.879** | 1.31% | 2312 / 71 / 567 / 5349 |
+
+Per source at 1% FP: JPCERT 42% → 77%, PhishTank 73% → 75%, OpenPhish 77% → 73% (about 130 links, within noise).
+
+**Project test set** (blend v2 trained end to end with `ml.train_blend`, 409,688 training rows; same rebuilt split as
+blend v1, not the frozen split; 56,468 URLs, 4,633 phishing). PR-AUC 0.927, ROC-AUC 0.989.
+
+| Threshold | Precision | Recall | F1 | FPR | TP / FP / FN / TN |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| max validation F1 (0.427) | 0.882 | 0.831 | 0.856 | 1.00% | 3851 / 517 / 782 / 51318 |
+| 1% validation FPR (0.470) | 0.917 | 0.756 | 0.829 | 0.61% | 3501 / 315 / 1132 / 51520 |
+| served: 1% of Wikipedia links (0.667) | 0.979 | 0.496 | 0.658 | 0.10% | 2298 / 50 / 2335 / 51785 |
+
+At 0.95% FPR blend v2 recalls 82.3% (blend v1: 80.0%). The served threshold is much stricter than this test needs,
+because Kaggle legitimate URLs are far easier than real cited links; we chose to calibrate on the realistic links.
+
+**What went into the code (pushed to master):** `ml/url_extras.py` (randomness features from a character-bigram model of
+legitimate words; brand features learned from training phishing, 136 brands, none hand-listed), JPCERT training data,
+the Wikipedia-calibrated threshold, and plain-language explanations for the new features.
+
+### Step 6 · More methods (12 Dec, dev half, on top of V5)
+
+Ideas came from three research passes: the literature (cross-dataset studies, URLNet/URLTran, DGA detection), new data
+sources, and an error analysis of V5's 546 missed phishing links and 54 false alarms.
+
+| Variant | Idea | Recall @1% FP | PR-AUC | F1 (calibrated) | Kept? |
+|:--|:--|:-:|:-:|:-:|:-:|
+| W0 | V5 (reference) | 80.0% | 0.974 | 0.882 | – |
+| W1 | TLD phishing prior learned from training data | 78.6% | 0.966 | 0.850 | no |
+| W2 | character model of Tranco site names + word segmentation | 79.1% | 0.973 | 0.880 | no |
+| W3 | separate domain and path n-gram models | 80.0% | 0.974 | 0.873 | no (no gain) |
+| W4 | domain-only n-gram model | 72.3% | 0.952 | 0.758 | no |
+| W5 | average log-odds instead of probabilities | 82.4% | 0.975 | 0.882 | **yes** |
+| W6 | score the link inside redirect URLs | 80.0% | 0.974 | 0.882 | no (no redirects in benchmark) |
+| W7 | W1 + W2 | 78.3% | 0.966 | 0.847 | no |
+| W8 | W5 + popularity of the tenant (`x.blogspot.com`), not the platform | 83.3% | 0.976 | 0.892 | **yes** |
+| W9 | W5 + TLD prior measured against Tranco | 83.5% | 0.975 | 0.896 | **yes** |
+| W10 | W5 + government/university domain flag | 82.0% | 0.975 | 0.882 | no |
+| W11 | W5 + W8 + W9 + W10 | 84.4% | 0.976 | 0.892 | no |
+| **W12** | **W5 + W8 + W9** | **84.7%** | **0.976** | **0.900** | **best so far** |
+
+W12 at the calibrated threshold: precision 0.982, recall 0.830, F1 0.900, FPR 0.82% (TP 2400, FP 44, FN 492, TN 5313).
+Rejected ideas only ever existed in the experiment scripts. Not yet done: W12 on the final half, and W12 retrained with
+new data (PhreshPhish 2024–25: 298k phishing / 362k legitimate URLs, CC-BY-4.0; GDELT news links; TweetFeed and
+Phishunt), which is running.
+
+**Remaining limits seen in the error analysis:** about 140 missed phishing links are plain `.com` homepages with clean
+names (`china-drilling.com/`) that no URL-text model can catch; legitimate Japanese university and city sites are the
+largest false-alarm group; the benchmark's legitimate side is only Wikipedia citations, not email links; JPCERT is mostly
+Japanese brands, so part of the gain is regional.
+
 ## Installation
 
 Python 3.12 or higher (CI runs 3.12) and, for the web interface, Node 20.9+.
