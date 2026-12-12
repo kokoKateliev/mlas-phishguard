@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GuardPanel } from "@/components/GuardPanel";
+import { GuardHelmet } from "@/components/GuardHelmet";
+import { FloatingGuard } from "@/components/GuardPanel";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
@@ -16,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">Skip to content</a>
         <header className="site-header">
           <div className="site-bar">
-            <Link href="/" className="wordmark">PhyshGuard</Link>
+            <Link href="/" className="wordmark"><GuardHelmet />PhyshGuard</Link>
             <Nav />
           </div>
         </header>
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="site-footer">PhishGuard · An academic project</footer>
-        <GuardPanel />
+        <FloatingGuard />
       </body>
     </html>
   );

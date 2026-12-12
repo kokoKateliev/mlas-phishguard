@@ -22,6 +22,7 @@ from html.parser import HTMLParser
 
 MAX_LINKS = 100
 MAX_PART_CHARS = 2_000_000
+MAX_TEXT_CHARS = 20_000
 # http(s) links written in text; stops at whitespace, quotes and angle brackets
 _TEXT_URL = re.compile(r"""https?://[^\s<>"'`]+""", re.IGNORECASE)
 _TRAILING = ".,;:!?)]}'\""
@@ -47,6 +48,8 @@ class ParsedEmail:
     from_domain: str | None = None
     dkim_pass_domains: set[str] = field(default_factory=set)
     verified_sender_domain: str | None = None  # From domain, when a DKIM signature for that domain passed
+    auth_failed: list[str] = field(default_factory=list)  # "spf" / "dkim" / "dmarc" failures in the topmost Authentication-Results
+    text: str = ""  # visible text (plain parts, or HTML with tags removed), capped at MAX_TEXT_CHARS; used only for warning signs
 
 
 class _Hrefs(HTMLParser):
@@ -108,6 +111,9 @@ def _authenticate(msg: EmailMessage, out: ParsedEmail) -> None:
     if "@" in frm:
         out.from_domain = group_for_host(frm.rsplit("@", 1)[1].strip().lower().rstrip("."))
     if auth:
+        from ml.email_rules import auth_failures
+
+        out.auth_failed = auth_failures(str(auth[0]))
         out.dkim_pass_domains = {group_for_host(d.lower().rstrip(".")) for d in _DKIM_PASS.findall(str(auth[0]))}
     if out.from_domain and out.from_domain in out.dkim_pass_domains:
         out.verified_sender_domain = out.from_domain
@@ -159,8 +165,14 @@ def parse_email(raw: bytes) -> ParsedEmail:
             visible = re.sub(r"(?is)<a\b[^>]*>.*?</a>", " ", text)
             for m in _TEXT_URL.finditer(html.unescape(re.sub(r"<[^>]*>", " ", visible))):
                 add(_clean_text_url(m.group(0)), "text")
+            if len(out.text) < MAX_TEXT_CHARS:
+                shown = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", text[:MAX_TEXT_CHARS * 5])
+                out.text += " " + " ".join(html.unescape(re.sub(r"<[^>]*>", " ", shown)).split())[:MAX_TEXT_CHARS]
         else:
             out.has_text = True
+            if len(out.text) < MAX_TEXT_CHARS:
+                out.text += " " + " ".join(text[:MAX_TEXT_CHARS * 2].split())[:MAX_TEXT_CHARS]
             for m in _TEXT_URL.finditer(text):
                 add(_clean_text_url(m.group(0)), "text")
+    out.text = out.text.strip()[:MAX_TEXT_CHARS]
     return out

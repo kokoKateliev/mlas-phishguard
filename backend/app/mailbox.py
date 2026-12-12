@@ -51,7 +51,12 @@ RETRIES = 4                        # reconnects per batch before a message is co
 MIN_INTERVAL = 30
 MAX_ALERTS = 500
 _UID = re.compile(r"UID (\d+)")
-_sleep = time.sleep  # patched in tests
+def _sleep(seconds: float, stop: threading.Event | None = None) -> None:
+    """Back off before a reconnect; returns early when stop is set (patched in tests)."""
+    if stop is None:
+        time.sleep(seconds)
+    else:
+        stop.wait(seconds)
 _SIZE = re.compile(r"RFC822\.SIZE (\d+)")
 
 
@@ -371,9 +376,10 @@ class Mailbox:
                 "verdict_raw": res.verdict_raw, "links_flagged_raw": res.links_flagged_raw,
                 "links_not_assessed": res.links_not_assessed,
                 "max_score": res.max_score, "links_scored": res.links_scored, "links_flagged": res.links_flagged,
-                "anchor_mismatches": res.anchor_mismatches,
+                "anchor_mismatches": res.anchor_mismatches, "reasons": [r.model_dump() for r in res.reasons],
                 "flagged_links": [{"url": lnk.url, "positive_score": lnk.positive_score, "anchor_text": lnk.anchor_text,
-                                   "anchor_mismatch": lnk.anchor_mismatch, "destination": lnk.destination}
+                                   "anchor_mismatch": lnk.anchor_mismatch, "destination": lnk.destination,
+                                   "reasons": [r.model_dump() for r in lnk.reasons]}
                                   for lnk in res.links if lnk.predicted_class == "phishing"][:10]}
 
     @staticmethod
@@ -472,7 +478,7 @@ class Mailbox:
                          "total": (prev["done"] if prev else 0) + len(uids), "done": 0, "flagged": 0, "not_flagged": 0,
                          "no_links": 0, "unreadable": 0, "reconnects": 0, "flagged_raw": 0, "error": None,
                          "policy": inbox.POLICY_VERSION, "threshold": inbox.policy_threshold(model), "threshold_raw": model.threshold,
-                         "results": list(prev["results"]) if prev else [], "last_uid": prev["last_uid"] if prev else None,
+                         "results": list(prev["results"]) if prev else [], "cancel_requested": False, "last_uid": prev["last_uid"] if prev else None,
                          "first_uid": prev.get("first_uid") if prev else (uids[0] if uids else None), "resumed": bool(prev),
                          **base}
             self._job_thread = threading.Thread(target=self._run_scan, args=(conn, uids, model), daemon=True)
@@ -491,11 +497,15 @@ class Mailbox:
                 _logout(conn)
                 if self._cancel.is_set():
                     return conn, {}
-                _sleep(min(30, 2 ** attempt))
+                _sleep(min(30, 2 ** attempt), self._cancel)
+                if self._cancel.is_set():
+                    return conn, {}
                 conn = self._open()  # raises MailboxError if the sign-in itself now fails
         if len(uids) > 1:  # one bad message should not sink the batch: try them one by one
             out = {}
             for u in uids:
+                if self._cancel.is_set():
+                    break
                 conn, one = self._fetch_retry(conn, [u], True, job)
                 out.update(one)
             return conn, out
@@ -513,6 +523,8 @@ class Mailbox:
                 conn, raws = self._fetch_retry(conn, batch, partial, job)
                 rows = []
                 for uid in batch:
+                    if self._cancel.is_set():  # stop between emails, not only between batches
+                        break
                     raw = raws.get(uid)
                     row = self._score(uid, raw, model) if raw is not None else {"uid": uid, "verdict": "unreadable"}
                     job[row["verdict"]] = job.get(row["verdict"], 0) + 1
@@ -524,6 +536,9 @@ class Mailbox:
                     job["last_uid"] = uid
                 if rows:
                     self._commit(rows, model, "full_scan")
+                if self._cancel.is_set():
+                    job["status"] = "cancelled"
+                    break
             if job["status"] == "running":
                 job["status"] = "complete"
         except MailboxError as exc:
@@ -539,6 +554,8 @@ class Mailbox:
 
     def cancel_job(self) -> None:
         self._cancel.set()
+        if self._job and self._job["status"] == "running":
+            self._job["cancel_requested"] = True
 
     def job(self) -> dict | None:
         if not self._job:

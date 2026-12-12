@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { api, type MailboxAlert, type ModelInfo } from "@/api/client";
+import type { components } from "@/api/schema";
 import { GuardHelmet } from "@/components/GuardHelmet";
 import { LabelButtons, MarkAllSafe } from "@/components/Labels";
+import { Reasons, emailWarnings } from "@/components/Reasons";
 import { Mailbox, alertKey } from "@/components/Mailbox";
+import { TableScroll } from "@/components/TableScroll";
 import { VerdictLegend } from "@/components/VerdictLegend";
 
 const PANEL_ID = "guard-mailbox-panel";
@@ -15,8 +19,9 @@ function openPanel() {
   if (panel && !panel.open) panel.showModal();
 }
 
-export function OpenGuardButton() {
-  return <button type="button" className="ink-button" aria-haspopup="dialog" aria-controls={PANEL_ID} onClick={openPanel}>Open the Guard</button>;
+export function FloatingGuard() {
+  const pathname = usePathname();
+  return pathname === "/inbox" ? null : <GuardPanel />;
 }
 
 function readReviewed() {
@@ -29,7 +34,7 @@ function readReviewed() {
   return new Set<string>();
 }
 
-export function GuardPanel() {
+export function GuardPanel({ inline = false }: { inline?: boolean }) {
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [loadingModels, setLoadingModels] = useState(true);
   const [alerts, setAlerts] = useState<MailboxAlert[]>([]);
@@ -69,6 +74,24 @@ export function GuardPanel() {
     setSelected(alert);
   }, []);
 
+  const alertDialog = selected && <AlertDialog key={alertKey(selected)} summary={selected} onClose={() => {
+    setSelected(null);
+    if (inline) {
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) {
+          document.querySelector<HTMLButtonElement>(".mailbox-alert-filters button[aria-pressed=true]")?.focus();
+        }
+      });
+    } else if (returnToPanel.current) openPanel();
+    else launcher.current?.focus();
+  }} />;
+
+  const mailbox = <Mailbox models={models} loadingModels={loadingModels} alerts={alerts} reviewed={reviewed}
+    onAlerts={updateAlerts} onReview={review} onDismissAlert={() => setSelected(null)} inline={inline}
+    activeAlert={inline && selected ? alertKey(selected) : undefined} />;
+
+  if (inline) return <>{mailbox}{alertDialog}</>;
+
   return (
     <>
       <div className="guard-dock">
@@ -89,28 +112,41 @@ export function GuardPanel() {
             <h2 id="guard-panel-title">The Guard</h2>
             <form method="dialog"><button className="guard-text-button" aria-label="Close the Guard">Close</button></form>
           </header>
-          <Mailbox models={models} loadingModels={loadingModels} alerts={alerts} reviewed={reviewed} onAlerts={updateAlerts} onReview={review} onOpen={openPanel} />
+          {mailbox}
         </div>
       </dialog>
-      {selected && <AlertDialog key={alertKey(selected)} summary={selected} onClose={() => {
-        setSelected(null);
-        if (returnToPanel.current) openPanel();
-        else launcher.current?.focus();
-      }} />}
+      {alertDialog}
     </>
   );
 }
 
 function AlertDialog({ summary, onClose }: { summary: MailboxAlert; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [saved, setSaved] = useState<MailboxAlert | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const node = dialog.current;
     if (node && !node.open) node.showModal();
   }, []);
+
+  return (
+    <dialog ref={dialog} className="guard-alert-dialog" aria-labelledby="guard-alert-title" onClose={onClose}
+      onClick={(event) => { if (event.currentTarget === event.target) event.currentTarget.close(); }}>
+      <div className="guard-dialog-inner">
+        <header className="guard-dialog-heading">
+          <h2 id="guard-alert-title">Suspicious email</h2>
+          <form method="dialog"><button className="guard-text-button" aria-label="Close alert">Close</button></form>
+        </header>
+        <p className="mt-4 break-words text-lg font-semibold">{summary.subject || "Email without a subject"}</p>
+        <AlertDetails summary={summary} />
+      </div>
+    </dialog>
+  );
+}
+
+function AlertDetails({ summary }: { summary: MailboxAlert }) {
+  const [saved, setSaved] = useState<MailboxAlert | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
@@ -130,14 +166,7 @@ function AlertDialog({ summary, onClose }: { summary: MailboxAlert; onClose: () 
 
   const alert = saved ?? summary;
   return (
-    <dialog ref={dialog} className="guard-alert-dialog" aria-labelledby="guard-alert-title" onClose={onClose}
-      onClick={(event) => { if (event.currentTarget === event.target) event.currentTarget.close(); }}>
-      <div className="guard-dialog-inner">
-        <header className="guard-dialog-heading">
-          <h2 id="guard-alert-title">Suspicious email</h2>
-          <form method="dialog"><button className="guard-text-button" aria-label="Close alert">Close</button></form>
-        </header>
-        <p className="mt-4 break-words text-lg font-semibold">{alert.subject || "Email without a subject"}</p>
+    <div className="alert-details">
         <p className="break-words text-sm text-slate-400">{alert.sender || "Unknown sender"}{alert.date ? ` · ${alert.date}` : ""}</p>
         <p className="mt-3 text-sm text-slate-400">If the email asks you to sign in or pay, visit the service through your usual app or bookmark.</p>
         {!saved && !failed && <p className="mt-3 text-sm" role="status">Loading model results…</p>}
@@ -151,30 +180,43 @@ function AlertDialog({ summary, onClose }: { summary: MailboxAlert; onClose: () 
               <p className="my-2 break-all font-mono text-sm">{link.url}</p>
               {link.anchor_text && <p className="text-sm break-words"><span className="text-slate-400">Text in the email:</span> {link.anchor_text}{link.anchor_mismatch ? " (shows a different address)" : ""}</p>}
               {link.destination && <p className="text-sm break-all"><span className="text-slate-400">Destination checked:</span> {link.destination}</p>}
-              {!!link.diagnostics?.length ? (
-                <div className="my-3">
-                  <VerdictLegend />
-                  <div className="overflow-x-auto">
-                  <table className="scan-diagnostics w-full text-left text-sm">
-                    <caption className="sr-only">Phishing model results for this link</caption>
-                    <thead><tr><th scope="col">Model</th><th scope="col">Result</th><th scope="col">Score</th><th scope="col">Threshold</th></tr></thead>
-                    <tbody>{link.diagnostics.map((row) => (
-                      <tr key={row.configuration_id}>
-                        <th scope="row" className="font-medium">{row.label}</th>
-                        <td className={row.flagged ? "text-red-200" : "text-slate-400"}>{row.flagged ? "Suspicious" : "Not flagged"}</td>
-                        <td>{row.score.toFixed(3)}</td><td>{row.threshold.toFixed(3)}</td>
-                      </tr>
-                    ))}</tbody>
-                  </table>
-                  </div>
-                </div>
-              ) : saved && <p className="my-3 text-sm text-slate-400">There are no saved model results for this link.</p>}
               <LabelButtons url={link.url} />
+              <div className="mt-3"><Reasons reasons={link.reasons} warnings={index === 0 ? emailWarnings(alert.reasons) : undefined} /></div>
+              {link.diagnostics?.length
+                ? <AlertModelResults diagnostics={link.diagnostics} />
+                : saved && <p className="mt-2 text-sm text-slate-400">There are no saved model results for this link.</p>}
             </li>
           ))}
         </ol>
         <MarkAllSafe urls={(alert.flagged_links ?? []).map((link) => link.url)} />
+    </div>
+  );
+}
+
+function AlertModelResults({ diagnostics }: { diagnostics: components["schemas"]["MailboxLinkDiagnostic"][] }) {
+  const [shown, setShown] = useState(false);
+  const resultsId = useId();
+
+  return (
+    <div className="mt-2">
+      <button type="button" className="guard-text-button" aria-expanded={shown} aria-controls={resultsId}
+        onClick={() => setShown(!shown)}>{shown ? "Hide model results" : "Show model results"}</button>
+      <div id={resultsId} className="mt-2" hidden={!shown}>
+        <VerdictLegend />
+        <TableScroll label="Model results">
+          <table className="scan-diagnostics w-full text-left text-sm">
+            <caption className="sr-only">Phishing model results for this link</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col">Result</th><th scope="col">Score</th><th scope="col">Threshold</th></tr></thead>
+            <tbody>{diagnostics.map((row) => (
+              <tr key={row.configuration_id}>
+                <th scope="row" className="font-medium">{row.label}</th>
+                <td className={row.flagged ? "text-red-200" : "text-slate-400"}>{row.flagged ? "Suspicious" : "Not flagged"}</td>
+                <td>{row.score.toFixed(3)}</td><td>{row.threshold.toFixed(3)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </TableScroll>
       </div>
-    </dialog>
+    </div>
   );
 }

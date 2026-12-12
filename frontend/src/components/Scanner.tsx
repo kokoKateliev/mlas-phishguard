@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { api, type ApiResult, type ModelInfo, type PredictResponse } from "@/api/client";
+import { TableScroll } from "@/components/TableScroll";
 import { VerdictLegend } from "@/components/VerdictLegend";
 
 type Diagnostic = { model: ModelInfo; result?: ApiResult<PredictResponse> };
@@ -13,6 +14,30 @@ function outcome({ model, result }: Diagnostic) {
   return result.data.predicted_class === "phishing" ? "Suspicious" : "Not flagged";
 }
 
+function overallVerdict(rows: Diagnostic[]) {
+  const scored = rows.flatMap(({ model, result }) => result?.ok && !result.data.mock && !model.mock
+    ? [{ model, flagged: result.data.predicted_class === "phishing" }]
+    : []);
+  // Prefer the benchmark's full-URL baselines. Counting model variants as
+  // independent votes would give families with more variants extra weight.
+  const reference = scored.find(({ model }) => model.configuration_id === "rf-full")
+    ?? scored.find(({ model }) => model.configuration_id === "lr-full")
+    ?? scored.find(({ model }) => model.feature_set === "full")
+    ?? scored[0];
+  if (!reference) {
+    const demo = rows.some(({ result }) => result?.ok && result.data.mock);
+    return { title: "No verdict available", tone: "text-slate-400",
+      description: demo ? "Only demo scores were returned. A trained model is needed to assess this link." : "No trained model returned a score for this link." };
+  }
+  return {
+    title: reference.flagged ? "Likely phishing" : "Not flagged",
+    tone: reference.flagged ? "text-red-200" : "text-emerald-200",
+    description: `Based on ${reference.model.label}. ${reference.flagged
+      ? "Avoid entering personal information through this link."
+      : "This result does not guarantee the link is safe."}`,
+  };
+}
+
 export function Scanner() {
   const id = useId();
   const inFlight = useRef(false);
@@ -21,6 +46,7 @@ export function Scanner() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [invalid, setInvalid] = useState(false);
+  const verdict = scan ? overallVerdict(scan.rows) : null;
 
   async function analyze(event: React.FormEvent) {
     event.preventDefault();
@@ -78,13 +104,18 @@ export function Scanner() {
       </form>
       {error && <p id={id + "-error"} role="alert" className="mt-3 text-sm text-red-200">{error}</p>}
       <p role="status" className="mt-3 text-sm text-slate-400">{busy ? "Checking the link across available models…" : scan ? `Diagnostics ready for ${scan.rows.length} model configurations.` : ""}</p>
-      {scan && (
+      {scan && verdict && (
         <section className="mt-8" aria-labelledby={id + "-results"}>
-          <h3 id={id + "-results"} className="text-3xl">Model diagnostics</h3>
+          <h3 id={id + "-results"} className="text-xl">Overall verdict</h3>
           <p className="mt-1 break-all font-mono text-sm text-slate-400">{scan.url}</p>
           {scan.url !== url.trim() && <p className="mt-2 text-sm text-amber-300">These results are for the previous address.</p>}
-          <div className="mt-4"><VerdictLegend /></div>
-          <div className="overflow-x-auto">
+          <div className="mt-3 border-l-2 border-current pl-3" role="status">
+            <p className={`text-lg font-semibold ${verdict.tone}`}>{verdict.title}</p>
+            <p className="mt-1 text-sm text-slate-400">{verdict.description}</p>
+          </div>
+          <h4 className="mb-2 mt-6 text-xl">Model diagnostics</h4>
+          <VerdictLegend />
+          <TableScroll label="Model diagnostics">
             <table className="scan-diagnostics w-full text-left text-sm">
               <caption className="sr-only">Phishing diagnostics by model configuration</caption>
               <thead><tr><th scope="col">Model</th><th scope="col">Verdict</th><th scope="col">Score</th><th scope="col">Threshold</th></tr></thead>
@@ -103,7 +134,7 @@ export function Scanner() {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           {scan.rows.some(({ model }) => model.mock) && <p className="mt-4 text-sm text-slate-400">Demo scores do not estimate risk.</p>}
         </section>
       )}

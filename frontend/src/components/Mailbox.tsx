@@ -9,6 +9,7 @@ import {
   type MailboxStatus,
   type ModelInfo,
 } from "@/api/client";
+import { useLinkLabels } from "@/components/Labels";
 
 const PROVIDERS = [
   { id: "gmail", label: "Gmail", host: "imap.gmail.com", help: "Turn on 2-Step Verification in your Google account first." },
@@ -19,6 +20,9 @@ const PROVIDERS = [
 ] as const;
 
 const OUTLOOK_STATE = "phishguard.outlook.state";
+const ALERT_PAGE_SIZE = 6;
+const ALERT_FILTERS = ["All", "New", "Review", "Reviewed"] as const;
+type AlertFilter = (typeof ALERT_FILTERS)[number];
 
 const INTERVALS = [
   { s: 60, label: "every minute" },
@@ -226,14 +230,16 @@ function ConnectForm({ onDone, outlookAvailable }: { onDone: (s: MailboxStatus, 
   );
 }
 
-export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onReview, onOpen }: {
+export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onReview, onDismissAlert, inline, activeAlert }: {
   models: ModelInfo[];
   loadingModels: boolean;
   alerts: MailboxAlert[];
   reviewed: ReadonlySet<string>;
   onAlerts: (alerts: MailboxAlert[]) => void;
   onReview: (alert: MailboxAlert) => void;
-  onOpen: () => void;
+  onDismissAlert: () => void;
+  inline: boolean;
+  activeAlert?: string;
 }) {
   const id = useId();
   const [status, setStatus] = useState<MailboxStatus | null>(null);
@@ -246,8 +252,14 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
   const [limit, setLimit] = useState("");
   const [interval, setIntervalS] = useState(300);
   const [pendingAction, setPendingAction] = useState(false);
+  const [alertPages, setAlertPages] = useState(1);
+  const [alertFilter, setAlertFilter] = useState<AlertFilter>("All");
+  const { labels, loaded: labelsLoaded, error: labelsError } = useLinkLabels();
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">("default");
   const lastAlert = useRef<number | null>(null);
+  const settingsDialog = useRef<HTMLDialogElement>(null);
+  const showMore = useRef<HTMLButtonElement>(null);
+  const showLess = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -269,9 +281,10 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
     const returnedState = url.searchParams.get("state");
     const code = url.searchParams.get("code");
     if (!returnedState && !code && !url.searchParams.has("error")) return;
-    onOpen();
     for (const key of ["state", "code", "error", "error_description", "error_uri", "session_state"]) url.searchParams.delete(key);
+    if (inline) url.hash = "mailbox";
     window.history.replaceState(window.history.state, "", url);
+    if (inline) document.getElementById("mailbox")?.scrollIntoView();
     const expectedState = sessionStorage.getItem(OUTLOOK_STATE);
     sessionStorage.removeItem(OUTLOOK_STATE);
 
@@ -300,7 +313,7 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
     }
     // Read the OAuth response once when the browser returns from Microsoft.
     void finish();
-  }, [refresh, onOpen]);
+  }, [refresh, inline]);
 
   const pollAlerts = useCallback(async () => {
     const r = await api.mailboxAlerts(0);
@@ -362,110 +375,216 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
   const field = "w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm";
   const secondary = "guard-text-button";
   const primary = "ink-button guard-action";
+  const newCount = alerts.filter((alert) => !reviewed.has(alertKey(alert))).length;
+  const needsReview = (alert: MailboxAlert) => !!alert.flagged_links?.some(({ url }) => !labels[url]);
+  const reviewCount = alerts.filter(needsReview).length;
+  const alertCounts = { All: alerts.length, New: newCount, Review: labelsLoaded ? reviewCount : null, Reviewed: alerts.length - newCount };
+  const filteredAlerts = !inline || alertFilter === "All" ? alerts : alerts.filter((alert) => {
+    const key = alertKey(alert);
+    if (alertFilter === "Reviewed") return reviewed.has(key);
+    // Keep the dialog's opener in the list so it can regain focus on close.
+    if (alertFilter === "Review") return (labelsLoaded && needsReview(alert)) || key === activeAlert;
+    return !reviewed.has(key) || key === activeAlert;
+  });
+  const activeIndex = filteredAlerts.findIndex((alert) => alertKey(alert) === activeAlert);
+  const lastPage = Math.max(1, Math.ceil(filteredAlerts.length / ALERT_PAGE_SIZE));
+  const shownPages = Math.min(lastPage, Math.max(alertPages, Math.ceil((activeIndex + 1) / ALERT_PAGE_SIZE)));
+  const shownAlerts = inline ? filteredAlerts.slice(0, shownPages * ALERT_PAGE_SIZE) : filteredAlerts;
+
+  function changeAlertPages(pages: number) {
+    setAlertPages(pages);
+    if (activeIndex >= pages * ALERT_PAGE_SIZE) onDismissAlert();
+    if (pages === 1) requestAnimationFrame(() => showMore.current?.focus());
+    else if (pages === lastPage) requestAnimationFrame(() => showLess.current?.focus());
+  }
+
+  const settingsFields = (
+      <div className="mailbox-settings-fields grid gap-3">
+        <label className="grid gap-1 text-sm">How often to check new mail
+          <select value={interval} onChange={(e) => setIntervalS(Number(e.target.value))} className={field} disabled={monitor.running}>
+            {INTERVALS.map((x) => <option key={x.s} value={x.s}>{x.label}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm">How many recent emails to check now
+          <input type="number" min={1} value={limit} onChange={(e) => setLimit(e.target.value)} className={field} placeholder="All emails" />
+        </label>
+        <label className="grid gap-1 text-sm">Detection model
+          <select value={model} onChange={(e) => setModelOverride(e.target.value)} className={field}>
+            {groupModels(models).map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.models.map((m) => <option key={m.configuration_id} value={m.configuration_id} disabled={!m.available}>{m.label}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        {perm === "default" && (
+          <button className={secondary} type="button" onClick={() => Notification.requestPermission().then(setPerm)}>Turn on desktop notifications</button>
+        )}
+        {perm === "granted" && <p className="text-xs text-slate-400">Desktop alerts are on while PhishGuard is open.</p>}
+      </div>
+  );
+  const disconnect = (
+    <button className={`${secondary} text-red-200`} type="button" disabled={pendingAction} onClick={() => act(api.mailboxForget).then((ok) => {
+      if (ok) {
+        settingsDialog.current?.close();
+        setNote("Mailbox disconnected.");
+      }
+    })}>Disconnect mailbox</button>
+  );
 
   return (
-    <div className="space-y-4">
+    <div className={inline ? "mailbox-workspace" : "space-y-4"}>
       {note && <Alert tone="ok">{note}</Alert>}
       {error && <Alert>{error}</Alert>}
 
       {completingOutlook ? <p role="status">Connecting to Outlook…</p> : !status.configured ? (
-        <>
+        <div className={inline ? "mailbox-connect" : "space-y-3"}>
+          {inline && <h3>Connect your email</h3>}
           <p className="text-sm text-slate-400">Choose your email provider and sign in. The Guard can check links without opening them or changing your mail.</p>
           <ConnectForm outlookAvailable={status.outlook_available ?? false} onDone={(s, n) => { setStatus(s); setNote(n); }} />
-        </>
+        </div>
       ) : (
         <>
-          <p className="text-sm text-slate-400 break-words">Connected as <strong className="text-slate-100">{status.username}</strong></p>
+          <div className={inline ? "mailbox-account" : undefined}>
+            <div className={inline ? "mailbox-identity" : undefined}>
+              {inline && <h3>Connected account</h3>}
+              <p className="text-sm text-slate-400 break-words">
+                {!inline && "Connected as "}<strong className="text-slate-100">{status.username}</strong>
+              </p>
+            </div>
+            {inline && (
+              <>
+                <button className="mailbox-settings-trigger" type="button" aria-haspopup="dialog" aria-controls={`${id}-settings`}
+                  onClick={() => settingsDialog.current?.showModal()}>Mailbox settings</button>
+                <dialog ref={settingsDialog} id={`${id}-settings`} className="guard-alert-dialog mailbox-settings-dialog"
+                  aria-labelledby={`${id}-settings-title`}
+                  onClick={(event) => { if (event.currentTarget === event.target) event.currentTarget.close(); }}>
+                  <div className="guard-dialog-inner">
+                    <header className="guard-dialog-heading mb-4">
+                      <h2 id={`${id}-settings-title`}>Mailbox settings</h2>
+                      <form method="dialog"><button className={secondary}>Close</button></form>
+                    </header>
+                    {settingsFields}
+                    <footer className="mailbox-settings-account">
+                      <p className="text-sm text-slate-400 break-words">
+                        <span className="block text-xs">Connected account</span>
+                        <strong className="text-slate-100">{status.username}</strong>
+                      </p>
+                      {disconnect}
+                    </footer>
+                  </div>
+                </dialog>
+              </>
+            )}
+          </div>
           {!status.password_stored && <Alert tone="warn">Your sign-in is missing. Disconnect under Settings, then sign in again.</Alert>}
           {!model && <p className="text-sm text-slate-400" role="status">{loadingModels ? "Getting the email checker ready…" : "There are no models available to check your email yet."}</p>}
 
-          <section className="guard-task" aria-labelledby={`${id}-auto`}>
-            <h3 id={`${id}-auto`}>Automatic checks</h3>
-            <p className="text-sm text-slate-400" role="status">
-              {monitor.running
-                ? `On · ${monitor.checked ?? 0} new emails checked${monitor.last_check_utc ? ` · Last check at ${new Date(monitor.last_check_utc).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}`
-                : `Check incoming mail ${INTERVALS.find((option) => option.s === interval)?.label} and get an alert when a link looks suspicious.`}
-            </p>
-            {monitor.running
-              ? <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxMonitorStop)}>Turn off automatic checks</button>
-              : <button className={primary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxMonitorStart(model, interval))}>Turn on automatic checks</button>}
-            {monitor.running && <p className="text-xs text-slate-400">You can close this panel while checks run.</p>}
-            {monitor.last_error && <Alert tone="warn">{monitor.last_error}</Alert>}
-          </section>
+          <div className={inline ? "mailbox-checks" : "space-y-4"}>
+            <section className="guard-task" aria-labelledby={`${id}-auto`}>
+              <h3 id={`${id}-auto`}>Automatic checks</h3>
+              <p className="text-sm text-slate-400" role="status">
+                {monitor.running
+                  ? `On · ${monitor.checked ?? 0} new emails checked${monitor.last_check_utc ? ` · Last check at ${new Date(monitor.last_check_utc).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}`
+                  : `${inline ? "Off · " : ""}Check incoming mail ${INTERVALS.find((option) => option.s === interval)?.label} and get an alert when a link looks suspicious.`}
+              </p>
+              <div className="mailbox-check-actions">
+                {monitor.running
+                  ? <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxMonitorStop)}>Turn off automatic checks</button>
+                  : <button className={primary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxMonitorStart(model, interval))}>Turn on automatic checks</button>}
+              </div>
+              <div className="mailbox-check-status space-y-2">
+                {monitor.running && <p className="text-xs text-slate-400">{inline ? "Checks continue while PhishGuard’s backend is running." : "You can close this panel while checks run."}</p>}
+                {monitor.last_error && <Alert tone="warn">{monitor.last_error}</Alert>}
+              </div>
+            </section>
 
-          <section className="guard-task" aria-labelledby={`${id}-scan`}>
-            <h3 id={`${id}-scan`}>Check emails already in your inbox</h3>
-            <p className="text-sm text-slate-400">Look through existing emails for suspicious links.</p>
-            {running
-              ? <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxScanCancel)}>Cancel check</button>
-              : <div className="flex flex-wrap gap-2">
-                  <button className={primary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxScan(model, Number(limit) || undefined))}>Check inbox now</button>
-                  {job && (job.status === "failed" || job.status === "cancelled") && job.last_uid != null && job.configuration_id === model &&
-                    <button className={secondary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxScan(model, undefined, true))}>Resume check</button>}
-                </div>}
-            {job && (
-              <>
-                {running && <progress className="w-full" aria-label="Emails checked" value={job.done} max={Math.max(1, job.total)} />}
-                <p className="text-sm text-slate-400" role="status">
-                  {job.status === "complete" ? "Done" : job.status === "running" ? "Checking" : job.status === "cancelled" ? "Cancelled" : "Check stopped"}
-                  {" · "}{job.done.toLocaleString()} of {job.total.toLocaleString()} emails checked · {job.flagged} suspicious
-                </p>
-                {job.error && <Alert>{job.error}</Alert>}
-              </>
-            )}
-          </section>
+            <section className="guard-task" aria-labelledby={`${id}-scan`}>
+              <h3 id={`${id}-scan`}>Check emails already in your inbox</h3>
+              <p className="text-sm text-slate-400">Look through existing emails for suspicious links.</p>
+              <div className="mailbox-check-actions">
+                {running
+                  ? <button className={secondary} type="button" disabled={pendingAction || job?.cancel_requested} onClick={() => act(api.mailboxScanCancel)}>
+                    {job?.cancel_requested ? "Stopping…" : "Cancel check"}</button>
+                  : <>
+                    <button className={primary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxScan(model, Number(limit) || undefined))}>Check inbox now</button>
+                    {job && (job.status === "failed" || job.status === "cancelled") && job.last_uid != null && job.configuration_id === model &&
+                      <button className={secondary} type="button" disabled={waiting} onClick={() => act(() => api.mailboxScan(model, undefined, true))}>Resume check</button>}
+                  </>}
+              </div>
+              {job && (
+                <div className="mailbox-check-status w-full space-y-2">
+                  {running && <progress className="w-full" aria-label="Emails checked" value={job.done} max={Math.max(1, job.total)} />}
+                  <p className="text-sm text-slate-400" role="status">
+                    {job.status === "complete" ? "Done" : job.status === "running" ? (job.cancel_requested ? "Stopping" : "Checking") : job.status === "cancelled" ? "Cancelled" : "Check stopped"}
+                    {" · "}{job.done.toLocaleString()} of {job.total.toLocaleString()} emails checked · {job.flagged} suspicious
+                  </p>
+                  {job.error && <Alert>{job.error}</Alert>}
+                </div>
+              )}
+            </section>
+          </div>
 
-          <section className="guard-task" aria-labelledby={`${id}-alerts`}>
+          <section className={inline ? "guard-task mailbox-alerts" : "guard-task"} aria-labelledby={`${id}-alerts`}>
             <div className="flex items-center justify-between gap-2">
               <h3 id={`${id}-alerts`}>Suspicious email alerts</h3>
-              {!!alerts.length && <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxAlertsClear)}>Clear</button>}
+              {!!alerts.length && <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxAlertsClear).then((ok) => {
+                if (ok) { setAlertPages(1); onDismissAlert(); }
+              })}>Clear alerts</button>}
             </div>
-            {alerts.length === 0 ? <p className="text-sm text-slate-400">No suspicious links found yet.</p> : (
-              <ul className="guard-alerts">
-                {alerts.map((a) => (
-                  <li key={a.id}>
-                    <button type="button" className="guard-alert-row" onClick={() => onReview(a)}>
-                      <span>
-                        <strong className="block break-words">{a.subject || "Email without a subject"}</strong>
-                        <span className="block text-xs text-slate-400">{a.links_flagged} suspicious {a.links_flagged === 1 ? "link" : "links"} · {new Date(a.created_at_utc).toLocaleString()}</span>
-                      </span>
-                      {reviewed.has(alertKey(a)) ? <span className="text-xs">Review</span> : <span className="guard-new">New</span>}
-                    </button>
-                  </li>
+            {inline && (
+              <div className="mailbox-alert-filters" role="group" aria-label="Filter suspicious email alerts">
+                {ALERT_FILTERS.map((filter) => (
+                  <button key={filter} type="button" aria-pressed={alertFilter === filter} onClick={() => {
+                    if (alertFilter === filter) return;
+                    setAlertFilter(filter);
+                    setAlertPages(1);
+                    onDismissAlert();
+                  }}>
+                    {filter} {alertCounts[filter] != null && <span>{alertCounts[filter]}</span>}
+                  </button>
                 ))}
+              </div>
+            )}
+            {inline && alertFilter === "Review" && (
+              <p className="text-sm text-slate-400">Mark each suspicious link Safe or Phishing to clear its alert from this list.</p>
+            )}
+            {filteredAlerts.length === 0 ? (
+              <p className="text-sm text-slate-400">
+                {alertFilter === "New" ? "No new alerts." : alertFilter === "Reviewed" ? "No reviewed alerts yet."
+                  : alertFilter === "Review" ? (labelsError ?? (labelsLoaded ? "No alerts need review." : "Loading saved labels…"))
+                  : inline && !job && !monitor.running ? "Alerts will appear here after you check your inbox or turn on automatic checks."
+                  : "No suspicious links found yet."}
+              </p>
+            ) : (
+              <ul className="guard-alerts">
+                {shownAlerts.map((a) => {
+                  const key = alertKey(a);
+                  return (
+                    <li key={a.id}>
+                      <button type="button" className="guard-alert-row" data-mailbox-alert={a.id} onClick={() => onReview(a)}
+                        aria-haspopup="dialog">
+                        <span>
+                          <strong className="block break-words">{a.subject || "Email without a subject"}</strong>
+                          <span className="block text-xs text-slate-400">{a.links_flagged} suspicious {a.links_flagged === 1 ? "link" : "links"} · {new Date(a.created_at_utc).toLocaleString()}</span>
+                        </span>
+                        {reviewed.has(key)
+                          ? <span className="text-xs">Review</span> : <span className="guard-new">New · Review</span>}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
+            )}
+            {inline && lastPage > 1 && (
+              <div className="flex flex-wrap gap-4">
+                {shownPages < lastPage && <button ref={showMore} className={secondary} type="button" onClick={() => changeAlertPages(shownPages + 1)}>Show more alerts</button>}
+                {shownPages > 1 && <button ref={showLess} className={secondary} type="button" onClick={() => changeAlertPages(shownPages - 1)}>Show less</button>}
+              </div>
             )}
           </section>
 
-          <details className="inbox-options guard-settings">
-            <summary>Settings</summary>
-            <div className="grid gap-3">
-              <label className="grid gap-1 text-sm">How often to check new mail
-                <select value={interval} onChange={(e) => setIntervalS(Number(e.target.value))} className={field} disabled={monitor.running}>
-                  {INTERVALS.map((x) => <option key={x.s} value={x.s}>{x.label}</option>)}
-                </select>
-              </label>
-              <label className="grid gap-1 text-sm">How many recent emails to check now
-                <input type="number" min={1} value={limit} onChange={(e) => setLimit(e.target.value)} className={field} placeholder="All emails" />
-              </label>
-              <label className="grid gap-1 text-sm">Detection model
-                <select value={model} onChange={(e) => setModelOverride(e.target.value)} className={field}>
-                  {groupModels(models).map((g) => (
-                    <optgroup key={g.label} label={g.label}>
-                      {g.models.map((m) => <option key={m.configuration_id} value={m.configuration_id} disabled={!m.available}>{m.label}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-              {perm === "default" && (
-                <button className={secondary} type="button" onClick={() => Notification.requestPermission().then(setPerm)}>Turn on desktop notifications</button>
-              )}
-              {perm === "granted" && <p className="text-xs text-slate-400">Desktop alerts are on while PhishGuard is open.</p>}
-              <button className={secondary} type="button" disabled={pendingAction} onClick={() => act(api.mailboxForget).then((ok) => {
-                if (ok) setNote("Mailbox disconnected.");
-              })}>Disconnect mailbox</button>
-            </div>
-          </details>
+          {!inline && <details className="inbox-options guard-settings"><summary>Settings</summary>{settingsFields}{disconnect}</details>}
         </>
       )}
     </div>

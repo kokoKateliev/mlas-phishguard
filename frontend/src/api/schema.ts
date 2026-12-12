@@ -795,6 +795,13 @@ export interface components {
             attachments: components["schemas"]["InboxAttachment"][];
             /** Links */
             links: components["schemas"]["InboxLink"][];
+            /**
+             * Reasons
+             * @description Plain-language reasons: the highest-scoring flagged link's model reasons, then email-level warning signs. Warning signs are reported for every email but never change the verdict.
+             */
+            reasons?: components["schemas"]["Reason"][];
+            /** Explanation Note */
+            explanation_note?: string | null;
         };
         /** InboxLink */
         InboxLink: {
@@ -857,6 +864,11 @@ export interface components {
              * @description Raw result at the max-F1 threshold.
              */
             raw_predicted_class?: ("phishing" | "benign") | null;
+            /**
+             * Reasons
+             * @description Why the email policy flagged this link (flagged links only).
+             */
+            reasons?: components["schemas"]["Reason"][];
         };
         /** InboxModelJob */
         InboxModelJob: {
@@ -1361,6 +1373,8 @@ export interface components {
             anchor_mismatches: number;
             /** Flagged Links */
             flagged_links?: components["schemas"]["MailboxFlaggedLink"][];
+            /** Reasons */
+            reasons?: components["schemas"]["Reason"][];
             /** Id */
             id: number;
             /** Created At Utc */
@@ -1468,6 +1482,8 @@ export interface components {
             anchor_mismatches: number;
             /** Flagged Links */
             flagged_links?: components["schemas"]["MailboxFlaggedLink"][];
+            /** Reasons */
+            reasons?: components["schemas"]["Reason"][];
         };
         /** MailboxFlaggedLink */
         MailboxFlaggedLink: {
@@ -1481,6 +1497,8 @@ export interface components {
             anchor_mismatch: boolean;
             /** Destination */
             destination?: string | null;
+            /** Reasons */
+            reasons?: components["schemas"]["Reason"][];
             /** Diagnostics */
             diagnostics?: components["schemas"]["MailboxLinkDiagnostic"][];
         };
@@ -1528,6 +1546,12 @@ export interface components {
              * @default 0
              */
             reconnects: number;
+            /**
+             * Cancel Requested
+             * @description Cancel was pressed; the scan stops after the email it is checking.
+             * @default false
+             */
+            cancel_requested: boolean;
             /**
              * Resumed
              * @default false
@@ -1872,6 +1896,27 @@ export interface components {
             fpr: number;
             /** Tpr */
             tpr: number;
+        };
+        /** Reason */
+        Reason: {
+            /**
+             * Source
+             * @description model: a feature that pushed the link's score up (SHAP); rule: a warning sign that does not change the verdict; label: the user's own label.
+             * @enum {string}
+             */
+            source: "model" | "rule" | "label";
+            /**
+             * Key
+             * @description Feature name (model) or rule key (rule).
+             */
+            key: string;
+            /** Text */
+            text: string;
+            /**
+             * Weight
+             * @description SHAP value towards phishing for model reasons (probability units for forests, log-odds for logistic regression).
+             */
+            weight?: number | null;
         };
         /** SourceInfo */
         SourceInfo: {

@@ -61,7 +61,8 @@ h1, h2, h3 { font-family: var(--serif); }
 .skip-link:focus { transform: none; z-index: 20; }
 .site-header { border-bottom: 1px solid var(--rule); }
 .site-bar { margin: auto; max-width: 72rem; min-height: 4.25rem; padding: 0 clamp(1rem, 3vw, 1.75rem); display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-.wordmark { font: 550 clamp(1.45rem, 4vw, 1.9rem)/1 var(--serif); letter-spacing: -.05em; }
+.wordmark { font: 550 clamp(1.45rem, 4vw, 1.9rem)/1 var(--serif); letter-spacing: -.05em; display: inline-flex; align-items: center; gap: .4rem; }
+.wordmark svg { width: 1.35em; flex: none; }
 .site-nav { display: flex; align-items: center; gap: clamp(.65rem, 3vw, 2rem); font-size: .86rem; }
 .site-nav a, .nav-more summary { padding-block: .55rem; }
 .site-nav a:hover, .site-nav [aria-current], .more-active { text-decoration: underline; text-underline-offset: .35em; }
@@ -79,7 +80,32 @@ h1, h2, h3 { font-family: var(--serif); }
 .scene::before { content: ""; position: absolute; inset: 18% 0; border-block: 1px solid var(--rule); z-index: -1; }
 .scene-guard { position: absolute; width: clamp(5.4rem, 15vw, 10rem); }
 .scene-guard svg { width: 100%; }
-.url-prop { display: flex; align-items: center; justify-self: start; margin-inline-start: clamp(.4rem, 5%, 2.75rem); white-space: nowrap; font: clamp(.86rem, 3.1vw, 2.35rem)/1.4 var(--font-mono); color: var(--ink); animation: erase 9s linear infinite; }
+@property --guard-sweep {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+@property --guard-opacity {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.url-track {
+  position: relative;
+  justify-self: start;
+  margin-inline-start: clamp(.4rem, 5%, 2.75rem);
+  font: clamp(.86rem, 3.1vw, 2.35rem)/1.4 var(--font-mono);
+  /* The complete URL uses 28 mono characters, the bug, and the caret. */
+  width: calc(28ch + 1.12em + 1px);
+  animation: sweep 9s linear infinite;
+}
+.url-prop {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--ink);
+  clip-path: inset(0 clamp(0%, calc(100% - var(--guard-sweep)), 100%) 0 0);
+}
 .typed-head, .typed-tail { display: inline-block; overflow: hidden; width: 0; }
 .typed-head { animation: head-type 9s steps(14, end) infinite; }
 .typed-letter { width: 0; overflow: hidden; animation: letter 9s step-end infinite; }
@@ -87,15 +113,25 @@ h1, h2, h3 { font-family: var(--serif); }
 .typed-bug svg, .mail-threat svg { width: 1em; }
 .typed-tail { animation: tail-type 9s steps(14, end) infinite; }
 .typed-caret { border-inline-start: 1px solid currentColor; height: 1em; margin-inline-start: .12em; animation: caret .7s step-end infinite; }
-.url-scene .scene-guard { right: 0; opacity: 0; animation: sweep 9s linear infinite; }
+.url-scene .scene-guard {
+  top: 50%;
+  left: var(--guard-sweep);
+  /* The blade tip is at x=11 in the 170-wide drawing. */
+  transform: translate(-6.47%, -50%);
+  opacity: var(--guard-opacity);
+}
 .scene-verdict { position: absolute; font: 480 clamp(1.6rem, 5.2vw, 3.65rem)/1 var(--serif); opacity: 0; animation: verdict 9s ease infinite; }
 @keyframes head-type { 0% { width: 0 } 15%, 100% { width: 14ch } }
 @keyframes letter { 0% { width: 0 } 15% { width: 1ch } 26% { width: 0 } }
 @keyframes bug { 0% { width: 0 } 26% { width: 1em } }
 @keyframes tail-type { 0%, 27% { width: 0 } 49%, 100% { width: 14ch } }
 @keyframes caret { 50% { opacity: 0 } }
-@keyframes sweep { 0%, 49% { opacity: 0; right: 0 } 52% { opacity: 1 } 70% { right: calc(100% - clamp(5.4rem, 15vw, 10rem)); opacity: 1 } 76%, 100% { right: 100%; opacity: 0 } }
-@keyframes erase { 0%, 57% { clip-path: inset(0 0 0 0); opacity: 1 } 70%, 97% { clip-path: inset(0 100% 0 0); opacity: 0 } 100% { opacity: 0 } }
+@keyframes sweep {
+  0%, 49% { --guard-sweep: 112%; --guard-opacity: 0; }
+  54% { --guard-sweep: 100%; --guard-opacity: 1; }
+  70% { --guard-sweep: 0%; --guard-opacity: 1; }
+  76%, 100% { --guard-sweep: -16%; --guard-opacity: 0; }
+}
 @keyframes verdict { 0%, 72%, 100% { opacity: 0; transform: translateY(.35em) } 79%, 94% { opacity: 1; transform: translateY(0) } }
 
 .mail-scene .scene-guard { transform: translateX(10%); animation: stand-watch 6s ease-in-out infinite; }
@@ -228,4 +264,78 @@ h1, h2, h3 { font-family: var(--serif); }
 @media (max-width: 35rem) {
   .guard-alert-dialog .scan-diagnostics th,
   .guard-alert-dialog .scan-diagnostics td { padding-inline: .35rem; }
+}
+
+.mailbox-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.mailbox-connect {
+  display: grid;
+  gap: .75rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--rule);
+  border-radius: .4rem;
+  background: #fffefa;
+}
+.mailbox-connect h3, .mailbox-identity h3, .inbox-page-tools > h3 {
+  font: 500 1.65rem/1.1 var(--serif);
+  letter-spacing: -.025em;
+}
+.mailbox-connect form { max-width: 38rem; }
+.mailbox-account { display: grid; gap: .5rem; align-items: start; }
+.mailbox-identity { display: grid; gap: .4rem; min-width: 0; }
+.mailbox-settings-trigger {
+  justify-self: start;
+  padding: .5rem .85rem;
+  border: 1px solid var(--rule);
+  border-radius: .25rem;
+  background: #fffefa;
+  font-size: .85rem;
+  font-weight: 550;
+}
+.mailbox-settings-trigger:hover { background: #f3efe6; }
+.mailbox-settings-dialog { width: min(28rem, calc(100vw - 2rem)); }
+.mailbox-settings-fields > label { min-width: 0; }
+.mailbox-settings-fields :is(input, select) { min-width: 0; }
+.mailbox-settings-account {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  border-top: 1px solid var(--rule);
+  margin-top: 1.25rem;
+  padding-top: .9rem;
+}
+.mailbox-settings-account p { min-width: 0; }
+.mailbox-settings-account button { flex-shrink: 0; }
+.mailbox-checks { display: grid; gap: 1.25rem; }
+.mailbox-checks .guard-task { align-content: start; min-width: 0; }
+.mailbox-check-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mailbox-checks .mailbox-check-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  line-height: 1.2;
+}
+.mailbox-check-status:empty { display: none; }
+.mailbox-alerts { grid-template-columns: minmax(0, 1fr); }
+.mailbox-alert-filters { display: flex; flex-wrap: wrap; gap: .35rem; }
+.mailbox-alert-filters button { padding: .5rem .65rem; border-radius: .25rem; font-size: .85rem; }
+.mailbox-alert-filters button:hover { background: #f3efe6; }
+.mailbox-alert-filters button[aria-pressed="true"] { background: #ece8de; font-weight: 650; }
+.mailbox-alert-filters span { margin-inline-start: .2rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mailbox-alerts .guard-alerts { min-width: 0; max-height: none; overflow: visible; }
+.mailbox-alerts .guard-alert-row { min-height: 3.75rem; }
+.guard-alert-dialog .scan-diagnostics :is(th, td):not(:first-child) { white-space: nowrap; }
+.inbox-page-tools {
+  display: grid;
+  gap: .7rem;
+  border-top: 1px solid var(--rule);
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+}
+@media (min-width: 40rem) {
+  .mailbox-account { grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; }
+  .mailbox-settings-trigger { justify-self: end; }
+  .mailbox-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.5rem; }
+  /* Shared heading, description, action and status rows keep the buttons aligned as copy wraps. */
+  .mailbox-checks > .guard-task { grid-row: span 4; grid-template-rows: subgrid; align-items: start; }
 }
