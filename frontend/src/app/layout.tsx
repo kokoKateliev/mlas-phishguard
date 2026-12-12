@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GuardPanel } from "@/components/GuardPanel";
+import { FloatingGuard } from "@/components/GuardPanel";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="site-footer">PhishGuard · An academic project</footer>
-        <GuardPanel />
+        <FloatingGuard />
       </body>
     </html>
   );

@@ -79,12 +79,12 @@ On macOS or Linux, rerun the backend command without the `PHISHGUARD_ENABLE_MOCK
 
 You can review a saved email without connecting an account. Open **Inbox → Upload email files (.eml)**, choose an exported message, then scan it. Expand **Review links** and select **Inspect** to see a link's address and mark it **Safe** or **Phishing** for future scans.
 
-To connect your mailbox, use a trained model and select the Guard helmet in the bottom-right corner.
+To connect your mailbox, use a trained model and open the Inbox page. The Guard helmet on other pages opens the same controls.
 
 ### Gmail
 
 1. Enable 2-Step Verification and [create a Google app password](https://support.google.com/accounts/answer/185833). Some managed or protected accounts may disable app passwords.
-2. In the Guard panel, choose **Gmail**, enter your email address and the app password, then select **Connect mailbox**.
+2. On the Inbox page, choose **Gmail**, enter your email address and the app password, then select **Connect mailbox**.
 
 ### Outlook
 
@@ -103,9 +103,9 @@ To connect your mailbox, use a trained model and select the Guard helmet in the 
    export PHISHGUARD_OUTLOOK_CLIENT_ID="your-application-client-id"
    ```
 
-5. [Enable IMAP in Outlook.com](https://support.microsoft.com/en-us/outlook/settings-for-imap4-access-to-microsoft-personal-email-accounts) if it is disabled. Open the app at [http://localhost:3000/inbox](http://localhost:3000/inbox). In the Guard panel, choose **Outlook**, enter your email address, and select **Sign in with Outlook**. Choose the same account on Microsoft's sign-in page.
+5. [Enable IMAP in Outlook.com](https://support.microsoft.com/en-us/outlook/settings-for-imap4-access-to-microsoft-personal-email-accounts) if it is disabled. Open the app at [http://localhost:3000/inbox](http://localhost:3000/inbox). On the Inbox page, choose **Outlook**, enter your email address, and select **Sign in with Outlook**. Choose the same account on Microsoft's sign-in page.
 
-For either provider, choose **Check inbox now** for existing messages or **Turn on automatic checks** for incoming mail. Leave the backend running for automatic checks. The helmet badge shows new alerts while the web app is open. Mailbox access is read-only. Sign-in credentials are held in the system credential store when available, or in memory until the backend exits.
+For either provider, choose **Check inbox now** for existing messages or **Turn on automatic checks** for incoming mail. Leave the backend running for automatic checks. New alerts appear on the Inbox page and on the helmet badge elsewhere while the web app is open. Mailbox access is read-only. Sign-in credentials are held in the system credential store when available, or in memory until the backend exits.
 
 ## Troubleshooting
 

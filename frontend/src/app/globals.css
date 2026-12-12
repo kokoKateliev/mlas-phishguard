@@ -264,3 +264,77 @@ h1, h2, h3 { font-family: var(--serif); }
   .guard-alert-dialog .scan-diagnostics th,
   .guard-alert-dialog .scan-diagnostics td { padding-inline: .35rem; }
 }
+
+.mailbox-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.mailbox-connect {
+  display: grid;
+  gap: .75rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--rule);
+  border-radius: .4rem;
+  background: #fffefa;
+}
+.mailbox-connect h3, .mailbox-identity h3, .inbox-page-tools > h3 {
+  font: 500 1.65rem/1.1 var(--serif);
+  letter-spacing: -.025em;
+}
+.mailbox-connect form { max-width: 38rem; }
+.mailbox-account { display: grid; gap: .5rem; align-items: start; }
+.mailbox-identity { display: grid; gap: .4rem; min-width: 0; }
+.mailbox-settings-trigger {
+  justify-self: start;
+  padding: .5rem .85rem;
+  border: 1px solid var(--rule);
+  border-radius: .25rem;
+  background: #fffefa;
+  font-size: .85rem;
+  font-weight: 550;
+}
+.mailbox-settings-trigger:hover { background: #f3efe6; }
+.mailbox-settings-dialog { width: min(28rem, calc(100vw - 2rem)); }
+.mailbox-settings-fields > label { min-width: 0; }
+.mailbox-settings-fields :is(input, select) { min-width: 0; }
+.mailbox-settings-account {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  border-top: 1px solid var(--rule);
+  margin-top: 1.25rem;
+  padding-top: .9rem;
+}
+.mailbox-settings-account p { min-width: 0; }
+.mailbox-settings-account button { flex-shrink: 0; }
+.mailbox-checks { display: grid; gap: 1.25rem; }
+.mailbox-checks .guard-task { align-content: start; min-width: 0; }
+.mailbox-check-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mailbox-checks .mailbox-check-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  line-height: 1.2;
+}
+.mailbox-check-status:empty { display: none; }
+.mailbox-alerts { grid-template-columns: minmax(0, 1fr); }
+.mailbox-alert-filters { display: flex; flex-wrap: wrap; gap: .35rem; }
+.mailbox-alert-filters button { padding: .5rem .65rem; border-radius: .25rem; font-size: .85rem; }
+.mailbox-alert-filters button:hover { background: #f3efe6; }
+.mailbox-alert-filters button[aria-pressed="true"] { background: #ece8de; font-weight: 650; }
+.mailbox-alert-filters span { margin-inline-start: .2rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mailbox-alerts .guard-alerts { min-width: 0; max-height: none; overflow: visible; }
+.mailbox-alerts .guard-alert-row { min-height: 3.75rem; }
+.guard-alert-dialog .scan-diagnostics :is(th, td):not(:first-child) { white-space: nowrap; }
+.inbox-page-tools {
+  display: grid;
+  gap: .7rem;
+  border-top: 1px solid var(--rule);
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+}
+@media (min-width: 40rem) {
+  .mailbox-account { grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; }
+  .mailbox-settings-trigger { justify-self: end; }
+  .mailbox-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.5rem; }
+  /* Shared heading, description, action and status rows keep the buttons aligned as copy wraps. */
+  .mailbox-checks > .guard-task { grid-row: span 4; grid-template-rows: subgrid; align-items: start; }
+}
