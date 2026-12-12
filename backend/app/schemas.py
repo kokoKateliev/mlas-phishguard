@@ -526,6 +526,16 @@ class InboxScanRequest(BaseModel):
     emails: list[InboxEmailIn] = Field(min_length=1, max_length=20)
 
 
+class Reason(BaseModel):
+    source: Literal["model", "rule", "label"] = Field(
+        description="model: a feature that pushed the link's score up (SHAP); rule: a warning sign that does not change the verdict; "
+                    "label: the user's own label.")
+    key: str = Field(description="Feature name (model) or rule key (rule).")
+    text: str
+    weight: float | None = Field(default=None, description="SHAP value towards phishing for model reasons "
+                                                           "(probability units for forests, log-odds for logistic regression).")
+
+
 class InboxLink(BaseModel):
     url: str
     host: str | None = None
@@ -541,6 +551,7 @@ class InboxLink(BaseModel):
     predicted_class: Literal["phishing", "benign"] | None = Field(default=None, description="Email policy result; None when not assessed.")
     raw_score: float | None = Field(default=None, description="Score of the link exactly as written.")
     raw_predicted_class: Literal["phishing", "benign"] | None = Field(default=None, description="Raw result at the max-F1 threshold.")
+    reasons: list[Reason] = Field(default_factory=list, description="Why the email policy flagged this link (flagged links only).")
 
 
 class InboxAttachment(BaseModel):
@@ -567,6 +578,10 @@ class InboxEmailResult(BaseModel):
     anchor_mismatches: int
     attachments: list[InboxAttachment]
     links: list[InboxLink]
+    reasons: list[Reason] = Field(default_factory=list, description=(
+        "Plain-language reasons: the highest-scoring flagged link's model reasons, then email-level warning signs. "
+        "Warning signs are reported for every email but never change the verdict."))
+    explanation_note: str | None = None
 
 
 class InboxScanResponse(BaseModel):
@@ -631,6 +646,7 @@ class MailboxFlaggedLink(BaseModel):
     anchor_text: str | None = None
     anchor_mismatch: bool
     destination: str | None = None
+    reasons: list[Reason] = Field(default_factory=list)
     diagnostics: list[MailboxLinkDiagnostic] = Field(default_factory=list)
 
 
@@ -648,6 +664,7 @@ class MailboxEmail(BaseModel):
     links_not_assessed: int = 0
     anchor_mismatches: int = 0
     flagged_links: list[MailboxFlaggedLink] = Field(default_factory=list)
+    reasons: list[Reason] = Field(default_factory=list)
 
 
 class MailboxJob(BaseModel):

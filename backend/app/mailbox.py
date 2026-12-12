@@ -371,9 +371,10 @@ class Mailbox:
                 "verdict_raw": res.verdict_raw, "links_flagged_raw": res.links_flagged_raw,
                 "links_not_assessed": res.links_not_assessed,
                 "max_score": res.max_score, "links_scored": res.links_scored, "links_flagged": res.links_flagged,
-                "anchor_mismatches": res.anchor_mismatches,
+                "anchor_mismatches": res.anchor_mismatches, "reasons": [r.model_dump() for r in res.reasons],
                 "flagged_links": [{"url": lnk.url, "positive_score": lnk.positive_score, "anchor_text": lnk.anchor_text,
-                                   "anchor_mismatch": lnk.anchor_mismatch, "destination": lnk.destination}
+                                   "anchor_mismatch": lnk.anchor_mismatch, "destination": lnk.destination,
+                                   "reasons": [r.model_dump() for r in lnk.reasons]}
                                   for lnk in res.links if lnk.predicted_class == "phishing"][:10]}
 
     @staticmethod

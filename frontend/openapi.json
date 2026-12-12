@@ -2350,6 +2350,25 @@
             },
             "type": "array",
             "title": "Links"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "description": "Plain-language reasons: the highest-scoring flagged link's model reasons, then email-level warning signs. Warning signs are reported for every email but never change the verdict."
+          },
+          "explanation_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation Note"
           }
         },
         "type": "object",
@@ -2521,6 +2540,14 @@
             ],
             "title": "Raw Predicted Class",
             "description": "Raw result at the max-F1 threshold."
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "description": "Why the email policy flagged this link (flagged links only)."
           }
         },
         "type": "object",
@@ -3872,6 +3899,13 @@
             "type": "array",
             "title": "Flagged Links"
           },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -4110,6 +4144,13 @@
             },
             "type": "array",
             "title": "Flagged Links"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons"
           }
         },
         "type": "object",
@@ -4161,6 +4202,13 @@
               }
             ],
             "title": "Destination"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons"
           },
           "diagnostics": {
             "items": {
@@ -5360,6 +5408,48 @@
           "tpr"
         ],
         "title": "ROCPoint"
+      },
+      "Reason": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "model",
+              "rule",
+              "label"
+            ],
+            "title": "Source",
+            "description": "model: a feature that pushed the link's score up (SHAP); rule: a warning sign that does not change the verdict; label: the user's own label."
+          },
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Feature name (model) or rule key (rule)."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight",
+            "description": "SHAP value towards phishing for model reasons (probability units for forests, log-odds for logistic regression)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "key",
+          "text"
+        ],
+        "title": "Reason"
       },
       "SourceInfo": {
         "properties": {

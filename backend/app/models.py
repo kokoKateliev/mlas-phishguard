@@ -27,9 +27,11 @@ import numpy as np
 
 from backend.app.schemas import ModelInfo, Observation
 from ml.config import REPO_ROOT, sha256_file
+from ml.explain import Contribution, explain
 from ml.features import ALL_FEATURE_NAMES, FEATURE_NAMES, FEATURE_SCHEMA_VERSION, SCHEMA_VERSIONS, extract_all
 from ml.normalize import NORMALIZATIONS, normalize
 from ml.parse import ParsedURL
+from ml.popularity import POP_FEATURE
 from ml.scoring import ArtifactError, load_popularity
 
 log = logging.getLogger("phishguard.models")
@@ -71,6 +73,21 @@ class ServedModel:
             return float(self.estimator.score_urls([normalize(url, self.normalization)])[0]), feats
         x = np.array([[feats[n] for n in self.feature_order]], dtype=np.float64)
         return float(self.estimator.predict_proba(x)[0, self.positive_index]), feats
+
+    def explain(self, url: ParsedURL) -> tuple[list[Contribution], str | None]:
+        """Top SHAP reasons for one link (ml.explain) and a note on what was left out; ([], note) when unexplainable."""
+        if self.mock or self.estimator is None:
+            return [], "Mock models have no explanation."
+        u = normalize(url, self.normalization)
+        if hasattr(self.estimator, "score_urls"):  # blend: explain its Random Forest half
+            from ml.blend import numeric_rows
+
+            names = [*FEATURE_NAMES, POP_FEATURE]
+            row = dict(zip(names, (float(v) for v in numeric_rows([u], self.estimator.ranks)[0]), strict=True))
+            return (explain(self.estimator.forest, names, row, u),
+                    "Reasons cover the blend's Random Forest half; its character n-gram half is not broken down.")
+        row = extract_all(u, self.popularity)
+        return explain(self.estimator, self.feature_order, row, u, self.positive_index), None
 
     def score_many(self, urls: list[ParsedURL]) -> np.ndarray:
         """Batch scoring for the lab (same features and normalization as score)."""
