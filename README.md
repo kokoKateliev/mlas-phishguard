@@ -302,6 +302,23 @@ pytest && ruff check . && cd frontend && npm run lint && npm run typecheck
 The API loads any model in `artifacts/models/` whose `.joblib` matches its manifest SHA-256 and marks others as
 unavailable. After editing `backend/app/schemas.py`, regenerate the OpenAPI schema and TS types with `make openapi`.
 
+### Why an email was flagged
+
+Each flagged email in the Inbox, and each mailbox alert, lists plain-language reasons. They are computed on your PC; nothing
+from the mailbox is sent anywhere.
+
+1. **Model reasons** (`ml/explain.py`). For every flagged link, the three URL features that pushed its score up the most,
+   measured with SHAP on the model that scored the link: exact TreeSHAP for Random Forests and the exact linear SHAP value
+   (coefficient times standardized value) for Logistic Regression. For the blend, only its Random Forest half is broken down.
+   Each feature becomes a sentence that states the fact the model weighed, such as "The domain name contains 2 hyphens".
+   The email shows the reasons of its highest-scoring flagged link.
+2. **Warning signs** (`ml/email_rules.py`). Separate checks on the email: SPF, DKIM or DMARC failures in the receiving
+   server's Authentication-Results header, a flagged link on a different domain from the sender, a lookalike of a
+   well-known brand (paypa1.com, paypal-secure.com), a URL shortener, link text that shows a different site, and pressure
+   wording such as "verify your account". They explain; they never change a verdict or a score.
+
+Reasons need `shap` (in `requirements.txt`). Run `pip install -r requirements.txt` again after pulling this change.
+
 ### Outlook sign-in setup
 
 1. In [Microsoft Entra app registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade), create a registration for PhishGuard. Choose **Accounts in any organizational directory and personal Microsoft accounts** if you want to support both work and personal Outlook accounts.

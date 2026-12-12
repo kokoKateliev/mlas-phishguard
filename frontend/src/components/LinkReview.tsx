@@ -1,4 +1,5 @@
 import { LabelButtons } from "@/components/Labels";
+import { type Reason, Reasons } from "@/components/Reasons";
 
 type ReviewableLink = {
   url: string;
@@ -8,7 +9,9 @@ type ReviewableLink = {
   positive_score?: number | null;
   policy_note?: string | null;
   destination?: string | null;
+  reasons?: Reason[] | null;
 };
+
 
 function hostOf(url: string) {
   try {
@@ -18,8 +21,10 @@ function hostOf(url: string) {
   }
 }
 
-export function LinkReview({ link, verdict, flagged = false, canLabel = true }: {
+export function LinkReview({ link, verdict, flagged = false, canLabel = true, warnings, note }: {
   link: ReviewableLink;
+  warnings?: Reason[];
+  note?: string | null;
   verdict: string;
   flagged?: boolean;
   canLabel?: boolean;
@@ -39,6 +44,7 @@ export function LinkReview({ link, verdict, flagged = false, canLabel = true }: 
           {link.positive_score != null && <div><dt>Phishing score</dt><dd>{link.positive_score.toFixed(3)}</dd></div>}
         </dl>
         {link.policy_note && <p className="mb-3 text-sm text-slate-400">{link.policy_note}</p>}
+        {flagged && <div className="mb-3"><Reasons reasons={link.reasons} warnings={warnings} note={note} /></div>}
         {canLabel && <LabelButtons url={link.url} />}
       </details>
     </li>

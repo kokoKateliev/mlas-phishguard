@@ -61,7 +61,8 @@ h1, h2, h3 { font-family: var(--serif); }
 .skip-link:focus { transform: none; z-index: 20; }
 .site-header { border-bottom: 1px solid var(--rule); }
 .site-bar { margin: auto; max-width: 72rem; min-height: 4.25rem; padding: 0 clamp(1rem, 3vw, 1.75rem); display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-.wordmark { font: 550 clamp(1.45rem, 4vw, 1.9rem)/1 var(--serif); letter-spacing: -.05em; }
+.wordmark { font: 550 clamp(1.45rem, 4vw, 1.9rem)/1 var(--serif); letter-spacing: -.05em; display: inline-flex; align-items: center; gap: .4rem; }
+.wordmark svg { width: 1.35em; flex: none; }
 .site-nav { display: flex; align-items: center; gap: clamp(.65rem, 3vw, 2rem); font-size: .86rem; }
 .site-nav a, .nav-more summary { padding-block: .55rem; }
 .site-nav a:hover, .site-nav [aria-current], .more-active { text-decoration: underline; text-underline-offset: .35em; }
