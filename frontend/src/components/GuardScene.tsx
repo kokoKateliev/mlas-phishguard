@@ -44,14 +44,16 @@ export function GuardScene({ inbox = false }: { inbox?: boolean }) {
           </>
         ) : (
           <>
-            <div className="url-prop">
-              <span className="typed-head">https://exampl</span>
-              <span className="typed-letter">e</span>
-              <span className="typed-bug"><Bug /></span>
-              <span className="typed-tail">.invalid/login</span>
-              <span className="typed-caret" />
+            <div className="url-track">
+              <div className="url-prop">
+                <span className="typed-head">https://exampl</span>
+                <span className="typed-letter">e</span>
+                <span className="typed-bug"><Bug /></span>
+                <span className="typed-tail">.invalid/login</span>
+                <span className="typed-caret" />
+              </div>
+              <span className="scene-guard"><Knight /></span>
             </div>
-            <span className="scene-guard"><Knight /></span>
             <span className="scene-verdict">You’re protected with PhishGuard.</span>
           </>
         )}

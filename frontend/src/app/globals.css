@@ -79,7 +79,32 @@ h1, h2, h3 { font-family: var(--serif); }
 .scene::before { content: ""; position: absolute; inset: 18% 0; border-block: 1px solid var(--rule); z-index: -1; }
 .scene-guard { position: absolute; width: clamp(5.4rem, 15vw, 10rem); }
 .scene-guard svg { width: 100%; }
-.url-prop { display: flex; align-items: center; justify-self: start; margin-inline-start: clamp(.4rem, 5%, 2.75rem); white-space: nowrap; font: clamp(.86rem, 3.1vw, 2.35rem)/1.4 var(--font-mono); color: var(--ink); animation: erase 9s linear infinite; }
+@property --guard-sweep {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+@property --guard-opacity {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.url-track {
+  position: relative;
+  justify-self: start;
+  margin-inline-start: clamp(.4rem, 5%, 2.75rem);
+  font: clamp(.86rem, 3.1vw, 2.35rem)/1.4 var(--font-mono);
+  /* The complete URL uses 28 mono characters, the bug, and the caret. */
+  width: calc(28ch + 1.12em + 1px);
+  animation: sweep 9s linear infinite;
+}
+.url-prop {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--ink);
+  clip-path: inset(0 clamp(0%, calc(100% - var(--guard-sweep)), 100%) 0 0);
+}
 .typed-head, .typed-tail { display: inline-block; overflow: hidden; width: 0; }
 .typed-head { animation: head-type 9s steps(14, end) infinite; }
 .typed-letter { width: 0; overflow: hidden; animation: letter 9s step-end infinite; }
@@ -87,15 +112,25 @@ h1, h2, h3 { font-family: var(--serif); }
 .typed-bug svg, .mail-threat svg { width: 1em; }
 .typed-tail { animation: tail-type 9s steps(14, end) infinite; }
 .typed-caret { border-inline-start: 1px solid currentColor; height: 1em; margin-inline-start: .12em; animation: caret .7s step-end infinite; }
-.url-scene .scene-guard { right: 0; opacity: 0; animation: sweep 9s linear infinite; }
+.url-scene .scene-guard {
+  top: 50%;
+  left: var(--guard-sweep);
+  /* The blade tip is at x=11 in the 170-wide drawing. */
+  transform: translate(-6.47%, -50%);
+  opacity: var(--guard-opacity);
+}
 .scene-verdict { position: absolute; font: 480 clamp(1.6rem, 5.2vw, 3.65rem)/1 var(--serif); opacity: 0; animation: verdict 9s ease infinite; }
 @keyframes head-type { 0% { width: 0 } 15%, 100% { width: 14ch } }
 @keyframes letter { 0% { width: 0 } 15% { width: 1ch } 26% { width: 0 } }
 @keyframes bug { 0% { width: 0 } 26% { width: 1em } }
 @keyframes tail-type { 0%, 27% { width: 0 } 49%, 100% { width: 14ch } }
 @keyframes caret { 50% { opacity: 0 } }
-@keyframes sweep { 0%, 49% { opacity: 0; right: 0 } 52% { opacity: 1 } 70% { right: calc(100% - clamp(5.4rem, 15vw, 10rem)); opacity: 1 } 76%, 100% { right: 100%; opacity: 0 } }
-@keyframes erase { 0%, 57% { clip-path: inset(0 0 0 0); opacity: 1 } 70%, 97% { clip-path: inset(0 100% 0 0); opacity: 0 } 100% { opacity: 0 } }
+@keyframes sweep {
+  0%, 49% { --guard-sweep: 112%; --guard-opacity: 0; }
+  54% { --guard-sweep: 100%; --guard-opacity: 1; }
+  70% { --guard-sweep: 0%; --guard-opacity: 1; }
+  76%, 100% { --guard-sweep: -16%; --guard-opacity: 0; }
+}
 @keyframes verdict { 0%, 72%, 100% { opacity: 0; transform: translateY(.35em) } 79%, 94% { opacity: 1; transform: translateY(0) } }
 
 .mail-scene .scene-guard { transform: translateX(10%); animation: stand-watch 6s ease-in-out infinite; }
