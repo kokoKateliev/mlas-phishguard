@@ -21,13 +21,17 @@ OpenPhish allows academic use but **not redistribution**, so leave it out of the
 | Hacker News (Algolia API) | Links people submitted and upvoted | https://hn.algolia.com/api | Legitimate links for testing and training | `hn/stories.txt`, `hn_train/urls.txt` |
 | JPCERT/CC phishing URL list | Confirmed phishing URLs, one CSV per month (mostly Japanese brands) | https://github.com/JPCERTCC/phishurl-list | Blend training (2025-01 to 2026-06); held-out test (2026-07 to 09) | `data/extra/jpcert.txt`, `data/scratch/bench/jpcert_dated.csv` |
 | PhreshPhish | Phishing and legitimate URLs with pages, Jul 2024 – Sep 2025 (CC-BY-4.0) | https://huggingface.co/datasets/phreshphish/phreshphish | Blend v3 training (url and label columns only) | `data/extra/phreshphish_{phish,legit}.txt` |
+| PhiUSIIL Phishing URL Dataset (UCI, id 967) | Legitimate URLs (only label 1 is used; all are bare home pages) | https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset ([file](https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip)) | Trusted-data experiment (Koko) | `data/raw/phiusiil/` |
+| Common Crawl URL index (CDX API) | URLs captured on Tranco top domains (index only, no pages) | https://index.commoncrawl.org ([crawls](https://index.commoncrawl.org/collinfo.json)) | Trusted-data experiment (Koko), crawl `CC-MAIN-2026-47` | `data/raw/commoncrawl/urls.csv` |
+| PhishTank, entries after 9 Dec | Phishing URLs not in the frozen snapshot | http://data.phishtank.com/data/online-valid.csv | Held-out test for the blend | `data/scratch/bench/phishtank_new.txt` |
 | TweetFeed / Phishunt | Community phishing IOCs (CC0) | https://github.com/0xDanielLopez/TweetFeed, https://phishunt.io/feed.txt | Tested, not used (no gain) | `data/scratch/external2/` |
 | GDELT 2.0 events | News article links | http://data.gdeltproject.org/gdeltv2/masterfilelist.txt | Tested as legitimate training data, not used (no gain) | `data/scratch/external2/gdelt/` |
 | Wikipedia external links (API) | Links cited on random articles in en, de, fr, es, pt, ja, nl | https://en.wikipedia.org/w/api.php (same path on each language's site) | Held-out legitimate test; setting the blend's served threshold | `wikipedia/urls.txt`, `data/scratch/bench/wiki_*.txt`, `data/extra/wikipedia_links.txt` |
 
 ## Notes
 
-- `python -m ml.fetch_extra` downloads the files `ml.train_blend` needs into `data/extra/`: Phishing.Database, Tranco, Hacker News, JPCERT (2025 onwards) and Wikipedia external links.
+- `python -m ml.fetch_extra` downloads the files `ml.train_blend` needs into `data/extra/`: Phishing.Database, Tranco, Hacker News, JPCERT (2025 onwards), PhreshPhish (needs `pip install pyarrow fsspec aiohttp`) and Wikipedia external links.
+- `python -m ml.acquire fetch tranco|phiusiil|commoncrawl` downloads the trusted-data sources (`configs/experiment-trusted.json`); all source URLs are also in `configs/sources.json`.
 - PhishTank entries added after the 9 December snapshot (`data/scratch/bench/phishtank_new.txt`) were used only as a held-out test.
 - Phishing.Database's links file has not changed since 22 December 2025, so it adds no recent phishing.
 
