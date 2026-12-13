@@ -92,3 +92,13 @@ def test_blend_v3_logit_average_and_tenant_popularity():
     assert v2.combine == "mean" and "tld_vs_tranco" not in v2.extra_names
     del v2.combine, v2.private_popularity  # as unpickled from a version-2 file
     assert v2.score_urls(urls[:2]).shape == (2,)
+
+
+def test_tranco_csv_and_fingerprint(tmp_path):
+    from ml.train_blend import fingerprint, load_ranks
+
+    f = tmp_path / "tranco.csv"
+    f.write_bytes(b"1,google.com\n2,example.org\n")
+    assert load_ranks(f) == {"google.com": 1, "example.org": 2}
+    s = np.array([0.1234567, 0.5])
+    assert fingerprint(s) == fingerprint(s + 1e-9) != fingerprint(s + 1e-3)

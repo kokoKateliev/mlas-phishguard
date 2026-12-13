@@ -1,0 +1,17 @@
+{
+  "source": "phishtank",
+  "name": "PhishTank verified online feed",
+  "provider_url": "http://data.phishtank.com/data/online-valid.csv",
+  "file": "data/raw/phishtank-2026-12-09/verified_online.csv",
+  "file_name": "verified_online.csv",
+  "sha256": "a1d17c8152a06a04aca186f2ccf2101117ed2fafc3ae0373b53b1672e01ac673",
+  "bytes": 8116750,
+  "lines": 42163,
+  "retrieved_at_utc": "2026-12-09T00:00:00Z",
+  "retrieved_at_note": "given on the command line",
+  "snapshot_recorded_at_utc": "2026-12-09T18:23:41Z",
+  "acquisition_method": "manual download",
+  "terms": "See https://phishtank.org/developer_info.php and record the terms in force at download time.",
+  "redistribution": "Do not commit raw rows; ship the acquisition script.",
+  "role": "verified phishing positives for the grouped benchmark"
+}

@@ -6,7 +6,7 @@ DEV := configs/dev_fixtures.json
 api-mock:         ## start API with mock models only (no trained artifacts needed)
 	PHISHGUARD_ENABLE_MOCK=1 $(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
-.PHONY: figures train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses trusted-fetch trusted api web openapi test lint dev-pipeline fixtures
+.PHONY: figures train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses trusted-fetch trusted blend-fetch blend api web openapi test lint dev-pipeline fixtures
 
 setup:            ## install Python and Node dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -62,6 +62,18 @@ trusted:           ## trusted-data experiment: prepare, inherited split, train l
 	$(PY) -m ml.split --config $(TRUSTED)
 	$(PY) -m ml.train --config $(TRUSTED) --feature-set full full_pop full_platform_pop host_only_pop
 	$(PY) -m ml.trusted_eval --config $(TRUSTED)
+
+BLEND := configs/experiment-blend.json
+
+blend-fetch:       ## download the blend's pinned extra lists into data/extra (needs requirements-blend.txt; ~30 min)
+	$(PY) -m ml.fetch_extra
+
+blend:             ## blend v3: dataset from the 9 Dec PhishTank snapshot, then train into artifacts/models/blend (~30 min)
+	$(PY) -m ml.acquire --config $(BLEND) verify
+	$(PY) -m ml.prepare --config $(BLEND)
+	$(PY) -m ml.split --config $(BLEND)
+	$(PY) -m ml.fetch_extra --check
+	$(PY) -m ml.train_blend --config $(BLEND) --out artifacts/models/blend
 
 api:              ## start FastAPI on http://127.0.0.1:8000
 	$(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000

@@ -1,0 +1,11 @@
+{
+  "sha256": {
+    "phishing_database.txt": "be4a179b3ac92b7135595b459c2c9867fe681c12209489dd99517db8407a67c6",
+    "tranco.csv": "ede32a42307ae3b8973cdf1799b066fc1ecc69bfeeb95bc8959e7f76e00497e0",
+    "hackernews.txt": "3b156031334497bcdd09af6a0e2c98ea6c4308844bf2f0b18e3ed774e105daa9",
+    "jpcert.txt": "e48bf1746cb691fcb6227aa1d7de7b218b6af4bb56d0566f5ae64ec8d19b27bf",
+    "phreshphish_phish.txt": "ac7f2899f11f845b0bc077743c9655bb84399785923c3bb3be2febb363f27f54",
+    "phreshphish_legit.txt": "402475c4f751e9dba152dd42e2733eeb8dd06e752d3a980dc96de0ee67653808",
+    "wikipedia_links.txt": "ca9f66c084fdb914249a450e85ab54b227543807d2e45b4920009249704c57e6"
+  }
+}

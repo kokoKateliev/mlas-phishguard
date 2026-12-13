@@ -1,0 +1,4 @@
+# Extra packages for downloading PhreshPhish in python -m ml.fetch_extra (blend model only)
+pyarrow==26.0.1
+fsspec==2026.9.0
+aiohttp==3.14.5

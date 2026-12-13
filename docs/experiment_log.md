@@ -195,3 +195,10 @@ Scored all 10 pre-registered configs once. Full tables are in `artifacts/results
 - **Every course method** (aas slides and notebooks, course settings): 22 single models, 6 combining rules on 7 member sets, cascades, 5 threshold rules. None beats W12; full table in README step 7.
 - **Data:** PhreshPhish (CC-BY-4.0) +8.2 points; GDELT no gain; December TweetFeed/Phishunt feeds +0.5 and dropped (same weeks as the test feeds).
 - **Blend v3 = W12 + PhreshPhish.** Final half, scored once: recall at 1% FP 82.5% (V5 75.0%, V1 63.9%), at 0.5% 77.5%. Project test at the served threshold: precision 0.976, recall 0.676, F1 0.799 (v2: 0.979 / 0.496 / 0.658); at 0.95% FPR recall 79.9% (v2 82.3%).
+
+## 2026-12-13 · Reproducible blend build
+
+- **Pinned inputs:** `ml.fetch_extra` downloads fixed versions (Phishing.Database `bd042bb`, Tranco `GQ5JK`, JPCERT `e19b194`, PhreshPhish revision `eca603e`, Hacker News before 2026-12-10, Wikipedia from seeded page IDs) and checks them against `configs/extra_data.json`. Base dataset: `configs/experiment-blend.json` with the 9 Dec PhishTank snapshot in `data/raw/phishtank-2026-12-09/` (`ds-6ccd706250e1`, `split-b1ad49843d6a`). `make blend-fetch`, `make blend`.
+- **Check:** clean rebuild, downloads twice (7/7 files identical), training twice (fingerprints `f9532e555e19a97f` validation, `75b2d6f9a86253d9` test, identical).
+- **Pinned v3 on the project test:** PR-AUC 0.938; served threshold 0.666: precision 0.974, recall 0.674, F1 0.797, FPR 0.16%. Max validation F1 threshold: F1 0.848.
+- **Not reproducible from links:** the 9 Dec PhishTank file (shared privately, sha256 `a1d17c8152a0…`) and Kaggle (login download).

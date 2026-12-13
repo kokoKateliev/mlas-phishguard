@@ -57,9 +57,19 @@ def _lines(path: Path) -> list[str]:
 
 
 def load_ranks(path: Path) -> dict[str, int]:
-    with zipfile.ZipFile(path) as z, z.open("top-1m.csv") as f:
-        rows = (line.strip().split(",") for line in io.TextIOWrapper(f, "utf-8"))
-        return {domain: int(rank) for rank, domain in rows}
+    """rank,domain lines: data/extra/tranco.csv (fixed list), or the zip Tranco serves as top-1m.csv.zip."""
+    if path.suffix == ".zip":
+        with zipfile.ZipFile(path) as z, z.open("top-1m.csv") as f:
+            lines = list(io.TextIOWrapper(f, "utf-8"))
+    else:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    rows = (line.strip().split(",") for line in lines if line.strip())
+    return {domain: int(rank) for rank, domain in rows}
+
+
+def fingerprint(scores: np.ndarray) -> str:
+    """Short hash of scores rounded to 6 decimals: two rebuilds that print the same value made the same model."""
+    return hashlib.sha256(np.round(np.asarray(scores, dtype=np.float64), 6).tobytes()).hexdigest()[:16]
 
 
 def extra_rows(urls: list[str], label: int, per_site: int, limit: int, excluded: set[str], known: set[str],
@@ -149,7 +159,8 @@ def main(argv: list[str] | None = None) -> int:
                     metavar=("PHISH", "LEGIT"), help="skipped if the files are missing")
     ap.add_argument("--calibration", default="data/extra/wikipedia_links.txt",
                     help="legitimate links for the served threshold; skipped if the file is missing")
-    ap.add_argument("--tranco", default="data/extra/tranco.zip")
+    ap.add_argument("--tranco", default="data/extra/tranco.csv")
+    ap.add_argument("--out", default=None, help="model folder (default <artifacts_dir>/models/blend)")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     ds = resolve_dataset_id(cfg, None)
@@ -193,15 +204,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"served threshold {calibration['threshold']:.3f} from {len(cal)} Wikipedia links", flush=True)
     split_manifest = repo_path(cfg["paths"]["artifacts_dir"]) / "splits" / f"{sid}.json"
     fpr_target = json.loads(split_manifest.read_text())["fpr_target"]["effective"]
-    out = repo_path(cfg["paths"]["artifacts_dir"]) / "models" / "blend"
+    out = repo_path(args.out) if args.out else repo_path(cfg["paths"]["artifacts_dir"]) / "models" / "blend"
     manifest = save(model, out, y_val, s_val, fpr_target, {
         "dataset_id": ds, "split_id": sid,
         "training": {"rows": len(train), "extra_legit": len(legit), "extra_phishing": len(phish),
                      "extra_phishing_jpcert": len(jp), "extra_phreshphish": len(pp)},
-        "blend_version": 3, "test_partition_used": False}, calibration)
+        "blend_version": 3, "score_fingerprint_validation": fingerprint(s_val),
+        "test_partition_used": False}, calibration)
 
     s_test = model.score_urls([u for u, _, _ in test_rows])
     y_test = np.array([y for _, y, _ in test_rows])
+    print(f"score fingerprint (validation) {fingerprint(s_val)}, (test) {fingerprint(s_test)}", flush=True)
     for name, t in (("normal", manifest["threshold"]), ("strict", manifest["operating_points"]["val_fpr_target"]["threshold"])):
         m = binary_metrics(y_test, (s_test >= t).astype(int), s_test)
         print(f"{name} threshold {t:.3f}: test recall {m['recall']['value']} FPR {m['fpr']['value']}", flush=True)

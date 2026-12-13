@@ -506,6 +506,19 @@ same rebuilt split as steps 3 and 5). PR-AUC 0.929 (v2 0.927), ROC-AUC 0.988 (v2
 At matched FPR against v2: 0.10% → recall 50.0% → 63.7%; 0.5% → 72.6% → 75.1%; 0.95% → 82.3% → 79.9% (v3 is 2.4 points
 worse at the loosest point on this Kaggle-based test). At the served threshold F1 rises from 0.658 to 0.799.
 
+**Pinned rebuild (13 Dec).** Step 9 pinned every download so the model can be rebuilt exactly (see "Reproducing the blend
+model"). The pinned files differ a little from the 12 Dec downloads (fixed commits and Hugging Face revision, a fixed
+Tranco list, Hacker News cut at 10 Dec, Wikipedia drawn from seeded page IDs), so the committed v3 model scores slightly
+differently. Project test set: PR-AUC 0.938, ROC-AUC 0.991; recall 63.2 / 76.5 / 81.5% at 0.10 / 0.5 / 0.95% FPR.
+
+| Threshold | Precision | Recall | F1 | FPR | TP / FP / FN / TN |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| max validation F1 (0.416) | 0.900 | 0.802 | 0.848 | 0.79% | 3714 / 412 / 919 / 51423 |
+| 1% validation FPR (0.549) | 0.950 | 0.729 | 0.825 | 0.34% | 3376 / 178 / 1257 / 51657 |
+| **served: 1% of Wikipedia links (0.666)** | 0.974 | **0.674** | **0.797** | 0.16% | 3122 / 82 / 1511 / 51753 |
+
+The benchmark rows above (dev and final halves) were measured on the 12 Dec build and were not rerun.
+
 **In the code (blend version 3):** log-odds average of the two halves; Tranco popularity looked up on the PSL-private
 site (tenants on shared hosting are unranked); TLD prior `tld_vs_tranco` (out-of-fold for training rows); PhreshPhish
 in `ml.fetch_extra` (needs `pyarrow fsspec aiohttp`) and `ml.train_blend`. Version 1 and 2 model files still load.
@@ -514,6 +527,15 @@ in `ml.fetch_extra` (needs `pyarrow fsspec aiohttp`) and `ml.train_blend`. Versi
 names (`china-drilling.com/`) that no URL-text model can catch; legitimate Japanese university and city sites are the
 largest false-alarm group; the benchmark's legitimate side is only Wikipedia citations, not email links; JPCERT is mostly
 Japanese brands, so part of the gain is regional.
+
+### Step 9 · Reproducible blend build (13 Dec)
+
+Goal: a teammate gets the same model from the repo plus download links. `ml.fetch_extra` now pins every source (commit,
+list ID, dataset revision, end date or seed) and checks the files against SHA-256 hashes in `configs/extra_data.json`;
+files are written with `\n` line ends so the hashes match on every OS. The base dataset gets its own config
+(`configs/experiment-blend.json`) and snapshot records in `artifacts/blend/`, so the frozen M3 artifacts are untouched.
+Training prints a score fingerprint (SHA-256 of the scores rounded to 6 decimals). Check: a clean rebuild downloaded
+everything twice (all 7 files identical) and trained twice (same fingerprints `f9532e555e19a97f` / `75b2d6f9a86253d9`).
 
 ## Installation
 
@@ -566,6 +588,45 @@ pytest && ruff check . && cd frontend && npm run lint && npm run typecheck
 
 The API loads any model in `artifacts/models/` whose `.joblib` matches its manifest SHA-256 and marks others as
 unavailable. After editing `backend/app/schemas.py`, regenerate the OpenAPI schema and TS types with `make openapi`.
+
+### Reproducing the blend model (v3)
+
+The blend (the app's default model) is trained on the project split plus public lists. Every list is pinned, so the
+same inputs give the same model. You need about 300 MB of disk and one hour.
+
+1. **Install** the normal requirements plus the PhreshPhish download packages:
+   `pip install -r requirements.txt -r requirements-blend.txt`.
+2. **Base data (manual).** Put Kaggle's `urldata.csv` in `data/raw/kaggle/` (sha256 `e40f2383…`). The blend uses the
+   PhishTank feed of **9 December 2026**, which PhishTank no longer serves: get `verified_online.csv` from a team member
+   (not through git; PhishTank's terms forbid redistribution) and put it in `data/raw/phishtank-2026-12-09/`
+   (sha256 `a1d17c8152a0…`, 42,163 lines). The frozen M3 results keep using `data/raw/phishtank/` (4 December).
+3. **Download the public lists** (about 30 minutes, ~130 MB into `data/extra/`):
+   ```bash
+   python -m ml.fetch_extra           # make blend-fetch; ends by comparing every file with configs/extra_data.json
+   ```
+   Sources, all fixed: Phishing.Database at commit `bd042bb`, Tranco list `GQ5JK`, JPCERT/CC at commit `e19b194`
+   (2025-01 to 2026-09), PhreshPhish at Hugging Face revision `eca603e`, Hacker News stories before 10 Dec 2026, and
+   Wikipedia external links from seeded page IDs. Links and licences are in `dataset_links.md`. Hacker News and Wikipedia
+   are live APIs: if points or articles changed since 13 Dec, the check prints `DIFFERENT` for those files and the
+   served threshold moves slightly; everything else must print `same`.
+4. **Build and train** (about 30 minutes):
+   ```bash
+   make blend
+   # without make:
+   python -m ml.acquire --config configs/experiment-blend.json verify
+   python -m ml.prepare --config configs/experiment-blend.json   # -> ds-6ccd706250e1
+   python -m ml.split --config configs/experiment-blend.json     # -> split-b1ad49843d6a
+   python -m ml.fetch_extra --check
+   python -m ml.train_blend --config configs/experiment-blend.json --out artifacts/models/blend
+   ```
+5. **Check** the last lines it prints. A matching build gives:
+   ```
+   served threshold 0.666 from 3967 Wikipedia links
+   score fingerprint (validation) f9532e555e19a97f, (test) 75b2d6f9a86253d9
+   normal threshold 0.666: test recall 0.673861 FPR 0.001582
+   ```
+   The model's `model_sha256` can differ from the committed manifest (pickles are not byte-stable across machines); the
+   fingerprints are the check. Different scikit-learn or NumPy versions than `requirements.lock` can change them.
 
 ### Why an email was flagged
 
