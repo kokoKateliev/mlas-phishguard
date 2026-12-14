@@ -64,7 +64,7 @@ The [API health page](http://localhost:8000/api/v1/health) confirms that the bac
 
 A fresh clone includes model manifests and saved evaluation data. Model binaries are generated locally. If you already have trusted model artifacts, place each binary and its matching manifest together under `artifacts/models/<configuration-id>/`. Include any companion files listed in the manifest. The backend checks the hashes before serving models.
 
-To train models from data, follow the [dataset and training steps in the README](README.md#usage-and-reproducing-the-results). Train the full feature configurations for the Scanner and the host-only configurations if you want the Inbox's host-only fallback. The README also covers generating Analytics and Offline Lab results.
+To train models from data, follow the [dataset and training steps in the README](README.md#usage-and-reproducing-the-results). Train the full feature configurations for the Scanner and the host-only configurations if you want the Inbox's host-only fallback. The README also covers generating the evaluation and Offline Lab results.
 
 Stop the backend and restart without the demo flag after installing or training models. On Windows, clear the flag in the same terminal first:
 

@@ -64,11 +64,8 @@ h1, h2, h3 { font-family: var(--serif); }
 .wordmark { font: 550 clamp(1.45rem, 4vw, 1.9rem)/1 var(--serif); letter-spacing: -.05em; display: inline-flex; align-items: center; gap: .4rem; }
 .wordmark svg { width: 1.35em; flex: none; }
 .site-nav { display: flex; align-items: center; gap: clamp(.65rem, 3vw, 2rem); font-size: .86rem; }
-.site-nav a, .nav-more summary { padding-block: .55rem; }
-.site-nav a:hover, .site-nav [aria-current], .more-active { text-decoration: underline; text-underline-offset: .35em; }
-.nav-more { position: relative; }
-.nav-more > div { background: var(--paper); border: 1px solid var(--rule); position: absolute; z-index: 5; top: 100%; right: 0; width: max-content; padding: .3rem .9rem; }
-.nav-more a { display: block; }
+.site-nav a { padding-block: .55rem; }
+.site-nav a:hover, .site-nav [aria-current] { text-decoration: underline; text-underline-offset: .35em; }
 .site-footer { text-align: center; padding: 1.4rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .82rem; }
 
 .guard-hero { position: relative; min-height: calc(100svh - 4.25rem); display: grid; align-content: center; justify-items: center; gap: clamp(1rem, 4vh, 3rem); overflow: clip; text-align: center; padding: 3rem 0 2.25rem; border-bottom: 1px solid var(--rule); }
