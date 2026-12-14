@@ -11,6 +11,7 @@ export function Nav() {
     <nav className="site-nav" aria-label="Main">
       {link("/", "Scanner")}
       {link("/inbox", "Inbox")}
+      {link("/extension", "Extension")}
     </nav>
   );
 }
