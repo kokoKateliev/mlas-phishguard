@@ -45,6 +45,7 @@ from backend.app.schemas import (
     MailboxJob,
     MailboxMonitor,
     MailboxMonitorRequest,
+    MailboxRecentList,
     MailboxScanRequest,
     MailboxStatus,
     ModelList,
@@ -305,6 +306,14 @@ def mailbox_alerts(after_id: int = Query(default=0, ge=0)) -> MailboxAlertList:
 def mailbox_alerts_clear() -> MailboxAlertList:
     mailbox.clear_alerts()
     return MailboxAlertList(alerts=[])
+
+
+@app.get("/api/v1/mailbox/recent", response_model=MailboxRecentList)
+def mailbox_recent(after_seq: int = Query(default=0, ge=0)) -> MailboxRecentList:
+    """Every email the monitor scored since after_seq, flagged or not (kept in memory, last 100).
+
+    Used by the browser extension to notify about new mail; flagged mail also becomes an alert."""
+    return MailboxRecentList.model_validate(mailbox.recent(after_seq))
 
 
 @app.get("/api/v1/mailbox/alerts/{alert_id}", response_model=MailboxAlert, responses={404: {"model": ErrorResponse}})

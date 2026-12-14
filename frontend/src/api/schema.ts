@@ -304,6 +304,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mailbox/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mailbox Recent
+         * @description Every email the monitor scored since after_seq, flagged or not (kept in memory, last 100).
+         *
+         *     Used by the browser extension to notify about new mail; flagged mail also becomes an alert.
+         */
+        get: operations["mailbox_recent_api_v1_mailbox_recent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mailbox/alerts/{alert_id}": {
         parameters: {
             query?: never;
@@ -1606,6 +1628,53 @@ export interface components {
              */
             interval_seconds: number;
         };
+        /** MailboxRecentEmail */
+        MailboxRecentEmail: {
+            /**
+             * Seq
+             * @description Increases by one for every email the monitor scores; starts over when the API restarts.
+             */
+            seq: number;
+            /**
+             * Received At Utc
+             * @description When the monitor scored the email.
+             */
+            received_at_utc: string;
+            /** Uid */
+            uid: number;
+            /** Subject */
+            subject?: string | null;
+            /** Sender */
+            sender?: string | null;
+            /** Date */
+            date?: string | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "flagged" | "not_flagged" | "no_links" | "unreadable";
+            /** Max Score */
+            max_score?: number | null;
+            /**
+             * Links Flagged
+             * @default 0
+             */
+            links_flagged: number;
+            /** Configuration Id */
+            configuration_id: string;
+        };
+        /** MailboxRecentList */
+        MailboxRecentList: {
+            /**
+             * Instance
+             * @description Identifies this run of the API. When it changes, seq numbers started over.
+             */
+            instance: string;
+            /** Latest Seq */
+            latest_seq: number;
+            /** Emails */
+            emails: components["schemas"]["MailboxRecentEmail"][];
+        };
         /** MailboxScanRequest */
         MailboxScanRequest: {
             /** Configuration Id */
@@ -2770,6 +2839,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MailboxAlertList"];
+                };
+            };
+        };
+    };
+    mailbox_recent_api_v1_mailbox_recent_get: {
+        parameters: {
+            query?: {
+                after_seq?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxRecentList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

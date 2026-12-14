@@ -736,6 +736,25 @@ class MailboxAlertList(BaseModel):
     alerts: list[MailboxAlert]
 
 
+class MailboxRecentEmail(BaseModel):
+    seq: int = Field(description="Increases by one for every email the monitor scores; starts over when the API restarts.")
+    received_at_utc: str = Field(description="When the monitor scored the email.")
+    uid: int
+    subject: str | None = None
+    sender: str | None = None
+    date: str | None = None
+    verdict: Literal["flagged", "not_flagged", "no_links", "unreadable"]
+    max_score: float | None = None
+    links_flagged: int = 0
+    configuration_id: str
+
+
+class MailboxRecentList(BaseModel):
+    instance: str = Field(description="Identifies this run of the API. When it changes, seq numbers started over.")
+    latest_seq: int
+    emails: list[MailboxRecentEmail]
+
+
 class TrustedDomains(BaseModel):
     domains: list[str] = Field(default_factory=list, max_length=500)
 

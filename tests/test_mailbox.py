@@ -165,6 +165,12 @@ def test_monitor_only_scores_new_mail(api_client, fake):
     assert m.check_new_mail(model) == 0
     alerts = m.alerts()
     assert {a["uid"] for a in alerts} <= {4, 5} and all(a["source"] == "monitor" for a in alerts)
+    # every new email, flagged or not, is listed for the browser extension
+    recent = api_client.get("/api/v1/mailbox/recent").json()
+    assert [e["uid"] for e in recent["emails"]] == [4, 5] and recent["latest_seq"] == recent["emails"][-1]["seq"]
+    assert [e["subject"] for e in recent["emails"]] == ["new phish", "new safe"]
+    later = api_client.get("/api/v1/mailbox/recent", params={"after_seq": recent["latest_seq"]}).json()
+    assert later["emails"] == [] and later["instance"] == recent["instance"]
     # the server renumbers the folder: the monitor restarts from the new end instead of re-alerting
     server.uidvalidity = b"43"
     assert m.check_new_mail(model) == 0

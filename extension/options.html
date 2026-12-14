@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>PhishGuard settings</title><link rel="stylesheet" href="ui.css">
+<style>body { min-width: 420px; }</style></head>
+<body>
+  <header><img src="icons/icon-48.png" alt=""><h1>PhishGuard notifications</h1></header>
+  <main>
+    <form id="form">
+      <label><span>PhishGuard API address</span>
+        <input id="apiUrl" type="url" required placeholder="http://127.0.0.1:8000"></label>
+      <label><span>PhishGuard web app address</span>
+        <input id="appUrl" type="url" required placeholder="http://localhost:3000">
+        <small class="muted">Opened when you click a notification.</small></label>
+      <label><span>Check every (seconds)</span>
+        <input id="intervalSeconds" type="number" min="30" max="3600" step="1" required>
+        <small class="muted">At least 30. The backend's own mailbox monitor sets how often the mail server is read.</small></label>
+      <label class="check"><input id="notifyAll" type="checkbox">
+        <span>Notify for every new email, not only suspicious ones</span></label>
+      <div class="row">
+        <button type="submit">Save</button>
+        <button id="test" type="button" class="secondary">Show a test notification</button>
+      </div>
+      <p id="msg" class="muted" role="status"></p>
+    </form>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
