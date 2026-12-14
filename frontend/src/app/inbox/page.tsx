@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GuardScene } from "@/components/GuardScene";
 import { GuardPanel } from "@/components/GuardPanel";
 import { Inbox } from "@/components/Inbox";
@@ -10,7 +11,7 @@ export default function InboxPage() {
       <GuardScene inbox />
       <section id="mailbox" className="editorial-section inbox-page" aria-labelledby="mailbox-heading">
         <h2 id="mailbox-heading">Your mailbox</h2>
-        <p className="section-intro">Connect your email to check for suspicious links. You can check existing messages or have PhishGuard watch for new ones.</p>
+        <p className="section-intro">Connect your email to check for suspicious links. You can check existing messages or have PhishGuard watch for new ones. To get desktop alerts for new mail, add the <Link href="/extension" className="underline underline-offset-4">Chrome extension</Link>.</p>
         <GuardPanel inline />
         <section className="inbox-page-tools" aria-labelledby="inbox-tools-heading">
           <h3 id="inbox-tools-heading">Email files and saved labels</h3>
