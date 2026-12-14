@@ -107,6 +107,23 @@ To connect your mailbox, use a trained model and open the Inbox page. The Guard 
 
 For either provider, choose **Check inbox now** for existing messages or **Turn on automatic checks** for incoming mail. Leave the backend running for automatic checks. New alerts appear on the Inbox page and on the helmet badge elsewhere while the web app is open. To get desktop notifications even while the web app is closed, load the [PhishGuard Chrome extension](extension/README.md). Mailbox access is read-only. Sign-in credentials are held in the system credential store when available, or in memory until the backend exits.
 
+## 5. Why an email was flagged
+
+Each flagged email in the Inbox, and each mailbox alert, lists plain-language reasons. They are computed on your PC; nothing
+from the mailbox is sent anywhere.
+
+1. **Model reasons** (`ml/explain.py`). For every flagged link, the three URL features that pushed its score up the most,
+   measured with SHAP on the model that scored the link: exact TreeSHAP for Random Forests and the exact linear SHAP value
+   (coefficient times standardized value) for Logistic Regression. For the blend, only its Random Forest half is broken down.
+   Each feature becomes a sentence that states the fact the model weighed, such as "The domain name contains 2 hyphens".
+   The email shows the reasons of its highest-scoring flagged link.
+2. **Warning signs** (`ml/email_rules.py`). Separate checks on the email: SPF, DKIM or DMARC failures in the receiving
+   server's Authentication-Results header, a flagged link on a different domain from the sender, a lookalike of a
+   well-known brand (paypa1.com, paypal-secure.com), a URL shortener, link text that shows a different site, and pressure
+   wording such as "verify your account". They explain; they never change a verdict or a score.
+
+Reasons need `shap`, which is in `requirements.txt`.
+
 ## Troubleshooting
 
 | What you see | What to check |
