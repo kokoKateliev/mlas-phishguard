@@ -320,6 +320,8 @@ test set with 67.4% recall. Normalisation fixes the encoding evasions, but keywo
 
 * **No time split.** PhishTank has submission dates but the Kaggle benign set has none, so we split by domain. Newer
   campaigns may score lower.
+* **Daily-changing feed.** PhishTank does not publish old versions of its list, so a rerun uses newer phishing URLs and
+  gives somewhat different numbers than this report.
 * **Separate sources per class.** Benign and phishing come from different collections, which leaves differences (path
   and query frequency) that we could not remove as cleanly as `https://www.`.
 * **External benchmark.** Its legitimate side is only Wikipedia citations, not email links, and JPCERT is mostly
@@ -356,22 +358,24 @@ cd frontend && npm ci && cd ..     # only for the Next.js interface
 Raw URLs are not in the repository; `dataset_links.md` and `configs/sources.json` list every source and its terms.
 
 * **Kaggle:** sign in to Kaggle, download `urldata.csv` and put it in `data/raw/kaggle/` (SHA-256 `e40f2383…`).
-* **PhishTank:** `python -m ml.acquire fetch phishtank` downloads today's feed. PhishTank publishes only its current
-  list, so the exact snapshots behind our results (4 Dec, SHA-256 `caa13a8d…`, in `data/raw/phishtank/`; 9 Dec,
-  `a1d17c81…`, in `data/raw/phishtank-2026-12-09/`) must come from a team member. `ml.prepare` refuses any other file.
+* **PhishTank:** `python -m ml.acquire fetch phishtank` downloads the current feed into `data/raw/phishtank/` and
+  records its SHA-256. PhishTank publishes only its current list, which changes every day, so a new download differs
+  from the versions behind our results (4 December for Section 5.1, SHA-256 `caa13a8d…`; 9 December for the blend,
+  `a1d17c81…`; both recorded in `artifacts/snapshots/` and `artifacts/blend/snapshots/`). **Rerun results will
+  therefore differ somewhat from the tables in this report.**
 * **OpenPhish (optional external check):** `python -m ml.acquire fetch openphish`. Its terms forbid redistribution, so it
   is not in the repository or the submission.
 * **Blend extra lists:** `python -m ml.fetch_extra` downloads pinned versions into `data/extra/` (see below).
 
 ## Usage and Reproducing the Results
 
-The seed is `20261204` (`configs/experiment.json`). On Windows without `make`, run the Python commands directly. With the
-4 December snapshot in place, these commands rebuild the main results table (Section 5.1) into
-`artifacts/results/results_table.md`:
+The seed is `20261204` (`configs/experiment.json`). On Windows without `make`, run the Python commands directly. These
+commands rebuild the main results table (Section 5.1) into `artifacts/results/results_table.md`. Because the PhishTank
+feed has changed since 4 December, the new table will differ somewhat from ours (see Dataset Setup).
 
 ```bash
-python -m ml.acquire snapshot kaggle --retrieved-at <UTC time>
-python -m ml.acquire snapshot phishtank --retrieved-at <UTC time>
+python -m ml.acquire snapshot kaggle --retrieved-at <UTC time>   # after placing urldata.csv
+python -m ml.acquire fetch phishtank                             # downloads today's feed and records its hash
 python -m ml.prepare       # label mapping, parsing, dedup, conflicts -> artifacts/datasets, artifacts/audit
 python -m ml.split         # grouped 70/15/15 split + overlap check   -> artifacts/splits
 python -m ml.audit         # audit tables in Markdown
@@ -388,12 +392,13 @@ committed and checked by the API at startup.
 
 ### Reproducing the blend model (v3)
 
-The blend is the app's default model. Every input is pinned, so the same inputs give the same model. You need about
-300 MB of disk and one hour.
+The blend is the app's default model. Every input except PhishTank is pinned, so with our PhishTank file the same
+inputs give the same model. You need about 300 MB of disk and one hour.
 
 1. **Install** `requirements.txt` and `requirements-blend.txt` (see Installation).
-2. **Base data.** Kaggle's `urldata.csv` in `data/raw/kaggle/` and the 9 December PhishTank snapshot in
-   `data/raw/phishtank-2026-12-09/` (SHA-256 `a1d17c8152a0…`, 42,163 lines; see Dataset Setup).
+2. **Base data.** Kaggle's `urldata.csv` in `data/raw/kaggle/` and the PhishTank feed fetched above, copied to
+   `data/raw/phishtank-2026-12-09/verified_online.csv` (the folder is named after our 9 December version, SHA-256
+   `a1d17c8152a0…`, 42,163 lines; a newer feed works too, but gives a somewhat different model).
 3. **Download the public lists** (about 30 minutes, about 130 MB into `data/extra/`):
    ```bash
    python -m ml.fetch_extra           # make blend-fetch; ends by comparing every file with configs/extra_data.json
@@ -413,13 +418,14 @@ The blend is the app's default model. Every input is pinned, so the same inputs 
    python -m ml.fetch_extra --check
    python -m ml.train_blend --config configs/experiment-blend.json --out artifacts/models/blend
    ```
-5. **Check** the last lines it prints. A matching build gives:
+5. **Check** the last lines it prints. With our 9 December PhishTank file, a matching build gives:
    ```
    served threshold 0.666 from 3967 Wikipedia links
    score fingerprint (validation) f9532e555e19a97f, (test) 75b2d6f9a86253d9
    normal threshold 0.666: test recall 0.673861 FPR 0.001582
    ```
-   Equal fingerprints mean equal scores, and therefore the Section 5.2 project-test table. The `model_sha256` can differ
+   Equal fingerprints mean equal scores, and therefore the Section 5.2 project-test table. With a newer PhishTank feed
+   the split, fingerprints and numbers differ somewhat. The `model_sha256` can differ
    from the committed manifest (pickles are not byte-stable across machines); the fingerprints are the check. Other
    scikit-learn or NumPy versions than `requirements.lock` can change them.
 
