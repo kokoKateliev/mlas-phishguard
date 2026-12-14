@@ -113,7 +113,7 @@ tagged by component (host, path, query) and group so our ablations can drop one 
   is a tight confidence interval.
 
 **System.** A FastAPI backend serves the trained models after verifying their SHA-256 against each `manifest.json`, and a
-Next.js frontend provides a live Scanner, an Analytics dashboard for saved runs, and an Offline Lab page.
+Next.js frontend provides a live Scanner and an Inbox view.
 
 ## 5. Results
 
