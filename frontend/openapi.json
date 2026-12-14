@@ -889,6 +889,48 @@
         }
       }
     },
+    "/api/v1/mailbox/recent": {
+      "get": {
+        "summary": "Mailbox Recent",
+        "description": "Every email the monitor scored since after_seq, flagged or not (kept in memory, last 100).\n\nUsed by the browser extension to notify about new mail; flagged mail also becomes an alert.",
+        "operationId": "mailbox_recent_api_v1_mailbox_recent_get",
+        "parameters": [
+          {
+            "name": "after_seq",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "After Seq"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxRecentList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/mailbox/alerts/{alert_id}": {
       "get": {
         "summary": "Mailbox Alert",
@@ -4528,6 +4570,123 @@
           "configuration_id"
         ],
         "title": "MailboxMonitorRequest"
+      },
+      "MailboxRecentEmail": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "Increases by one for every email the monitor scores; starts over when the API restarts."
+          },
+          "received_at_utc": {
+            "type": "string",
+            "title": "Received At Utc",
+            "description": "When the monitor scored the email."
+          },
+          "uid": {
+            "type": "integer",
+            "title": "Uid"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "flagged",
+              "not_flagged",
+              "no_links",
+              "unreadable"
+            ],
+            "title": "Verdict"
+          },
+          "max_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Score"
+          },
+          "links_flagged": {
+            "type": "integer",
+            "title": "Links Flagged",
+            "default": 0
+          },
+          "configuration_id": {
+            "type": "string",
+            "title": "Configuration Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "received_at_utc",
+          "uid",
+          "verdict",
+          "configuration_id"
+        ],
+        "title": "MailboxRecentEmail"
+      },
+      "MailboxRecentList": {
+        "properties": {
+          "instance": {
+            "type": "string",
+            "title": "Instance",
+            "description": "Identifies this run of the API. When it changes, seq numbers started over."
+          },
+          "latest_seq": {
+            "type": "integer",
+            "title": "Latest Seq"
+          },
+          "emails": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxRecentEmail"
+            },
+            "type": "array",
+            "title": "Emails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance",
+          "latest_seq",
+          "emails"
+        ],
+        "title": "MailboxRecentList"
       },
       "MailboxScanRequest": {
         "properties": {

@@ -16,6 +16,8 @@ as text, exactly as in the Inbox upload; nothing is opened or fetched.
 
 Results of flagged emails (subject, sender, flagged links) are kept in
 data/mailbox/state.json on this machine so alerts survive a restart.
+A short list of every email the monitor scored (flagged or not) is kept in
+memory only, for the browser extension's "new email" notifications.
 """
 
 from __future__ import annotations
@@ -30,6 +32,8 @@ import re
 import ssl
 import threading
 import time
+import uuid
+from collections import deque
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -50,6 +54,7 @@ SOCKET_TIMEOUT = 120
 RETRIES = 4                        # reconnects per batch before a message is counted as unreadable
 MIN_INTERVAL = 30
 MAX_ALERTS = 500
+RECENT_MAX = 100  # emails kept in memory for GET /api/v1/mailbox/recent
 _UID = re.compile(r"UID (\d+)")
 def _sleep(seconds: float, stop: threading.Event | None = None) -> None:
     """Back off before a reconnect; returns early when stop is set (patched in tests)."""
@@ -274,6 +279,11 @@ class Mailbox:
         self._monitor: dict[str, Any] = {"running": False}
         self.connect = _connect  # replaced in tests
         self._trusted: set[str] = set()
+        # Every email the monitor scored, newest last; memory only (see recent()).
+        self._recent: deque[dict] = deque(maxlen=RECENT_MAX)
+        self._recent_seq = 0
+        self._recent_lock = threading.Lock()
+        self.instance = uuid.uuid4().hex  # changes on restart, so clients know seq numbers started over
 
     # ------------------------------------------------------------ persistence
     def _settings_path(self) -> Path:
@@ -339,6 +349,7 @@ class Mailbox:
                 self._job = None
                 with self._state_lock:
                     self._save_state({"alerts": [], "next_alert_id": 1, "last_uid": None, "uidvalidity": None})
+                self.clear_recent()
         log.info("mailbox configured (credential storage: %s)", where)
         return {"messages": n, "password_storage": where}
 
@@ -351,6 +362,7 @@ class Mailbox:
                 self._credentials(s).delete(s["username"])
             for p in (self._settings_path(), self._state_path()):
                 p.unlink(missing_ok=True)
+        self.clear_recent()
 
     def _open(self):
         with self._outlook_lock:
@@ -608,6 +620,7 @@ class Mailbox:
                 conn, raws = self._fetch_retry(conn, batch, partial)
                 rows = [self._score(uid, raws[uid], model) for uid in batch if uid in raws]
                 self._commit(rows, model, "monitor", last_uid=batch[-1], uidvalidity=uv, set_uidvalidity=True)
+                self._remember(rows, model)
             return len(uids)
         finally:
             _logout(conn)
@@ -635,6 +648,28 @@ class Mailbox:
 
     def monitor(self) -> dict:
         return dict(self._monitor)
+
+    # ------------------------------------------------------ recent new mail
+    def _remember(self, rows: list[dict], model) -> None:
+        with self._recent_lock:
+            for row in rows:
+                self._recent_seq += 1
+                self._recent.append({
+                    "seq": self._recent_seq, "received_at_utc": _now(), "uid": row["uid"],
+                    "subject": row.get("subject"), "sender": row.get("sender"), "date": row.get("date"),
+                    "verdict": row["verdict"], "max_score": row.get("max_score"),
+                    "links_flagged": row.get("links_flagged", 0), "configuration_id": model.configuration_id,
+                })
+
+    def recent(self, after_seq: int = 0) -> dict:
+        """Emails the monitor scored since after_seq (flagged or not), oldest first."""
+        with self._recent_lock:
+            return {"instance": self.instance, "latest_seq": self._recent_seq,
+                    "emails": [dict(e) for e in self._recent if e["seq"] > after_seq]}
+
+    def clear_recent(self) -> None:
+        with self._recent_lock:
+            self._recent.clear()
 
     # ----------------------------------------------------------------- alerts
     def alerts(self, after_id: int = 0) -> list[dict]:

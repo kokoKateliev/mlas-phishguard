@@ -105,7 +105,7 @@ To connect your mailbox, use a trained model and open the Inbox page. The Guard 
 
 5. [Enable IMAP in Outlook.com](https://support.microsoft.com/en-us/outlook/settings-for-imap4-access-to-microsoft-personal-email-accounts) if it is disabled. Open the app at [http://localhost:3000/inbox](http://localhost:3000/inbox). On the Inbox page, choose **Outlook**, enter your email address, and select **Sign in with Outlook**. Choose the same account on Microsoft's sign-in page.
 
-For either provider, choose **Check inbox now** for existing messages or **Turn on automatic checks** for incoming mail. Leave the backend running for automatic checks. New alerts appear on the Inbox page and on the helmet badge elsewhere while the web app is open. Mailbox access is read-only. Sign-in credentials are held in the system credential store when available, or in memory until the backend exits.
+For either provider, choose **Check inbox now** for existing messages or **Turn on automatic checks** for incoming mail. Leave the backend running for automatic checks. New alerts appear on the Inbox page and on the helmet badge elsewhere while the web app is open. To get desktop notifications even while the web app is closed, load the [PhishGuard Chrome extension](extension/README.md). Mailbox access is read-only. Sign-in credentials are held in the system credential store when available, or in memory until the backend exits.
 
 ## Troubleshooting
 

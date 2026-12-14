@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>PhishGuard</title><link rel="stylesheet" href="ui.css">
+<style>body { width: 320px; }</style></head>
+<body>
+  <header><img src="icons/icon-48.png" alt=""><h1>PhishGuard</h1></header>
+  <main>
+    <p class="status"><span id="dot" class="dot"></span><span id="state">Checking…</span></p>
+    <p id="detail" class="muted"></p>
+    <section id="recent" hidden>
+      <div class="muted">New since this browser started watching</div>
+      <ul id="list"></ul>
+    </section>
+    <div class="row">
+      <button id="open" type="button">Open PhishGuard</button>
+      <button id="check" type="button" class="secondary">Check now</button>
+      <button id="settings" type="button" class="secondary">Settings</button>
+    </div>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
