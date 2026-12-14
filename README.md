@@ -9,11 +9,11 @@ decisions we made along the way.
 
 ## Authors
 
-| Name | Student number | E-mail |
-|:--|:--|:--|
-| Kaloyan Nikolaev Kateliev | 138018 | `<kaloyan>@ua.pt` |
-| Oliver Masur | 138125 | `<oliver>@ua.pt` |
-| Wouter Herman Meijers | 138209 | `<wouter>@ua.pt` |
+| Name | Student number |
+|:--|:--|
+| Kaloyan Nikolaev Kateliev | 138018 |
+| Oliver Masur | 138125 |
+| Wouter Herman Meijers | 138209 |
 
 Course: Aprendizagem Aplicada à Segurança (AAS), Universidade de Aveiro. Project: 1. Team name: 138018-138125-138209.
 
