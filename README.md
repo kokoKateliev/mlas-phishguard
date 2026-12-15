@@ -1,6 +1,5 @@
 # PhishGuard: Lexical Phishing URL Detection with a Domain-Grouped Evaluation
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 
 This `README.md` is our project report. The frozen results come from the committed artifacts
@@ -18,6 +17,13 @@ decisions in order, and `docs/development_history.md` holds the full notes of ev
 Course: Aprendizagem Aplicada à Segurança (AAS), Universidade de Aveiro. Project: 1. Team name: 138018-138125-138209.
 
 ## 1. Abstract
+
+We wanted this project to be more than just a university assignment. Our goal was to create something with a practical, real-world application.
+In our workplaces, we receive numerous emails containing links every day. However, we need to be extremely careful, as clicking on a malicious link could compromise sensitive company information and lead to serious security issues.
+Many companies organise cybersecurity awareness training to educate their employees on how to recognise and prevent such threats. For example, at Accedia, where Kaloyan works, simulated phishing campaigns are conducted periodically. Employees intentionally receive suspicious links to evaluate their cybersecurity awareness and how well they follow security practices.
+This is why we decided to develop PhishGuard — an additional layer of protection designed to identify potentially malicious links and prevent phishing attacks.
+The idea is to provide protection in two different ways: allowing users to manually submit suspicious URLs to our platform for security analysis, while also enabling automated background detection that proactively warns users about potential threats.
+Ultimately, our goal is to make cybersecurity more accessible, efficient, and proactive, rather than relying solely on employees' ability to recognise phishing attempts.
 
 Phishing links are cheap to create and usually reach users before blocklists catch up. PhishGuard classifies a URL as
 phishing or benign from its text alone, without loading the page, and tests whether that accuracy survives an honest
@@ -452,10 +458,10 @@ data), `artifacts/` (manifests, audits, runs, lab results), `tests/`, `docs/` (l
 ## Use of AI Assistants and References
 
 We used Claude Code as a coding and writing assistant: for scaffolding the data pipeline, URL parser, split and audit
-utilities, FastAPI backend, Next.js frontend and Chrome extension, the lab runner, unit tests, the blend experiments, and
-drafts of this README and the logs. The protocol decisions (prefix normalisation, the 1% FPR target, domain-grouped
+utilities, unit tests, the blend experiments. The protocol decisions (prefix normalisation, the 1% FPR target, domain-grouped
 splitting, the ablations, the external benchmark design and the lab defences) were made, checked and documented by us
-in `docs/experiment_log.md` and `docs/contribution_log.md`.
+in `docs/experiment_log.md` and `docs/contribution_log.md`. Tested also with personal emails and prepared for future use in
+the working practice as our main goal is.
 
 **Data:**
 
@@ -466,18 +472,4 @@ in `docs/experiment_log.md` and `docs/contribution_log.md`.
   API; Tranco top-1M list; Wikipedia external links via the MediaWiki API.
 * PhiUSIIL Phishing URL Dataset (UCI) and the Common Crawl URL index, for the trusted-data models of Section 6.2.
 
-**Papers:**
-
-* J. Ma, L. K. Saul, S. Savage, G. M. Voelker. *Beyond Blacklists: Learning to Detect Malicious Web Sites from
-  Suspicious URLs.* KDD 2009.
-* H. Le, Q. Pham, D. Sahoo, S. C. H. Hoi. *URLNet: Learning a URL Representation with Deep Learning for Malicious URL
-  Detection.* arXiv:1802.03162, 2018.
-* S. Kapoor, A. Narayanan. *Leakage and the reproducibility crisis in machine-learning-based science.* Patterns 4(9), 2023.
-* V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński, W. Joosen. *Tranco: A Research-Oriented Top Sites
-  Ranking Hardened Against Manipulation.* NDSS 2019.
-
 **Tools:** scikit-learn, pandas, NumPy, `tldextract` (bundled Public Suffix List), SHAP, FastAPI, Next.js, matplotlib.
-
-## License
-
-MIT License, see [LICENSE](LICENSE).
