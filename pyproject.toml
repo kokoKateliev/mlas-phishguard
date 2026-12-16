@@ -12,7 +12,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 160
 target-version = "py312"
-extend-exclude = ["frontend"]
+extend-exclude = ["frontend", "experiments"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

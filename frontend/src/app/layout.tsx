@@ -17,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">Skip to content</a>
         <header className="site-header">
           <div className="site-bar">
-            <Link href="/" className="wordmark"><GuardHelmet />PhyshGuard</Link>
+            <Link href="/" className="wordmark"><GuardHelmet />PhishGuard</Link>
             <Nav />
           </div>
         </header>
