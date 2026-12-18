@@ -1,6 +1,44 @@
 # Datasets used in PhishGuard
 
-Last updated 12 December 2026. Raw files are kept in `data/`, which is gitignored: share the links, not the data.
+Last updated 18 December 2026. Raw files are kept in `data/`, which is gitignored: share the links, not the data.
+
+## How to download the data and where to put it
+
+All commands run from the repository root, with the virtual environment from the README active. Everything goes under
+`data/`, which git ignores. When you are done, the layout should be:
+
+```
+data/
+  raw/
+    kaggle/urldata.csv                          step 1 (required)
+    phishtank/verified_online.csv               step 2 (required)
+    phishtank-2026-12-09/verified_online.csv    step 2 (blend model only, a copy of the file above)
+    openphish/feed.txt                          step 3 (optional)
+  extra/                                        step 4 (blend model only)
+    phishing_database.txt  tranco.csv  hackernews.txt  jpcert.txt
+    phreshphish_phish.txt  phreshphish_legit.txt  wikipedia_links.txt
+```
+
+1. **Kaggle (benign URLs, required).** Sign in to Kaggle, open
+   [Malicious and Benign URLs](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls), click
+   **Download**, unzip the archive and put `urldata.csv` in `data/raw/kaggle/`. It can't be downloaded by script
+   because Kaggle needs a login.
+2. **PhishTank (phishing URLs, required).** Run `python -m ml.acquire fetch phishtank`. It downloads the current
+   verified feed (no account needed) into `data/raw/phishtank/verified_online.csv` and records its hash. To retrain the
+   blend, also copy that file to `data/raw/phishtank-2026-12-09/verified_online.csv`. PhishTank only serves today's
+   feed and we can't share ours, so the phishing URLs will differ from the 4 December (main results) and 9 December
+   (blend) files we used, and **the numbers will not match the report exactly**. This also overwrites the tracked
+   files in `artifacts/snapshots/`; `git restore artifacts/snapshots` puts ours back.
+3. **OpenPhish (optional external check).** `python -m ml.acquire fetch openphish` saves the feed to
+   `data/raw/openphish/feed.txt`. Its terms forbid redistribution, and it changes daily.
+4. **Extra lists for the blend model (only to retrain the blend).** Run
+   `pip install -r requirements-blend.txt`, then `python -m ml.fetch_extra` (about 30 minutes, ~130 MB). It downloads
+   the seven pinned files above into `data/extra/` and ends by comparing each with the hashes in
+   `configs/extra_data.json`; `python -m ml.fetch_extra --check` repeats that check. Hacker News and Wikipedia are live
+   sources, so those two may print `DIFFERENT`; the others must print `same`.
+5. **Not needed to reproduce the report.** The trusted-data sources (Tranco, PhiUSIIL, Common Crawl) can be fetched
+   with `python -m ml.acquire fetch tranco|phiusiil|commoncrawl`, and the exploratory files under `data/scratch/` were
+   only used in experiments.
 
 ## Used for the project's reported results
 
