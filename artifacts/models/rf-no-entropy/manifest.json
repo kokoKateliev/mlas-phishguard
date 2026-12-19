@@ -2,10 +2,10 @@
   "configuration_id": "rf-no-entropy",
   "family": "random_forest",
   "label": "Random Forest (no entropy features)",
-  "version": "rf-no-entropy@afb92a5cd6",
+  "version": "rf-no-entropy@e1865ef3c8",
   "model_file": "model.joblib",
-  "model_sha256": "afb92a5cd693d4bca9bcf1c46f1fee840aaee18cb9f4a4c7492206c018908dba",
-  "trained_at_utc": "2026-12-09T17:01:30Z",
+  "model_sha256": "e1865ef3c8f59cafe04e04b66d73970012ab97b217aca695257e7455f4e71d8f",
+  "trained_at_utc": "2026-12-19T05:22:01Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "no_entropy",
@@ -62,113 +62,113 @@
     1
   ],
   "positive_class": 1,
-  "threshold": 0.34705727966563865,
+  "threshold": 0.34304968001117053,
   "threshold_rule": "max_val_f1_ties_to_higher_recall",
   "operating_points": {
     "max_val_f1": {
-      "threshold": 0.34705727966563865,
+      "threshold": 0.34304968001117053,
       "validation": {
-        "n": 56472,
+        "n": 56471,
         "confusion": {
-          "tp": 2828,
-          "fp": 1191,
-          "tn": 50643,
-          "fn": 1810
+          "tp": 2815,
+          "fp": 1014,
+          "tn": 50822,
+          "fn": 1820
         },
         "accuracy": {
-          "value": 0.946859,
+          "value": 0.949815,
           "reason": null
         },
         "precision": {
-          "value": 0.703658,
+          "value": 0.735179,
           "reason": null
         },
         "recall": {
-          "value": 0.609746,
+          "value": 0.607335,
           "reason": null
         },
         "f1": {
-          "value": 0.653344,
+          "value": 0.66517,
           "reason": null
         },
         "mcc": {
-          "value": 0.626607,
+          "value": 0.641715,
           "reason": null
         },
         "fpr": {
-          "value": 0.022977,
+          "value": 0.019562,
           "reason": null
         },
         "roc_auc": {
-          "value": 0.875827,
+          "value": 0.929614,
           "reason": null
         },
         "average_precision": {
-          "value": 0.613495,
+          "value": 0.705909,
           "reason": null
         }
       }
     },
     "val_fpr_target": {
       "target": 0.01,
-      "threshold": 0.6335714285714286,
+      "threshold": 0.4556681165202436,
       "validation": {
-        "n": 56472,
+        "n": 56471,
         "confusion": {
-          "tp": 1457,
-          "fp": 517,
-          "tn": 51317,
-          "fn": 3181
+          "tp": 2460,
+          "fp": 518,
+          "tn": 51318,
+          "fn": 2175
         },
         "accuracy": {
-          "value": 0.934516,
+          "value": 0.952312,
           "reason": null
         },
         "precision": {
-          "value": 0.738095,
+          "value": 0.826058,
           "reason": null
         },
         "recall": {
-          "value": 0.314144,
+          "value": 0.530744,
           "reason": null
         },
         "f1": {
-          "value": 0.440714,
+          "value": 0.646263,
           "reason": null
         },
         "mcc": {
-          "value": 0.4547,
+          "value": 0.639529,
           "reason": null
         },
         "fpr": {
-          "value": 0.009974,
+          "value": 0.009993,
           "reason": null
         },
         "roc_auc": {
-          "value": 0.875827,
+          "value": 0.929614,
           "reason": null
         },
         "average_precision": {
-          "value": 0.613495,
+          "value": 0.705909,
           "reason": null
         }
       }
     }
   },
   "calibrated": false,
-  "dataset_id": "ds-b7710492a262",
-  "split_id": "split-4b075a1d1ab5",
+  "dataset_id": "ds-6ccd706250e1",
+  "split_id": "split-b1ad49843d6a",
   "seed": 20261204,
-  "config_hash": "f59801de2658",
+  "config_hash": "8d84b0a83be7",
   "params": {
     "n_estimators": 200,
     "max_depth": null,
-    "min_samples_leaf": 1
+    "min_samples_leaf": 5
   },
   "class_weight": null,
   "selection": {
     "rule": "mean_f1_at_0.5_ties_to_simpler",
-    "chosen_index": 3,
+    "chosen_index": 2,
     "candidates": [
       {
         "params": {
@@ -177,16 +177,16 @@
           "min_samples_leaf": 5
         },
         "fold_f1": [
-          0.230844,
-          0.235076,
-          0.767093
+          0.234877,
+          0.600929,
+          0.778836
         ],
-        "mean_f1": 0.4110041906329765,
-        "std_f1": 0.2517987795478548,
+        "mean_f1": 0.5382138354801398,
+        "std_f1": 0.2264551282792253,
         "fit_seconds": [
-          10.58,
-          12.13,
-          10.71
+          16.52,
+          15.55,
+          15.89
         ],
         "convergence_warnings": []
       },
@@ -197,16 +197,16 @@
           "min_samples_leaf": 1
         },
         "fold_f1": [
-          0.227093,
-          0.261756,
-          0.758482
+          0.233489,
+          0.749265,
+          0.674552
         ],
-        "mean_f1": 0.41577691887813395,
-        "std_f1": 0.2427419692870252,
+        "mean_f1": 0.5524354375708778,
+        "std_f1": 0.227582111178475,
         "fit_seconds": [
-          11.78,
-          12.43,
-          11.31
+          15.77,
+          15.98,
+          15.84
         ],
         "convergence_warnings": []
       },
@@ -217,16 +217,16 @@
           "min_samples_leaf": 5
         },
         "fold_f1": [
-          0.26212,
-          0.502661,
-          0.830421
+          0.25245,
+          0.793944,
+          0.848095
         ],
-        "mean_f1": 0.5317338735833249,
-        "std_f1": 0.23291676621669513,
+        "mean_f1": 0.6314961219590026,
+        "std_f1": 0.26893609776137345,
         "fit_seconds": [
-          16.91,
-          16.34,
-          15.93
+          26.27,
+          25.72,
+          25.27
         ],
         "convergence_warnings": []
       },
@@ -237,25 +237,25 @@
           "min_samples_leaf": 1
         },
         "fold_f1": [
-          0.291181,
-          0.788848,
-          0.825519
+          0.289882,
+          0.770125,
+          0.754584
         ],
-        "mean_f1": 0.6351825466561217,
-        "std_f1": 0.24370630258066345,
+        "mean_f1": 0.6048635870569222,
+        "std_f1": 0.22281621494430673,
         "fit_seconds": [
-          19.78,
-          16.99,
-          18.94
+          29.21,
+          29.87,
+          29.43
         ],
         "convergence_warnings": []
       }
     ]
   },
   "training": {
-    "rows": 274316,
-    "phishing": 32413,
-    "fit_seconds": 30.74,
+    "rows": 274250,
+    "phishing": 32348,
+    "fit_seconds": 44.4,
     "convergence_warnings": []
   },
   "test_partition_used": false,

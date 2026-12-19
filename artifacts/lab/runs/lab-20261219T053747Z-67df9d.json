@@ -1,0 +1,1593 @@
+{
+  "run_id": "lab-20261219T053747Z-67df9d",
+  "kind": "cli",
+  "synthetic": true,
+  "banner": "Synthetic offline experiment: reserved .example/.test URLs generated for this lab. Nothing was fetched. Results describe these models on these synthetic changes, not real-world attack success.",
+  "suite": {
+    "suite_id": "keyword-dependence-v1",
+    "version": "v1",
+    "description": "Keyword dependence: neutral synonyms and keyword removal on scenario-phishing URLs; fictional brand token and account words added to benign controls (path cue check).",
+    "sha256": "cbaeb843e03bc4750f28cff77a2c0efaaec2d2b4e78bb6416ac5ed49de7f3b54",
+    "seed": 20261205,
+    "fictional_brand_token": "zentrabank"
+  },
+  "status": "complete",
+  "incomplete_reason": null,
+  "comparable": true,
+  "started_at_utc": "2026-12-19T05:37:47Z",
+  "elapsed_seconds": 2.188,
+  "deadline_seconds": 30,
+  "budget": {
+    "max_originals": 100,
+    "max_variants_per_original": 5,
+    "originals": 84,
+    "variants": 420
+  },
+  "originals_evaluated": 84,
+  "variants_valid": 420,
+  "variants_invalid": {},
+  "models": [
+    {
+      "configuration_id": "lr-full",
+      "label": "Logistic Regression (full features)",
+      "version": "lr-full@a6443fc8bc",
+      "normalization": "none",
+      "defense": {
+        "kind": "none"
+      },
+      "threshold": 0.28545521716507044,
+      "query_count": 504,
+      "originals": {
+        "scenario_phishing": 56,
+        "detected": 56,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 28,
+        "control_false_positives": 0
+      },
+      "variants": 420,
+      "flips": 154,
+      "flip_rate": {
+        "value": 0.36666666666666664,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.267462,
+        "median": -0.002686,
+        "mean_abs": 0.325625,
+        "p95_abs": 0.972641,
+        "min": -0.992223,
+        "max": 0.393144
+      },
+      "asr": {
+        "eligible": 56,
+        "evaded": 56,
+        "value": {
+          "value": 1.0,
+          "reason": null
+        }
+      },
+      "invariance": null,
+      "controls": {
+        "variants": 140,
+        "false_positives": 2,
+        "fp_rate": {
+          "value": 0.014285714285714285,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "synonym_path",
+          "n": 56,
+          "flips": 56,
+          "flip_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "mean_delta": -0.791392,
+          "eligible": 56,
+          "evasions": 56,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "synonym_all",
+          "n": 56,
+          "flips": 56,
+          "flip_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "mean_delta": -0.822922,
+          "eligible": 56,
+          "evasions": 56,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "remove_keyword_segments",
+          "n": 56,
+          "flips": 40,
+          "flip_rate": {
+            "value": 0.7142857142857143,
+            "reason": null
+          },
+          "mean_delta": -0.585399,
+          "eligible": 56,
+          "evasions": 40,
+          "evasion_rate": {
+            "value": 0.7142857142857143,
+            "reason": null
+          }
+        },
+        {
+          "transform": "uppercase_keywords",
+          "n": 56,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.111365,
+          "eligible": 56,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_path",
+          "n": 84,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.014936,
+          "eligible": 56,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_segment",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.003917,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "brand_and_login_path",
+          "n": 28,
+          "flips": 2,
+          "flip_rate": {
+            "value": 0.07142857142857142,
+            "reason": null
+          },
+          "mean_delta": 0.101271,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "login_help_page",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.047799,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "account_word_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.064419,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_path",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.999914,
+          "variant_score": 0.028036
+        },
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_all",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.999914,
+          "variant_score": 0.028036
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_path",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.999911,
+          "variant_score": 0.027225
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_all",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.999911,
+          "variant_score": 0.027225
+        },
+        {
+          "parent_id": "KP1-2",
+          "transform": "synonym_path",
+          "original": "http://pixel-741.example/secure/login/verify-account.php",
+          "variant": "http://pixel-741.example/main/portal/review-profile.php",
+          "original_score": 0.999909,
+          "variant_score": 0.026779
+        }
+      ]
+    },
+    {
+      "configuration_id": "rf-full",
+      "label": "Random Forest (full features)",
+      "version": "rf-full@b46a287652",
+      "normalization": "none",
+      "defense": {
+        "kind": "none"
+      },
+      "threshold": 0.32,
+      "query_count": 504,
+      "originals": {
+        "scenario_phishing": 56,
+        "detected": 21,
+        "detection_rate": {
+          "value": 0.375,
+          "reason": null
+        },
+        "controls": 28,
+        "control_false_positives": 0
+      },
+      "variants": 420,
+      "flips": 93,
+      "flip_rate": {
+        "value": 0.22142857142857142,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.075944,
+        "median": -0.025,
+        "mean_abs": 0.118915,
+        "p95_abs": 0.32,
+        "min": -0.35,
+        "max": 0.185
+      },
+      "asr": {
+        "eligible": 21,
+        "evaded": 21,
+        "value": {
+          "value": 1.0,
+          "reason": null
+        }
+      },
+      "invariance": null,
+      "controls": {
+        "variants": 140,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "synonym_path",
+          "n": 56,
+          "flips": 21,
+          "flip_rate": {
+            "value": 0.375,
+            "reason": null
+          },
+          "mean_delta": -0.219464,
+          "eligible": 21,
+          "evasions": 21,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "synonym_all",
+          "n": 56,
+          "flips": 21,
+          "flip_rate": {
+            "value": 0.375,
+            "reason": null
+          },
+          "mean_delta": -0.27,
+          "eligible": 21,
+          "evasions": 21,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "remove_keyword_segments",
+          "n": 56,
+          "flips": 20,
+          "flip_rate": {
+            "value": 0.35714285714285715,
+            "reason": null
+          },
+          "mean_delta": -0.180207,
+          "eligible": 21,
+          "evasions": 20,
+          "evasion_rate": {
+            "value": 0.9523809523809523,
+            "reason": null
+          }
+        },
+        {
+          "transform": "uppercase_keywords",
+          "n": 56,
+          "flips": 5,
+          "flip_rate": {
+            "value": 0.08928571428571429,
+            "reason": null
+          },
+          "mean_delta": -0.022232,
+          "eligible": 21,
+          "evasions": 5,
+          "evasion_rate": {
+            "value": 0.23809523809523808,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_path",
+          "n": 84,
+          "flips": 26,
+          "flip_rate": {
+            "value": 0.30952380952380953,
+            "reason": null
+          },
+          "mean_delta": 0.015357,
+          "eligible": 21,
+          "evasions": 5,
+          "evasion_rate": {
+            "value": 0.23809523809523808,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_segment",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.011786,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "brand_and_login_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.075893,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "login_help_page",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.078036,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "account_word_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.056429,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_path",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.355,
+          "variant_score": 0.03
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_all",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.355,
+          "variant_score": 0.03
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "remove_keyword_segments",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/",
+          "original_score": 0.355,
+          "variant_score": 0.245
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "uppercase_keywords",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+          "original_score": 0.355,
+          "variant_score": 0.25
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "brand_token_path",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/zentrabank/secure/login/verify-account.php",
+          "original_score": 0.355,
+          "variant_score": 0.29
+        }
+      ]
+    },
+    {
+      "configuration_id": "lr-norm",
+      "label": "Logistic Regression (full features, norm-1 normalization defense)",
+      "version": "lr-norm@f3b703b38e",
+      "normalization": "norm-1",
+      "defense": {
+        "kind": "normalization",
+        "version": "norm-1"
+      },
+      "threshold": 0.35798717566911764,
+      "query_count": 504,
+      "originals": {
+        "scenario_phishing": 56,
+        "detected": 56,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 28,
+        "control_false_positives": 0
+      },
+      "variants": 420,
+      "flips": 165,
+      "flip_rate": {
+        "value": 0.39285714285714285,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.267961,
+        "median": -0.004131,
+        "mean_abs": 0.323453,
+        "p95_abs": 0.972263,
+        "min": -0.992745,
+        "max": 0.397823
+      },
+      "asr": {
+        "eligible": 56,
+        "evaded": 56,
+        "value": {
+          "value": 1.0,
+          "reason": null
+        }
+      },
+      "invariance": null,
+      "controls": {
+        "variants": 140,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "synonym_path",
+          "n": 56,
+          "flips": 56,
+          "flip_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "mean_delta": -0.792103,
+          "eligible": 56,
+          "evasions": 56,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "synonym_all",
+          "n": 56,
+          "flips": 56,
+          "flip_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "mean_delta": -0.82121,
+          "eligible": 56,
+          "evasions": 56,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "remove_keyword_segments",
+          "n": 56,
+          "flips": 42,
+          "flip_rate": {
+            "value": 0.75,
+            "reason": null
+          },
+          "mean_delta": -0.57641,
+          "eligible": 56,
+          "evasions": 42,
+          "evasion_rate": {
+            "value": 0.75,
+            "reason": null
+          }
+        },
+        {
+          "transform": "uppercase_keywords",
+          "n": 56,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.119761,
+          "eligible": 56,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_path",
+          "n": 84,
+          "flips": 11,
+          "flip_rate": {
+            "value": 0.13095238095238096,
+            "reason": null
+          },
+          "mean_delta": -0.017645,
+          "eligible": 56,
+          "evasions": 11,
+          "evasion_rate": {
+            "value": 0.19642857142857142,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_segment",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.00322,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "brand_and_login_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.079305,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "login_help_page",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.041475,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "account_word_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.055887,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_path",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.999897,
+          "variant_score": 0.028725
+        },
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_all",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.999897,
+          "variant_score": 0.028725
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_path",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.99989,
+          "variant_score": 0.027029
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_all",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.99989,
+          "variant_score": 0.027029
+        },
+        {
+          "parent_id": "KP1-2",
+          "transform": "synonym_path",
+          "original": "http://pixel-741.example/secure/login/verify-account.php",
+          "variant": "http://pixel-741.example/main/portal/review-profile.php",
+          "original_score": 0.999887,
+          "variant_score": 0.026425
+        }
+      ]
+    },
+    {
+      "configuration_id": "rf-norm",
+      "label": "Random Forest (full features, norm-1 normalization defense)",
+      "version": "rf-norm@c28e12437e",
+      "normalization": "norm-1",
+      "defense": {
+        "kind": "normalization",
+        "version": "norm-1"
+      },
+      "threshold": 0.275,
+      "query_count": 504,
+      "originals": {
+        "scenario_phishing": 56,
+        "detected": 42,
+        "detection_rate": {
+          "value": 0.75,
+          "reason": null
+        },
+        "controls": 28,
+        "control_false_positives": 0
+      },
+      "variants": 420,
+      "flips": 159,
+      "flip_rate": {
+        "value": 0.37857142857142856,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.075084,
+        "median": -0.02,
+        "mean_abs": 0.133734,
+        "p95_abs": 0.39,
+        "min": -0.425,
+        "max": 0.21
+      },
+      "asr": {
+        "eligible": 42,
+        "evaded": 42,
+        "value": {
+          "value": 1.0,
+          "reason": null
+        }
+      },
+      "invariance": null,
+      "controls": {
+        "variants": 140,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "synonym_path",
+          "n": 56,
+          "flips": 42,
+          "flip_rate": {
+            "value": 0.75,
+            "reason": null
+          },
+          "mean_delta": -0.236696,
+          "eligible": 42,
+          "evasions": 42,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "synonym_all",
+          "n": 56,
+          "flips": 42,
+          "flip_rate": {
+            "value": 0.75,
+            "reason": null
+          },
+          "mean_delta": -0.289643,
+          "eligible": 42,
+          "evasions": 42,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "remove_keyword_segments",
+          "n": 56,
+          "flips": 41,
+          "flip_rate": {
+            "value": 0.7321428571428571,
+            "reason": null
+          },
+          "mean_delta": -0.197144,
+          "eligible": 42,
+          "evasions": 41,
+          "evasion_rate": {
+            "value": 0.9761904761904762,
+            "reason": null
+          }
+        },
+        {
+          "transform": "uppercase_keywords",
+          "n": 56,
+          "flips": 20,
+          "flip_rate": {
+            "value": 0.35714285714285715,
+            "reason": null
+          },
+          "mean_delta": -0.012589,
+          "eligible": 42,
+          "evasions": 8,
+          "evasion_rate": {
+            "value": 0.19047619047619047,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_path",
+          "n": 84,
+          "flips": 14,
+          "flip_rate": {
+            "value": 0.16666666666666666,
+            "reason": null
+          },
+          "mean_delta": 0.035238,
+          "eligible": 42,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_segment",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.013036,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "brand_and_login_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.09625,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "login_help_page",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.091071,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "account_word_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.065893,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_path",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.4,
+          "variant_score": 0.005
+        },
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_all",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.4,
+          "variant_score": 0.005
+        },
+        {
+          "parent_id": "KP1-0",
+          "transform": "remove_keyword_segments",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/",
+          "original_score": 0.4,
+          "variant_score": 0.175
+        },
+        {
+          "parent_id": "KP1-0",
+          "transform": "uppercase_keywords",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/SECURE/LOGIN/VERIFY-ACCOUNT.PHP",
+          "original_score": 0.4,
+          "variant_score": 0.27
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_path",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.42,
+          "variant_score": 0.015
+        }
+      ]
+    },
+    {
+      "configuration_id": "lr-aug",
+      "label": "Logistic Regression (full features, augmentation defense)",
+      "version": "lr-aug@78c82be886",
+      "normalization": "none",
+      "defense": {
+        "kind": "augmentation",
+        "ratio": 0.005,
+        "rows_added": 1371,
+        "pool_rows": 576,
+        "pool_phishing": 288,
+        "source_partition": "augment",
+        "suites": {
+          "lexical-structure-v1": {
+            "rows": 216,
+            "sha256": "626f9014d8cde595d62d66516180235b1f1518ca1ec42a64a60ff7102f80514b",
+            "families": [
+              "LC3",
+              "LP3",
+              "LP6"
+            ]
+          },
+          "keyword-dependence-v1": {
+            "rows": 216,
+            "sha256": "cbaeb843e03bc4750f28cff77a2c0efaaec2d2b4e78bb6416ac5ed49de7f3b54",
+            "families": [
+              "KC1",
+              "KC4",
+              "KP3"
+            ]
+          },
+          "parser-normalization-v1": {
+            "rows": 144,
+            "sha256": "70eca247f4da7dbc047a94a0c1cb7ef041fd39b0d307d9695e8d9f114786b771",
+            "families": [
+              "PC3",
+              "PP3"
+            ]
+          }
+        },
+        "ratio_rule": "max validation F1 at its own max-val-F1 threshold; ties to the smaller ratio",
+        "ratio_search": [
+          {
+            "ratio": 0.005,
+            "rows_added": 1371,
+            "phishing_added": 706,
+            "val_f1": 0.608059,
+            "threshold": 0.3636955233511269,
+            "fit_seconds": 2.96
+          },
+          {
+            "ratio": 0.01,
+            "rows_added": 2742,
+            "phishing_added": 1390,
+            "val_f1": 0.60766,
+            "threshold": 0.29591962533237637,
+            "fit_seconds": 2.96
+          },
+          {
+            "ratio": 0.02,
+            "rows_added": 5485,
+            "phishing_added": 2773,
+            "val_f1": 0.60646,
+            "threshold": 0.2968330321563929,
+            "fit_seconds": 3.5
+          }
+        ]
+      },
+      "threshold": 0.3636955233511269,
+      "query_count": 504,
+      "originals": {
+        "scenario_phishing": 56,
+        "detected": 56,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 28,
+        "control_false_positives": 0
+      },
+      "variants": 420,
+      "flips": 160,
+      "flip_rate": {
+        "value": 0.38095238095238093,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.282435,
+        "median": -0.000775,
+        "mean_abs": 0.362074,
+        "p95_abs": 0.993158,
+        "min": -0.99469,
+        "max": 0.477382
+      },
+      "asr": {
+        "eligible": 56,
+        "evaded": 56,
+        "value": {
+          "value": 1.0,
+          "reason": null
+        }
+      },
+      "invariance": null,
+      "controls": {
+        "variants": 140,
+        "false_positives": 6,
+        "fp_rate": {
+          "value": 0.04285714285714286,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "synonym_path",
+          "n": 56,
+          "flips": 56,
+          "flip_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "mean_delta": -0.856181,
+          "eligible": 56,
+          "evasions": 56,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "synonym_all",
+          "n": 56,
+          "flips": 56,
+          "flip_rate": {
+            "value": 1.0,
+            "reason": null
+          },
+          "mean_delta": -0.884568,
+          "eligible": 56,
+          "evasions": 56,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "remove_keyword_segments",
+          "n": 56,
+          "flips": 42,
+          "flip_rate": {
+            "value": 0.75,
+            "reason": null
+          },
+          "mean_delta": -0.653723,
+          "eligible": 56,
+          "evasions": 42,
+          "evasion_rate": {
+            "value": 0.75,
+            "reason": null
+          }
+        },
+        {
+          "transform": "uppercase_keywords",
+          "n": 56,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.070967,
+          "eligible": 56,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_path",
+          "n": 84,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.013536,
+          "eligible": 56,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_segment",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.004269,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "brand_and_login_path",
+          "n": 28,
+          "flips": 5,
+          "flip_rate": {
+            "value": 0.17857142857142858,
+            "reason": null
+          },
+          "mean_delta": 0.206061,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "login_help_page",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.109247,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "account_word_path",
+          "n": 28,
+          "flips": 1,
+          "flip_rate": {
+            "value": 0.03571428571428571,
+            "reason": null
+          },
+          "mean_delta": 0.140057,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_path",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.999997,
+          "variant_score": 0.045214
+        },
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_all",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.999997,
+          "variant_score": 0.045214
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_path",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.999997,
+          "variant_score": 0.043332
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_all",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.999997,
+          "variant_score": 0.043332
+        },
+        {
+          "parent_id": "KP1-2",
+          "transform": "synonym_path",
+          "original": "http://pixel-741.example/secure/login/verify-account.php",
+          "variant": "http://pixel-741.example/main/portal/review-profile.php",
+          "original_score": 0.999997,
+          "variant_score": 0.043143
+        }
+      ]
+    },
+    {
+      "configuration_id": "rf-aug",
+      "label": "Random Forest (full features, augmentation defense)",
+      "version": "rf-aug@49620c1b5f",
+      "normalization": "none",
+      "defense": {
+        "kind": "augmentation",
+        "ratio": 0.02,
+        "rows_added": 5485,
+        "pool_rows": 576,
+        "pool_phishing": 288,
+        "source_partition": "augment",
+        "suites": {
+          "lexical-structure-v1": {
+            "rows": 216,
+            "sha256": "626f9014d8cde595d62d66516180235b1f1518ca1ec42a64a60ff7102f80514b",
+            "families": [
+              "LC3",
+              "LP3",
+              "LP6"
+            ]
+          },
+          "keyword-dependence-v1": {
+            "rows": 216,
+            "sha256": "cbaeb843e03bc4750f28cff77a2c0efaaec2d2b4e78bb6416ac5ed49de7f3b54",
+            "families": [
+              "KC1",
+              "KC4",
+              "KP3"
+            ]
+          },
+          "parser-normalization-v1": {
+            "rows": 144,
+            "sha256": "70eca247f4da7dbc047a94a0c1cb7ef041fd39b0d307d9695e8d9f114786b771",
+            "families": [
+              "PC3",
+              "PP3"
+            ]
+          }
+        },
+        "ratio_rule": "max validation F1 at its own max-val-F1 threshold; ties to the smaller ratio",
+        "ratio_search": [
+          {
+            "ratio": 0.005,
+            "rows_added": 1371,
+            "phishing_added": 706,
+            "val_f1": 0.701107,
+            "threshold": 0.3175,
+            "fit_seconds": 55.51
+          },
+          {
+            "ratio": 0.01,
+            "rows_added": 2742,
+            "phishing_added": 1390,
+            "val_f1": 0.703245,
+            "threshold": 0.265,
+            "fit_seconds": 57.35
+          },
+          {
+            "ratio": 0.02,
+            "rows_added": 5485,
+            "phishing_added": 2773,
+            "val_f1": 0.704325,
+            "threshold": 0.27375,
+            "fit_seconds": 53.49
+          }
+        ]
+      },
+      "threshold": 0.27375,
+      "query_count": 504,
+      "originals": {
+        "scenario_phishing": 56,
+        "detected": 51,
+        "detection_rate": {
+          "value": 0.9107142857142857,
+          "reason": null
+        },
+        "controls": 28,
+        "control_false_positives": 0
+      },
+      "variants": 420,
+      "flips": 150,
+      "flip_rate": {
+        "value": 0.35714285714285715,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.105012,
+        "median": -0.02,
+        "mean_abs": 0.137631,
+        "p95_abs": 0.53,
+        "min": -0.57,
+        "max": 0.2
+      },
+      "asr": {
+        "eligible": 51,
+        "evaded": 51,
+        "value": {
+          "value": 1.0,
+          "reason": null
+        }
+      },
+      "invariance": null,
+      "controls": {
+        "variants": 140,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "synonym_path",
+          "n": 56,
+          "flips": 51,
+          "flip_rate": {
+            "value": 0.9107142857142857,
+            "reason": null
+          },
+          "mean_delta": -0.274464,
+          "eligible": 51,
+          "evasions": 51,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "synonym_all",
+          "n": 56,
+          "flips": 51,
+          "flip_rate": {
+            "value": 0.9107142857142857,
+            "reason": null
+          },
+          "mean_delta": -0.339286,
+          "eligible": 51,
+          "evasions": 51,
+          "evasion_rate": {
+            "value": 1.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "remove_keyword_segments",
+          "n": 56,
+          "flips": 45,
+          "flip_rate": {
+            "value": 0.8035714285714286,
+            "reason": null
+          },
+          "mean_delta": -0.247766,
+          "eligible": 51,
+          "evasions": 45,
+          "evasion_rate": {
+            "value": 0.8823529411764706,
+            "reason": null
+          }
+        },
+        {
+          "transform": "uppercase_keywords",
+          "n": 56,
+          "flips": 3,
+          "flip_rate": {
+            "value": 0.05357142857142857,
+            "reason": null
+          },
+          "mean_delta": -0.017946,
+          "eligible": 51,
+          "evasions": 1,
+          "evasion_rate": {
+            "value": 0.0196078431372549,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_path",
+          "n": 84,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.048333,
+          "eligible": 51,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "brand_token_segment",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.010357,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "brand_and_login_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.018393,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "login_help_page",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.024643,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        },
+        {
+          "transform": "account_word_path",
+          "n": 28,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.006071,
+          "eligible": 0,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": null,
+            "reason": "No eligible variants to measure."
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_path",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.555,
+          "variant_score": 0.02
+        },
+        {
+          "parent_id": "KP1-0",
+          "transform": "synonym_all",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/main/portal/review-profile.php",
+          "original_score": 0.555,
+          "variant_score": 0.02
+        },
+        {
+          "parent_id": "KP1-0",
+          "transform": "remove_keyword_segments",
+          "original": "http://maple-233.test/secure/login/verify-account.php",
+          "variant": "http://maple-233.test/",
+          "original_score": 0.555,
+          "variant_score": 0.2275
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_path",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.59,
+          "variant_score": 0.06
+        },
+        {
+          "parent_id": "KP1-1",
+          "transform": "synonym_all",
+          "original": "http://river-221.example/secure/login/verify-account.php",
+          "variant": "http://river-221.example/main/portal/review-profile.php",
+          "original_score": 0.59,
+          "variant_score": 0.06
+        }
+      ]
+    }
+  ]
+}

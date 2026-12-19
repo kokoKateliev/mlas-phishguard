@@ -1,0 +1,81 @@
+{
+  "seeds": {
+    "20261204": {
+      "lr-full": {
+        "precision": 0.630429,
+        "recall": 0.5545,
+        "f1": 0.590032,
+        "mcc": 0.557277,
+        "average_precision": 0.618446
+      },
+      "rf-full": {
+        "precision": 0.772638,
+        "recall": 0.591194,
+        "f1": 0.669846,
+        "mcc": 0.651278,
+        "average_precision": 0.741617
+      }
+    },
+    "1": {
+      "lr-full": {
+        "precision": 0.794775,
+        "recall": 0.453054,
+        "f1": 0.577124,
+        "mcc": 0.575264,
+        "average_precision": 0.660739
+      },
+      "rf-full": {
+        "precision": 0.758659,
+        "recall": 0.728038,
+        "f1": 0.743033,
+        "mcc": 0.720761,
+        "average_precision": 0.76655
+      }
+    },
+    "2": {
+      "lr-full": {
+        "precision": 0.781224,
+        "recall": 0.407639,
+        "f1": 0.535735,
+        "mcc": 0.538795,
+        "average_precision": 0.658337
+      },
+      "rf-full": {
+        "precision": 0.825602,
+        "recall": 0.687527,
+        "f1": 0.750265,
+        "mcc": 0.733716,
+        "average_precision": 0.790071
+      }
+    },
+    "3": {
+      "lr-full": {
+        "precision": 0.770619,
+        "recall": 0.451759,
+        "f1": 0.569601,
+        "mcc": 0.563996,
+        "average_precision": 0.649356
+      },
+      "rf-full": {
+        "precision": 0.79408,
+        "recall": 0.665875,
+        "f1": 0.724348,
+        "mcc": 0.705233,
+        "average_precision": 0.764708
+      }
+    }
+  },
+  "bootstrap_main": {
+    "lr-full": {
+      "f1": 0.590032154340836,
+      "lo": 0.4762430591042303,
+      "hi": 0.6822638754822569
+    },
+    "rf-full": {
+      "f1": 0.6698459280997799,
+      "lo": 0.5901062791916256,
+      "hi": 0.735864756131954
+    }
+  },
+  "point": "max_val_f1"
+}

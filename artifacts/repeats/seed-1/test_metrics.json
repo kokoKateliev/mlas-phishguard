@@ -1,0 +1,20 @@
+{
+  "dataset_id": "ds-6ccd706250e1",
+  "split_id": "split-3dafb7b550fe",
+  "test_rows": 56467,
+  "test_phishing": 4633,
+  "lr-full": {
+    "precision": 0.794775,
+    "recall": 0.453054,
+    "f1": 0.577124,
+    "mcc": 0.575264,
+    "average_precision": 0.660739
+  },
+  "rf-full": {
+    "precision": 0.758659,
+    "recall": 0.728038,
+    "f1": 0.743033,
+    "mcc": 0.720761,
+    "average_precision": 0.76655
+  }
+}

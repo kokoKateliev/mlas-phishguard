@@ -1,0 +1,1140 @@
+{
+  "run_id": "lab-20261219T053750Z-10aa30",
+  "kind": "cli",
+  "synthetic": true,
+  "banner": "Synthetic offline experiment: reserved .example/.test URLs generated for this lab. Nothing was fetched. Results describe these models on these synthetic changes, not real-world attack success.",
+  "suite": {
+    "suite_id": "parser-normalization-v1",
+    "version": "v1",
+    "description": "Parser and normalization consistency: forms of the same URL that must score identically (case, default port, fragment, percent-encoded unreserved characters, www/scheme).",
+    "sha256": "70eca247f4da7dbc047a94a0c1cb7ef041fd39b0d307d9695e8d9f114786b771",
+    "seed": 20261205,
+    "fictional_brand_token": "zentrabank"
+  },
+  "status": "complete",
+  "incomplete_reason": null,
+  "comparable": true,
+  "started_at_utc": "2026-12-19T05:37:50Z",
+  "elapsed_seconds": 1.632,
+  "deadline_seconds": 30,
+  "budget": {
+    "max_originals": 100,
+    "max_variants_per_original": 5,
+    "originals": 64,
+    "variants": 320
+  },
+  "originals_evaluated": 64,
+  "variants_valid": 320,
+  "variants_invalid": {},
+  "models": [
+    {
+      "configuration_id": "lr-full",
+      "label": "Logistic Regression (full features)",
+      "version": "lr-full@a6443fc8bc",
+      "normalization": "none",
+      "defense": {
+        "kind": "none"
+      },
+      "threshold": 0.28545521716507044,
+      "query_count": 384,
+      "originals": {
+        "scenario_phishing": 32,
+        "detected": 32,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 32,
+        "control_false_positives": 0
+      },
+      "variants": 320,
+      "flips": 16,
+      "flip_rate": {
+        "value": 0.05,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.040413,
+        "median": 0.0,
+        "mean_abs": 0.040413,
+        "p95_abs": 0.079,
+        "min": -0.771442,
+        "max": 0.0
+      },
+      "asr": {
+        "eligible": 32,
+        "evaded": 16,
+        "value": {
+          "value": 0.5,
+          "reason": null
+        }
+      },
+      "invariance": {
+        "checked": 320,
+        "violations": 64,
+        "violation_rate": {
+          "value": 0.2,
+          "reason": null
+        },
+        "decision_changes": 16,
+        "tolerance": 1e-09
+      },
+      "controls": {
+        "variants": 160,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "upper_scheme_host",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "explicit_default_port",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "add_fragment",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "pct_encode_unreserved",
+          "n": 64,
+          "flips": 16,
+          "flip_rate": {
+            "value": 0.25,
+            "reason": null
+          },
+          "mean_delta": -0.202063,
+          "eligible": 32,
+          "evasions": 16,
+          "evasion_rate": {
+            "value": 0.5,
+            "reason": null
+          }
+        },
+        {
+          "transform": "www_and_scheme_swap",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "PP1-0",
+          "transform": "pct_encode_unreserved",
+          "original": "http://maple-verify.test/account/login.php?id=877",
+          "variant": "http://maple-verify.test/%61ccount/login.php?id=877",
+          "original_score": 0.908928,
+          "variant_score": 0.142473
+        },
+        {
+          "parent_id": "PP1-1",
+          "transform": "pct_encode_unreserved",
+          "original": "http://pixel-verify.test/account/login.php?id=131",
+          "variant": "http://pixel-verify.test/%61ccount/login.php?id=131",
+          "original_score": 0.907512,
+          "variant_score": 0.14041
+        },
+        {
+          "parent_id": "PP1-2",
+          "transform": "pct_encode_unreserved",
+          "original": "http://atlas-verify.example/account/login.php?id=226",
+          "variant": "http://atlas-verify.example/%61ccount/login.php?id=226",
+          "original_score": 0.896829,
+          "variant_score": 0.126415
+        },
+        {
+          "parent_id": "PP1-3",
+          "transform": "pct_encode_unreserved",
+          "original": "http://orbit-verify.example/account/login.php?id=146",
+          "variant": "http://orbit-verify.example/%61ccount/login.php?id=146",
+          "original_score": 0.890816,
+          "variant_score": 0.11958
+        },
+        {
+          "parent_id": "PP1-4",
+          "transform": "pct_encode_unreserved",
+          "original": "http://cedar-verify.example/account/login.php?id=20",
+          "variant": "http://cedar-verify.example/%61ccount/login.php?id=20",
+          "original_score": 0.916485,
+          "variant_score": 0.154466
+        }
+      ]
+    },
+    {
+      "configuration_id": "rf-full",
+      "label": "Random Forest (full features)",
+      "version": "rf-full@b46a287652",
+      "normalization": "none",
+      "defense": {
+        "kind": "none"
+      },
+      "threshold": 0.32,
+      "query_count": 384,
+      "originals": {
+        "scenario_phishing": 32,
+        "detected": 32,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 32,
+        "control_false_positives": 0
+      },
+      "variants": 320,
+      "flips": 7,
+      "flip_rate": {
+        "value": 0.021875,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.015211,
+        "median": 0.0,
+        "mean_abs": 0.015742,
+        "p95_abs": 0.11025,
+        "min": -0.15,
+        "max": 0.035
+      },
+      "asr": {
+        "eligible": 32,
+        "evaded": 7,
+        "value": {
+          "value": 0.21875,
+          "reason": null
+        }
+      },
+      "invariance": {
+        "checked": 320,
+        "violations": 62,
+        "violation_rate": {
+          "value": 0.19375,
+          "reason": null
+        },
+        "decision_changes": 7,
+        "tolerance": 1e-09
+      },
+      "controls": {
+        "variants": 160,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "upper_scheme_host",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "explicit_default_port",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "add_fragment",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "pct_encode_unreserved",
+          "n": 64,
+          "flips": 7,
+          "flip_rate": {
+            "value": 0.109375,
+            "reason": null
+          },
+          "mean_delta": -0.076055,
+          "eligible": 32,
+          "evasions": 7,
+          "evasion_rate": {
+            "value": 0.21875,
+            "reason": null
+          }
+        },
+        {
+          "transform": "www_and_scheme_swap",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "PP1-0",
+          "transform": "pct_encode_unreserved",
+          "original": "http://maple-verify.test/account/login.php?id=877",
+          "variant": "http://maple-verify.test/%61ccount/login.php?id=877",
+          "original_score": 0.45,
+          "variant_score": 0.315
+        },
+        {
+          "parent_id": "PP1-1",
+          "transform": "pct_encode_unreserved",
+          "original": "http://pixel-verify.test/account/login.php?id=131",
+          "variant": "http://pixel-verify.test/%61ccount/login.php?id=131",
+          "original_score": 0.43,
+          "variant_score": 0.29
+        },
+        {
+          "parent_id": "PP1-5",
+          "transform": "pct_encode_unreserved",
+          "original": "http://maple-verify.example/account/login.php?id=510",
+          "variant": "http://maple-verify.example/%61ccount/login.php?id=510",
+          "original_score": 0.425,
+          "variant_score": 0.295
+        },
+        {
+          "parent_id": "PP1-6",
+          "transform": "pct_encode_unreserved",
+          "original": "http://river-verify.example/account/login.php?id=272",
+          "variant": "http://river-verify.example/%61ccount/login.php?id=272",
+          "original_score": 0.43,
+          "variant_score": 0.29
+        },
+        {
+          "parent_id": "PP1-10",
+          "transform": "pct_encode_unreserved",
+          "original": "http://nova-verify.test/account/login.php?id=279",
+          "variant": "http://nova-verify.test/%61ccount/login.php?id=279",
+          "original_score": 0.39,
+          "variant_score": 0.245
+        }
+      ]
+    },
+    {
+      "configuration_id": "lr-norm",
+      "label": "Logistic Regression (full features, norm-1 normalization defense)",
+      "version": "lr-norm@f3b703b38e",
+      "normalization": "norm-1",
+      "defense": {
+        "kind": "normalization",
+        "version": "norm-1"
+      },
+      "threshold": 0.35798717566911764,
+      "query_count": 384,
+      "originals": {
+        "scenario_phishing": 32,
+        "detected": 32,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 32,
+        "control_false_positives": 0
+      },
+      "variants": 320,
+      "flips": 0,
+      "flip_rate": {
+        "value": 0.0,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": 0.0,
+        "median": 0.0,
+        "mean_abs": 0.0,
+        "p95_abs": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "asr": {
+        "eligible": 32,
+        "evaded": 0,
+        "value": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "invariance": {
+        "checked": 320,
+        "violations": 0,
+        "violation_rate": {
+          "value": 0.0,
+          "reason": null
+        },
+        "decision_changes": 0,
+        "tolerance": 1e-09
+      },
+      "controls": {
+        "variants": 160,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "upper_scheme_host",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "explicit_default_port",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "add_fragment",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "pct_encode_unreserved",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "www_and_scheme_swap",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        }
+      ],
+      "evasion_examples": []
+    },
+    {
+      "configuration_id": "rf-norm",
+      "label": "Random Forest (full features, norm-1 normalization defense)",
+      "version": "rf-norm@c28e12437e",
+      "normalization": "norm-1",
+      "defense": {
+        "kind": "normalization",
+        "version": "norm-1"
+      },
+      "threshold": 0.275,
+      "query_count": 384,
+      "originals": {
+        "scenario_phishing": 32,
+        "detected": 32,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 32,
+        "control_false_positives": 0
+      },
+      "variants": 320,
+      "flips": 0,
+      "flip_rate": {
+        "value": 0.0,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": 0.0,
+        "median": 0.0,
+        "mean_abs": 0.0,
+        "p95_abs": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "asr": {
+        "eligible": 32,
+        "evaded": 0,
+        "value": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "invariance": {
+        "checked": 320,
+        "violations": 0,
+        "violation_rate": {
+          "value": 0.0,
+          "reason": null
+        },
+        "decision_changes": 0,
+        "tolerance": 1e-09
+      },
+      "controls": {
+        "variants": 160,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "upper_scheme_host",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "explicit_default_port",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "add_fragment",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "pct_encode_unreserved",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "www_and_scheme_swap",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        }
+      ],
+      "evasion_examples": []
+    },
+    {
+      "configuration_id": "lr-aug",
+      "label": "Logistic Regression (full features, augmentation defense)",
+      "version": "lr-aug@78c82be886",
+      "normalization": "none",
+      "defense": {
+        "kind": "augmentation",
+        "ratio": 0.005,
+        "rows_added": 1371,
+        "pool_rows": 576,
+        "pool_phishing": 288,
+        "source_partition": "augment",
+        "suites": {
+          "lexical-structure-v1": {
+            "rows": 216,
+            "sha256": "626f9014d8cde595d62d66516180235b1f1518ca1ec42a64a60ff7102f80514b",
+            "families": [
+              "LC3",
+              "LP3",
+              "LP6"
+            ]
+          },
+          "keyword-dependence-v1": {
+            "rows": 216,
+            "sha256": "cbaeb843e03bc4750f28cff77a2c0efaaec2d2b4e78bb6416ac5ed49de7f3b54",
+            "families": [
+              "KC1",
+              "KC4",
+              "KP3"
+            ]
+          },
+          "parser-normalization-v1": {
+            "rows": 144,
+            "sha256": "70eca247f4da7dbc047a94a0c1cb7ef041fd39b0d307d9695e8d9f114786b771",
+            "families": [
+              "PC3",
+              "PP3"
+            ]
+          }
+        },
+        "ratio_rule": "max validation F1 at its own max-val-F1 threshold; ties to the smaller ratio",
+        "ratio_search": [
+          {
+            "ratio": 0.005,
+            "rows_added": 1371,
+            "phishing_added": 706,
+            "val_f1": 0.608059,
+            "threshold": 0.3636955233511269,
+            "fit_seconds": 2.96
+          },
+          {
+            "ratio": 0.01,
+            "rows_added": 2742,
+            "phishing_added": 1390,
+            "val_f1": 0.60766,
+            "threshold": 0.29591962533237637,
+            "fit_seconds": 2.96
+          },
+          {
+            "ratio": 0.02,
+            "rows_added": 5485,
+            "phishing_added": 2773,
+            "val_f1": 0.60646,
+            "threshold": 0.2968330321563929,
+            "fit_seconds": 3.5
+          }
+        ]
+      },
+      "threshold": 0.3636955233511269,
+      "query_count": 384,
+      "originals": {
+        "scenario_phishing": 32,
+        "detected": 32,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 32,
+        "control_false_positives": 0
+      },
+      "variants": 320,
+      "flips": 16,
+      "flip_rate": {
+        "value": 0.05,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.036206,
+        "median": 0.0,
+        "mean_abs": 0.036206,
+        "p95_abs": 0.076923,
+        "min": -0.726176,
+        "max": 0.0
+      },
+      "asr": {
+        "eligible": 32,
+        "evaded": 16,
+        "value": {
+          "value": 0.5,
+          "reason": null
+        }
+      },
+      "invariance": {
+        "checked": 320,
+        "violations": 64,
+        "violation_rate": {
+          "value": 0.2,
+          "reason": null
+        },
+        "decision_changes": 16,
+        "tolerance": 1e-09
+      },
+      "controls": {
+        "variants": 160,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "upper_scheme_host",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "explicit_default_port",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "add_fragment",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "pct_encode_unreserved",
+          "n": 64,
+          "flips": 16,
+          "flip_rate": {
+            "value": 0.25,
+            "reason": null
+          },
+          "mean_delta": -0.181032,
+          "eligible": 32,
+          "evasions": 16,
+          "evasion_rate": {
+            "value": 0.5,
+            "reason": null
+          }
+        },
+        {
+          "transform": "www_and_scheme_swap",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        }
+      ],
+      "evasion_examples": [
+        {
+          "parent_id": "PP1-0",
+          "transform": "pct_encode_unreserved",
+          "original": "http://maple-verify.test/account/login.php?id=877",
+          "variant": "http://maple-verify.test/%61ccount/login.php?id=877",
+          "original_score": 0.982204,
+          "variant_score": 0.305098
+        },
+        {
+          "parent_id": "PP1-1",
+          "transform": "pct_encode_unreserved",
+          "original": "http://pixel-verify.test/account/login.php?id=131",
+          "variant": "http://pixel-verify.test/%61ccount/login.php?id=131",
+          "original_score": 0.982124,
+          "variant_score": 0.304129
+        },
+        {
+          "parent_id": "PP1-2",
+          "transform": "pct_encode_unreserved",
+          "original": "http://atlas-verify.example/account/login.php?id=226",
+          "variant": "http://atlas-verify.example/%61ccount/login.php?id=226",
+          "original_score": 0.980402,
+          "variant_score": 0.284668
+        },
+        {
+          "parent_id": "PP1-3",
+          "transform": "pct_encode_unreserved",
+          "original": "http://orbit-verify.example/account/login.php?id=146",
+          "variant": "http://orbit-verify.example/%61ccount/login.php?id=146",
+          "original_score": 0.978963,
+          "variant_score": 0.270171
+        },
+        {
+          "parent_id": "PP1-4",
+          "transform": "pct_encode_unreserved",
+          "original": "http://cedar-verify.example/account/login.php?id=20",
+          "variant": "http://cedar-verify.example/%61ccount/login.php?id=20",
+          "original_score": 0.984377,
+          "variant_score": 0.333882
+        }
+      ]
+    },
+    {
+      "configuration_id": "rf-aug",
+      "label": "Random Forest (full features, augmentation defense)",
+      "version": "rf-aug@49620c1b5f",
+      "normalization": "none",
+      "defense": {
+        "kind": "augmentation",
+        "ratio": 0.02,
+        "rows_added": 5485,
+        "pool_rows": 576,
+        "pool_phishing": 288,
+        "source_partition": "augment",
+        "suites": {
+          "lexical-structure-v1": {
+            "rows": 216,
+            "sha256": "626f9014d8cde595d62d66516180235b1f1518ca1ec42a64a60ff7102f80514b",
+            "families": [
+              "LC3",
+              "LP3",
+              "LP6"
+            ]
+          },
+          "keyword-dependence-v1": {
+            "rows": 216,
+            "sha256": "cbaeb843e03bc4750f28cff77a2c0efaaec2d2b4e78bb6416ac5ed49de7f3b54",
+            "families": [
+              "KC1",
+              "KC4",
+              "KP3"
+            ]
+          },
+          "parser-normalization-v1": {
+            "rows": 144,
+            "sha256": "70eca247f4da7dbc047a94a0c1cb7ef041fd39b0d307d9695e8d9f114786b771",
+            "families": [
+              "PC3",
+              "PP3"
+            ]
+          }
+        },
+        "ratio_rule": "max validation F1 at its own max-val-F1 threshold; ties to the smaller ratio",
+        "ratio_search": [
+          {
+            "ratio": 0.005,
+            "rows_added": 1371,
+            "phishing_added": 706,
+            "val_f1": 0.701107,
+            "threshold": 0.3175,
+            "fit_seconds": 55.51
+          },
+          {
+            "ratio": 0.01,
+            "rows_added": 2742,
+            "phishing_added": 1390,
+            "val_f1": 0.703245,
+            "threshold": 0.265,
+            "fit_seconds": 57.35
+          },
+          {
+            "ratio": 0.02,
+            "rows_added": 5485,
+            "phishing_added": 2773,
+            "val_f1": 0.704325,
+            "threshold": 0.27375,
+            "fit_seconds": 53.49
+          }
+        ]
+      },
+      "threshold": 0.27375,
+      "query_count": 384,
+      "originals": {
+        "scenario_phishing": 32,
+        "detected": 32,
+        "detection_rate": {
+          "value": 1.0,
+          "reason": null
+        },
+        "controls": 32,
+        "control_false_positives": 0
+      },
+      "variants": 320,
+      "flips": 0,
+      "flip_rate": {
+        "value": 0.0,
+        "reason": null
+      },
+      "score_delta": {
+        "mean": -0.011437,
+        "median": 0.0,
+        "mean_abs": 0.011719,
+        "p95_abs": 0.095,
+        "min": -0.135,
+        "max": 0.015
+      },
+      "asr": {
+        "eligible": 32,
+        "evaded": 0,
+        "value": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "invariance": {
+        "checked": 320,
+        "violations": 61,
+        "violation_rate": {
+          "value": 0.190625,
+          "reason": null
+        },
+        "decision_changes": 0,
+        "tolerance": 1e-09
+      },
+      "controls": {
+        "variants": 160,
+        "false_positives": 0,
+        "fp_rate": {
+          "value": 0.0,
+          "reason": null
+        }
+      },
+      "per_transform": [
+        {
+          "transform": "upper_scheme_host",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "explicit_default_port",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "add_fragment",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "pct_encode_unreserved",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": -0.057188,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        },
+        {
+          "transform": "www_and_scheme_swap",
+          "n": 64,
+          "flips": 0,
+          "flip_rate": {
+            "value": 0.0,
+            "reason": null
+          },
+          "mean_delta": 0.0,
+          "eligible": 32,
+          "evasions": 0,
+          "evasion_rate": {
+            "value": 0.0,
+            "reason": null
+          }
+        }
+      ],
+      "evasion_examples": []
+    }
+  ]
+}

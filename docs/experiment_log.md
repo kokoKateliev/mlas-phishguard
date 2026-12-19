@@ -202,3 +202,17 @@ Scored all 10 pre-registered configs once. Full tables are in `artifacts/results
 - **Check:** clean rebuild, downloads twice (7/7 files identical), training twice (fingerprints `f9532e555e19a97f` validation, `75b2d6f9a86253d9` test, identical).
 - **Pinned v3 on the project test:** PR-AUC 0.938; served threshold 0.666: precision 0.974, recall 0.674, F1 0.797, FPR 0.16%. Max validation F1 threshold: F1 0.848.
 - **Not reproducible from links:** the 9 Dec PhishTank file (shared privately, sha256 `a1d17c8152a0…`) and Kaggle (login download).
+
+## 2026-12-19 · Rerun on the data the teacher gets
+
+- **Why:** the main results of 5 Dec used a PhishTank file from 4 Dec that we no longer have, so nobody could rerun them.
+- **Setup:** same code, config and seed 20261204, but with the 9 Dec PhishTank file that is in the zip (`ds-6ccd706250e1`,
+  `split-b1ad49843d6a`, the same dataset and split as the blend). Run `run-20261219T052813Z-eval-570b27`.
+- **Result:** Random Forest F1 0.780 → 0.670, logistic regression 0.658 → 0.590. Training `lr-full` and `rf-full` twice
+  gave files with the same SHA-256.
+- **Repeats (slide 02_01: report mean ± std over seeds):** `python -m ml.repeats --seeds 1 2 3`. Forest F1 0.743, 0.750,
+  0.724 on the three new splits (mean over four splits 0.722 ± 0.036), logistic regression 0.577, 0.536, 0.570 (0.568 ±
+  0.023). Domain bootstrap of the main run: forest [0.590, 0.736].
+- **Takeaway:** most of the drop from 0.780 to 0.670 is the split, not the data: our main seed is the hardest of the four
+  for the forest. The forest beats logistic regression on every split. The keyword ablation (+0.019 for the forest) is
+  inside this noise, so we no longer say keywords don't matter. The README now uses the 9 Dec numbers.

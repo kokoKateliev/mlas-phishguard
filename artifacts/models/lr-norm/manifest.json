@@ -2,10 +2,10 @@
   "configuration_id": "lr-norm",
   "family": "logistic_regression",
   "label": "Logistic Regression (full features, norm-1 normalization defense)",
-  "version": "lr-norm@b5066c7032",
+  "version": "lr-norm@f3b703b38e",
   "model_file": "model.joblib",
-  "model_sha256": "b5066c70328459f3cdc9a0cb1ed64b4ce150d1569326f6550c174060a2389796",
-  "trained_at_utc": "2026-12-09T17:06:30Z",
+  "model_sha256": "f3b703b38e63d628da8ae666af9f90bffcb660f7548eda05aea960b9066cac9c",
+  "trained_at_utc": "2026-12-19T05:33:32Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "full",
@@ -66,118 +66,118 @@
     1
   ],
   "positive_class": 1,
-  "threshold": 0.4001047917255106,
+  "threshold": 0.35798717566911764,
   "threshold_rule": "max_val_f1_ties_to_higher_recall",
   "operating_points": {
     "max_val_f1": {
-      "threshold": 0.4001047917255106,
+      "threshold": 0.35798717566911764,
       "validation": {
-        "n": 56472,
+        "n": 56471,
         "confusion": {
-          "tp": 2383,
-          "fp": 1232,
-          "tn": 50602,
-          "fn": 2255
+          "tp": 2595,
+          "fp": 1347,
+          "tn": 50489,
+          "fn": 2040
         },
         "accuracy": {
-          "value": 0.938253,
+          "value": 0.940022,
           "reason": null
         },
         "precision": {
-          "value": 0.659198,
+          "value": 0.658295,
           "reason": null
         },
         "recall": {
-          "value": 0.513799,
+          "value": 0.559871,
           "reason": null
         },
         "f1": {
-          "value": 0.577487,
+          "value": 0.605107,
           "reason": null
         },
         "mcc": {
-          "value": 0.549656,
+          "value": 0.575083,
           "reason": null
         },
         "fpr": {
-          "value": 0.023768,
+          "value": 0.025986,
           "reason": null
         },
         "roc_auc": {
-          "value": 0.899477,
+          "value": 0.90027,
           "reason": null
         },
         "average_precision": {
-          "value": 0.639685,
+          "value": 0.66143,
           "reason": null
         }
       }
     },
     "val_fpr_target": {
       "target": 0.01,
-      "threshold": 0.6615902903438959,
+      "threshold": 0.6343200545022162,
       "validation": {
-        "n": 56472,
+        "n": 56471,
         "confusion": {
-          "tp": 1992,
-          "fp": 517,
-          "tn": 51317,
-          "fn": 2646
+          "tp": 2092,
+          "fp": 518,
+          "tn": 51318,
+          "fn": 2543
         },
         "accuracy": {
-          "value": 0.94399,
+          "value": 0.945795,
           "reason": null
         },
         "precision": {
-          "value": 0.793942,
+          "value": 0.801533,
           "reason": null
         },
         "recall": {
-          "value": 0.429495,
+          "value": 0.451348,
           "reason": null
         },
         "f1": {
-          "value": 0.557437,
+          "value": 0.577502,
           "reason": null
         },
         "mcc": {
-          "value": 0.559021,
+          "value": 0.576994,
           "reason": null
         },
         "fpr": {
-          "value": 0.009974,
+          "value": 0.009993,
           "reason": null
         },
         "roc_auc": {
-          "value": 0.899477,
+          "value": 0.90027,
           "reason": null
         },
         "average_precision": {
-          "value": 0.639685,
+          "value": 0.66143,
           "reason": null
         }
       }
     }
   },
   "calibrated": false,
-  "dataset_id": "ds-b7710492a262",
-  "split_id": "split-4b075a1d1ab5",
+  "dataset_id": "ds-6ccd706250e1",
+  "split_id": "split-b1ad49843d6a",
   "seed": 20261204,
-  "config_hash": "f59801de2658",
+  "config_hash": "8d84b0a83be7",
   "params": {
-    "C": 1
+    "C": 10
   },
   "class_weight": null,
   "selection": {
-    "rule": "hyperparameters copied from lr-full (lr-full@a4be9b83b5)",
+    "rule": "hyperparameters copied from lr-full (lr-full@a6443fc8bc)",
     "params": {
-      "C": 1
+      "C": 10
     }
   },
   "training": {
-    "rows": 274316,
-    "phishing": 32413,
-    "fit_seconds": 1.74,
+    "rows": 274250,
+    "phishing": 32348,
+    "fit_seconds": 2.85,
     "convergence_warnings": []
   },
   "test_partition_used": false,

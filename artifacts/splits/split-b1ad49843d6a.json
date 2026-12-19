@@ -1,0 +1,171 @@
+{
+  "split_id": "split-b1ad49843d6a",
+  "dataset_id": "ds-6ccd706250e1",
+  "seed": 20261204,
+  "config_hash": "8d84b0a83be7",
+  "method_version": "greedy-balanced-1",
+  "method": "seeded class-balanced greedy assignment of whole registrable-domain groups to 20 buckets",
+  "split_config": {
+    "group_by": "registrable_domain",
+    "psl_private_domains": false,
+    "n_buckets": 20,
+    "train_buckets": 14,
+    "val_buckets": 3,
+    "test_buckets": 3,
+    "cv_folds": 3
+  },
+  "assignments_file": "split-b1ad49843d6a.assignments.csv.gz",
+  "assignments_sha256": "71b0c30dc8c8f9e4e145ede6fa572e9540a451badad4bcbdd94e690474a97344",
+  "partitions": {
+    "train": {
+      "urls": 274250,
+      "benign": 241902,
+      "phishing": 32348,
+      "unique_hosts": 86742,
+      "unique_groups": 64975,
+      "phishing_groups": 2806,
+      "by_source": {
+        "kaggle": 241902,
+        "phishtank": 32348
+      },
+      "largest_group_share": 0.047,
+      "top_groups": [
+        {
+          "group": "g-da6b387601",
+          "rows": 12895
+        },
+        {
+          "group": "g-4dc3a76939",
+          "rows": 8627
+        },
+        {
+          "group": "g-31193328f8",
+          "rows": 8273
+        },
+        {
+          "group": "g-9cbaf9245d",
+          "rows": 7227
+        },
+        {
+          "group": "g-d4c9d90273",
+          "rows": 5563
+        }
+      ]
+    },
+    "val": {
+      "urls": 56471,
+      "benign": 51836,
+      "phishing": 4635,
+      "unique_hosts": 20915,
+      "unique_groups": 14765,
+      "phishing_groups": 1215,
+      "by_source": {
+        "kaggle": 51836,
+        "phishtank": 4635
+      },
+      "largest_group_share": 0.0331,
+      "top_groups": [
+        {
+          "group": "g-f52f156024",
+          "rows": 1867
+        },
+        {
+          "group": "g-e2e32b8c8d",
+          "rows": 1704
+        },
+        {
+          "group": "g-d515ac8f26",
+          "rows": 1701
+        },
+        {
+          "group": "g-f1efd3844f",
+          "rows": 1089
+        },
+        {
+          "group": "g-d95166f219",
+          "rows": 1059
+        }
+      ]
+    },
+    "test": {
+      "urls": 56468,
+      "benign": 51835,
+      "phishing": 4633,
+      "unique_hosts": 19259,
+      "unique_groups": 14768,
+      "phishing_groups": 1214,
+      "by_source": {
+        "kaggle": 51835,
+        "phishtank": 4633
+      },
+      "largest_group_share": 0.0295,
+      "top_groups": [
+        {
+          "group": "g-e5dfbc2c97",
+          "rows": 1663
+        },
+        {
+          "group": "g-e475992c7f",
+          "rows": 1523
+        },
+        {
+          "group": "g-5b20f5a422",
+          "rows": 1443
+        },
+        {
+          "group": "g-c4635a642f",
+          "rows": 1274
+        },
+        {
+          "group": "g-f3c5106c41",
+          "rows": 1154
+        }
+      ]
+    }
+  },
+  "row_shares": {
+    "train": 0.7083,
+    "val": 0.1458,
+    "test": 0.1458
+  },
+  "overlap": {
+    "canonical_url": 0,
+    "normalized_url": 0,
+    "host": 0,
+    "group": 0
+  },
+  "cv_folds": [
+    {
+      "fold": 0,
+      "urls": 91417,
+      "benign": 80634,
+      "phishing": 10783,
+      "groups": 21658,
+      "phishing_groups": 938
+    },
+    {
+      "fold": 1,
+      "urls": 91417,
+      "benign": 80634,
+      "phishing": 10783,
+      "groups": 21659,
+      "phishing_groups": 936
+    },
+    {
+      "fold": 2,
+      "urls": 91416,
+      "benign": 80634,
+      "phishing": 10782,
+      "groups": 21658,
+      "phishing_groups": 932
+    }
+  ],
+  "cv_folds_usable": true,
+  "fpr_target": {
+    "configured": 0.01,
+    "effective": 0.01,
+    "rule": "use 0.02 if validation has fewer than 1000 benign URLs",
+    "validation_benign": 51836,
+    "decided_before_test_evaluation": true
+  }
+}

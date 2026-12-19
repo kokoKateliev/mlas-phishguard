@@ -2,10 +2,10 @@
   "configuration_id": "rf-aug",
   "family": "random_forest",
   "label": "Random Forest (full features, augmentation defense)",
-  "version": "rf-aug@c8a8e46e18",
+  "version": "rf-aug@49620c1b5f",
   "model_file": "model.joblib",
-  "model_sha256": "c8a8e46e18e8204a62d1af56af1a67d236f62e7f4896ef0c8f3f0cd03a397acf",
-  "trained_at_utc": "2026-12-09T17:08:58Z",
+  "model_sha256": "49620c1b5f8d1b07600b4fcea4789b82db48c9b5074ae82f96d9f48654c8446f",
+  "trained_at_utc": "2026-12-19T05:37:30Z",
   "sklearn_version": "1.9.1",
   "feature_schema_version": "fs-1",
   "feature_set": "full",
@@ -13,7 +13,7 @@
   "defense": {
     "kind": "augmentation",
     "ratio": 0.02,
-    "rows_added": 5486,
+    "rows_added": 5485,
     "pool_rows": 576,
     "pool_phishing": 288,
     "source_partition": "augment",
@@ -49,27 +49,27 @@
     "ratio_search": [
       {
         "ratio": 0.005,
-        "rows_added": 1372,
-        "phishing_added": 707,
-        "val_f1": 0.702016,
-        "threshold": 0.2483868230358505,
-        "fit_seconds": 34.15
+        "rows_added": 1371,
+        "phishing_added": 706,
+        "val_f1": 0.701107,
+        "threshold": 0.3175,
+        "fit_seconds": 55.51
       },
       {
         "ratio": 0.01,
-        "rows_added": 2743,
+        "rows_added": 2742,
         "phishing_added": 1390,
-        "val_f1": 0.698012,
-        "threshold": 0.3059090909090909,
-        "fit_seconds": 33.46
+        "val_f1": 0.703245,
+        "threshold": 0.265,
+        "fit_seconds": 57.35
       },
       {
         "ratio": 0.02,
-        "rows_added": 5486,
-        "phishing_added": 2774,
-        "val_f1": 0.704091,
-        "threshold": 0.27499999999999997,
-        "fit_seconds": 34.54
+        "rows_added": 5485,
+        "phishing_added": 2773,
+        "val_f1": 0.704325,
+        "threshold": 0.27375,
+        "fit_seconds": 53.49
       }
     ]
   },
@@ -125,82 +125,82 @@
     1
   ],
   "positive_class": 1,
-  "threshold": 0.27499999999999997,
+  "threshold": 0.27375,
   "threshold_rule": "max_val_f1_ties_to_higher_recall",
   "operating_points": {
     "max_val_f1": {
-      "threshold": 0.27499999999999997,
+      "threshold": 0.27375,
       "validation": {
-        "n": 56472,
+        "n": 56471,
         "confusion": {
-          "tp": 3330,
-          "fp": 1491,
-          "tn": 50343,
-          "fn": 1308
+          "tp": 3273,
+          "fp": 1386,
+          "tn": 50450,
+          "fn": 1362
         },
         "accuracy": {
-          "value": 0.950436,
+          "value": 0.951338,
           "reason": null
         },
         "precision": {
-          "value": 0.690728,
+          "value": 0.702511,
           "reason": null
         },
         "recall": {
-          "value": 0.717982,
+          "value": 0.706149,
           "reason": null
         },
         "f1": {
-          "value": 0.704091,
+          "value": 0.704325,
           "reason": null
         },
         "mcc": {
-          "value": 0.677206,
+          "value": 0.677815,
           "reason": null
         },
         "fpr": {
-          "value": 0.028765,
+          "value": 0.026738,
           "reason": null
         },
         "roc_auc": {
-          "value": 0.930397,
+          "value": 0.933225,
           "reason": null
         },
         "average_precision": {
-          "value": 0.665773,
+          "value": 0.665517,
           "reason": null
         }
       }
     },
     "val_fpr_target": {
       "target": 0.01,
-      "threshold": 0.605,
+      "threshold": 0.6316666666666667,
       "validation": {
-        "n": 56472,
+        "n": 56471,
         "confusion": {
-          "tp": 1582,
+          "tp": 1429,
           "fp": 518,
-          "tn": 51316,
-          "fn": 3056
+          "tn": 51318,
+          "fn": 3206
         },
         "accuracy": {
-          "value": 0.936712,
+          "value": 0.934055,
           "reason": null
         },
         "precision": {
-          "value": 0.753333,
+          "value": 0.73395,
           "reason": null
         },
         "recall": {
-          "value": 0.341095,
+          "value": 0.308306,
           "reason": null
         },
         "f1": {
-          "value": 0.469576,
+          "value": 0.434215,
           "reason": null
         },
         "mcc": {
-          "value": 0.480438,
+          "value": 0.448783,
           "reason": null
         },
         "fpr": {
@@ -208,21 +208,21 @@
           "reason": null
         },
         "roc_auc": {
-          "value": 0.930397,
+          "value": 0.933225,
           "reason": null
         },
         "average_precision": {
-          "value": 0.665773,
+          "value": 0.665517,
           "reason": null
         }
       }
     }
   },
   "calibrated": false,
-  "dataset_id": "ds-b7710492a262",
-  "split_id": "split-4b075a1d1ab5",
+  "dataset_id": "ds-6ccd706250e1",
+  "split_id": "split-b1ad49843d6a",
   "seed": 20261204,
-  "config_hash": "f59801de2658",
+  "config_hash": "8d84b0a83be7",
   "params": {
     "n_estimators": 200,
     "max_depth": null,
@@ -230,7 +230,7 @@
   },
   "class_weight": null,
   "selection": {
-    "rule": "hyperparameters copied from rf-full (rf-full@afc4947706)",
+    "rule": "hyperparameters copied from rf-full (rf-full@b46a287652)",
     "params": {
       "n_estimators": 200,
       "max_depth": null,
@@ -238,11 +238,11 @@
     }
   },
   "training": {
-    "rows": 279802,
-    "phishing": 35187,
-    "real_rows": 274316,
-    "synthetic_rows": 5486,
-    "fit_seconds": 34.54,
+    "rows": 279735,
+    "phishing": 35121,
+    "real_rows": 274250,
+    "synthetic_rows": 5485,
+    "fit_seconds": 53.49,
     "convergence_warnings": []
   },
   "test_partition_used": false,

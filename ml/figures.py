@@ -88,7 +88,8 @@ def confusion_matrix(run: dict, out: Path) -> Path:
         for s in ax.spines.values():
             s.set_visible(False)
         ax.set_title(f"{titles[op]}\nthreshold {o['threshold']:.3f}", fontsize=10)
-    fig.suptitle("Random forest, full features: confusion matrix on the test partition (56,474 URLs)",
+    n_test = sum(m["operating_points"]["max_val_f1"]["test"]["confusion"].values())
+    fig.suptitle(f"Random forest, full features: confusion matrix on the test partition ({n_test:,} URLs)",
                  x=0.01, ha="left", fontsize=11, fontweight="bold")
     fig.tight_layout()
     return _save(fig, out, "confusion_matrix.png")

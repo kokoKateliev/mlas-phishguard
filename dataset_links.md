@@ -23,12 +23,13 @@ data/
    [Malicious and Benign URLs](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls), click
    **Download**, unzip the archive and put `urldata.csv` in `data/raw/kaggle/`. It can't be downloaded by script
    because Kaggle needs a login.
-2. **PhishTank (phishing URLs, required).** Run `python -m ml.acquire fetch phishtank`. It downloads the current
-   verified feed (no account needed) into `data/raw/phishtank/verified_online.csv` and records its hash. To retrain the
-   blend, also copy that file to `data/raw/phishtank-2026-12-09/verified_online.csv`. PhishTank only serves today's
-   feed and we can't share ours, so the phishing URLs will differ from the 4 December (main results) and 9 December
-   (blend) files we used, and **the numbers will not match the report exactly**. This also overwrites the tracked
-   files in `artifacts/snapshots/`; `git restore artifacts/snapshots` puts ours back.
+2. **PhishTank (phishing URLs, required).** The submission zip already has our 9 December 2026 file in
+   `data/raw/phishtank/` (and a copy in `data/raw/phishtank-2026-12-09/` for the blend), with its `snapshot.json`, so you
+   don't have to download anything. PhishTank only serves today's feed, so a new download gives different phishing URLs
+   and **the numbers will not match the report**. To refresh anyway, run `python -m ml.acquire fetch phishtank`: it
+   downloads the current verified feed (no account needed) into `data/raw/phishtank/verified_online.csv` and records its
+   hash. That also overwrites the tracked files in `artifacts/snapshots/`; `git restore artifacts/snapshots` puts ours
+   back.
 3. **OpenPhish (optional external check).** `python -m ml.acquire fetch openphish` saves the feed to
    `data/raw/openphish/feed.txt`. Its terms forbid redistribution, and it changes daily.
 4. **Extra lists for the blend model (only to retrain the blend).** Run
@@ -71,7 +72,7 @@ OpenPhish allows academic use but **not redistribution**, so leave it out of the
 | Dataset | Date of the data |
 |---|---|
 | Kaggle | downloaded 4 Dec 2026, no dates inside the file |
-| PhishTank | feeds of 4 Dec 2026 (main results) and 9 Dec 2026 (blend) |
+| PhishTank | feed of 9 Dec 2026 (main results and blend; it is in the submission zip) |
 | OpenPhish | feed of 5 Dec 2026 |
 | Phishing.Database | commit `bd042b7`, file last changed 22 Dec 2025 |
 | JPCERT/CC | commit `e19b194`; 2025-01 to 2026-06 for training, 2026-07 to 2026-09 as held-out test |

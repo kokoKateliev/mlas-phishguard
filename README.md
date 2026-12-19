@@ -19,14 +19,15 @@ This `README.md` is the report of the project.
 
 Phishing links are hard to spot by eye, and one wrong click can give away a password. PhishGuard checks a link from the
 text of its URL alone, without opening the page, so it can warn you before you click. We trained on 345,573 benign URLs
-from Kaggle and 41,689 phishing URLs from PhishTank, and split them by website so that no site appears in both the
-training and the test data. We compare a "always benign" baseline, logistic regression and a Random Forest. The best
-model on the test set is a Random Forest with 45 URL features: it finds 77.1% of the phishing URLs, 79.0% of the URLs it
-flags really are phishing, and its F1 score is 0.780. That score looked too good for real emails, so we trained a second
-model (the blend) on more and newer data. It catches 82.5% of phishing at 1% false alarms on a separate set of sites it
-has never seen. We also tested evasion: changing one character with percent-encoding fools logistic regression half of
-the time (URL normalisation fixes this), but swapping words like "login" still fools every model. On top of the models we
-built a web scanner, an inbox scanner and a Chrome extension.
+from Kaggle and 41,616 phishing URLs from PhishTank, and split them by website so that no site appears in both the
+training and the test data. We compare an "always benign" baseline, logistic regression and a Random Forest. The best
+model is a Random Forest with 45 URL features. On our main test set it finds 59.1% of the phishing URLs, 77.3% of the
+URLs it flags really are phishing, and its F1 score is 0.670. That number depends a lot on which websites end up in the
+test set: over four different splits the forest gets F1 0.722 ± 0.036 and logistic regression 0.568 ± 0.023, so the
+forest wins every time. The forest didn't work well on real emails, so we trained a second model (the blend) on more
+and newer data. On the same test set it gets F1 0.848, and it catches 82.5% of phishing at 1% false alarms on a
+separate set of sites it has never seen. We also tested evasion: changing one character with percent-encoding fools logistic regression half of
+the time (URL normalisation fixes this), but swapping words like "login" still fools every model. We also built a web scanner and an inbox scanner.
 
 **How to read the numbers.** *Precision* is the share of flagged URLs that really are phishing. *Recall* is the share of
 all phishing URLs that get flagged. *F1* combines the two into one number (their harmonic mean, 1.0 is perfect), so a
@@ -41,14 +42,14 @@ At work we get emails with links all day, and one wrong click can leak company d
 they even send employees fake phishing emails to see who clicks. We wanted something that checks the links for you, so
 we built PhishGuard. You can paste a link into it or let it watch your inbox.
 
-It only looks at the text of the URL and never opens the page. We trained on 345,573 benign URLs from Kaggle and 41,689
+It only looks at the text of the URL and never opens the page. We trained on 345,573 benign URLs from Kaggle and 41,616
 phishing URLs from PhishTank, removed duplicates and split by domain so the same site is never in both train and test.
 
-Our best model on that split is a Random Forest with 45 features: F1 0.780, precision 0.790, recall 0.771. Logistic
-regression gets 0.658. On public link lists the forest did much worse (28% of phishing caught at 1% false alarms), so we
+Our best model on that split is a Random Forest with 45 features: F1 0.670, precision 0.773, recall 0.591. Logistic
+regression gets 0.590. On public link lists the forest did much worse (28% of phishing caught at 1% false alarms), so we
 trained a second model, the blend. It combines a Random Forest on more features (66 instead of 45) and more training
 data with a model on character n-grams, and catches 82.5% at 1% false alarms on sites it has never seen. The 28% and the
-82.5% come from different benchmarks, so they show the direction of the gain, not its exact size. In the app the blend
+82.5% come from a benchmark that is different from the main test set, so they show the direction of the gain, not its exact size. In the app the blend
 is an option: by default the Scanner's verdict comes from the 45-feature forest, and the Inbox uses a forest adapted to
 the user's own mailbox when one has been trained.
 
@@ -90,9 +91,8 @@ false positives at 1%, both picked on validation.
 | Source | Used for | Size | Date of the data |
 |:--|:--|--:|:--|
 | [Kaggle](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls) | benign URLs | 345,573 | downloaded 4 Dec 2026, the file has no dates itself |
-| [PhishTank](https://phishtank.org/) (live feed) | phishing, main results | 41,689 | feed of 4 Dec 2026 |
-| PhishTank | phishing, blend model | 41,616 | feed of 9 Dec 2026 |
-| [OpenPhish](https://openphish.com/) | external check only | 29 usable | feed of 5 Dec 2026 |
+| [PhishTank](https://phishtank.org/) (live feed) | phishing, main results and blend model | 41,616 | feed of 9 Dec 2026 (the file is in the zip) |
+| [OpenPhish](https://openphish.com/) | external check only, not in the zip | 29 usable | feed of 5 Dec 2026 |
 | [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) | phishing, blend model | see [dataset_links.md](dataset_links.md) | file last changed 22 Dec 2025 |
 | [JPCERT/CC phishurl-list](https://github.com/JPCERTCC/phishurl-list) | phishing, blend model | see [dataset_links.md](dataset_links.md) | monthly files, Jan 2025 to Jun 2026 for training |
 | [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) | phishing and benign, blend model | see [dataset_links.md](dataset_links.md) | Jul 2024 to Sep 2025 |
@@ -105,7 +105,7 @@ they aren't in the table. They are in [dataset_links.md](dataset_links.md).
 
 Every source, with its link, licence and local file, is listed in [dataset_links.md](dataset_links.md).
 
-10.8% of the main dataset is phishing. We don't use Kaggle's "malicious" rows, because they mix phishing with malware
+10.7% of the main dataset is phishing. We don't use Kaggle's "malicious" rows, because they mix phishing with malware
 and defacement.
 
 One thing almost ruined the dataset: 99.8% of the benign URLs started with `https://www.` and only 4.3% of the phishing
@@ -114,14 +114,17 @@ features.
 
 ### Split
 
-We split by registrable domain with seed 20261204. The split script checks that no URL, host or domain is in more than
-one partition.
+We split by registrable domain with seed 20261204 (70/15/15). The split script checks that no URL, host or domain is in
+more than one partition.
 
 | Partition | URLs | Benign | Phishing |
 |:--|--:|--:|--:|
-| train | 274,316 | 241,903 | 32,413 |
-| validation | 56,472 | 51,834 | 4,638 |
-| test | 56,474 | 51,836 | 4,638 |
+| train | 274,250 | 241,902 | 32,348 |
+| validation | 56,471 | 51,836 | 4,635 |
+| test | 56,468 | 51,835 | 4,633 |
+
+Slide 02_01 says a single test score is one draw and should come with a mean ± std over seeds or folds. So we repeated
+the experiment with three more split seeds (see Section 5) and put a bootstrap interval on the main test score.
 
 ### Features
 
@@ -149,36 +152,61 @@ exists, otherwise `rf-full-platform`, otherwise `rf-full`. The blend is only use
 
 ## 5. Results
 
-Test set of the split above, scored once, thresholds picked on validation.
+Test set of the split above (seed 20261204), scored once, thresholds picked on validation. Section 5.1 shows how much
+these numbers move with other splits.
 
 | Model | Threshold | Precision | Recall | F1 | FPR | PR-AUC | ROC-AUC |
 |:--|:--|:-:|:-:|:-:|:-:|:-:|:-:|
 | Baseline | none | N/A | 0.000 | N/A | 0.00% | 0.082 | 0.500 |
-| Logistic regression | max F1 | 0.744 | 0.590 | 0.658 | 1.82% | 0.696 | 0.907 |
-| Logistic regression | 1% FPR | 0.887 | 0.372 | 0.524 | 0.42% | 0.696 | 0.907 |
-| **Random forest** | max F1 | 0.790 | 0.771 | **0.780** | 1.84% | **0.809** | **0.952** |
-| Random forest | 1% FPR | 0.896 | 0.402 | 0.555 | 0.42% | 0.809 | 0.952 |
+| Logistic regression | max F1 | 0.630 | 0.554 | 0.590 | 2.91% | 0.619 | 0.906 |
+| Logistic regression | 1% FPR | 0.797 | 0.334 | 0.471 | 0.76% | 0.619 | 0.906 |
+| **Random forest** | max F1 | 0.773 | 0.591 | **0.670** | 1.55% | **0.742** | **0.930** |
+| Random forest | 1% FPR | 0.883 | 0.317 | 0.467 | 0.38% | 0.742 | 0.930 |
 
 The forest wins. Accuracy isn't in the table because the baseline already gets 0.918.
 
-In plain words: at its best threshold the forest finds 77% of phishing URLs while wrongly flagging 1.8% of benign ones,
-clearly ahead of logistic regression; with the stricter 1% FPR threshold both models raise far fewer false alarms but
-miss more than half of the phishing.
+In plain words: at its best threshold the forest finds 59% of phishing URLs while wrongly flagging 1.6% of benign ones,
+clearly ahead of logistic regression; with the stricter 1% FPR threshold both models raise fewer false alarms but miss
+about two thirds of the phishing. The 1% FPR threshold is picked on validation, so on the test set the real FPR is
+0.4% (forest) and 0.8% (logistic regression).
 
 ![Confusion matrices of the random forest on the test partition](docs/figures/confusion_matrix.png)
 
 ![Precision-recall curves on the test partition](docs/figures/pr_curves.png)
 
-We also removed feature groups one at a time. Removing path and query hurts most (−0.265 F1 for the forest), so most of
-the signal is not in the domain. Removing the keywords barely matters (−0.012).
+We also removed feature groups one at a time. Using only the host, so without path and query, hurts most (−0.223 F1 for
+the forest, −0.247 for logistic regression), so most of the signal is not in the domain. Removing the structure features
+costs −0.103 (forest), removing the entropy features −0.024. Removing the keywords changes the forest by +0.019 and
+logistic regression by −0.021, which is inside the noise of Section 5.1, so we can't say the keywords help.
 
 ![Change in test F1 when one feature group is removed](docs/figures/ablation.png)
+
+### 5.1 How much does the split matter?
+
+The main split gives the forest F1 0.670, but that is one draw. We repeated split, training and evaluation with three
+more seeds (`python -m ml.repeats`, full features, max-F1 threshold, test partition):
+
+| Seed | LR precision | LR recall | LR F1 | RF precision | RF recall | RF F1 |
+|--:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 20261204 (main) | 0.630 | 0.554 | 0.590 | 0.773 | 0.591 | 0.670 |
+| 1 | 0.795 | 0.453 | 0.577 | 0.759 | 0.728 | 0.743 |
+| 2 | 0.781 | 0.408 | 0.536 | 0.826 | 0.688 | 0.750 |
+| 3 | 0.771 | 0.452 | 0.570 | 0.794 | 0.666 | 0.724 |
+| **mean ± std** | 0.744 ± 0.077 | 0.467 ± 0.062 | 0.568 ± 0.023 | 0.788 ± 0.029 | 0.668 ± 0.057 | **0.722 ± 0.036** |
+
+The forest beats logistic regression on every split, but the size of the gap and the F1 itself move a lot. The main seed
+happens to be the hardest of the four for the forest. A bootstrap over whole domains (1000 draws) puts a 95% interval of
+[0.590, 0.736] around the forest's 0.670 and [0.476, 0.682] around the 0.590 of logistic regression. This is also why
+the grouped cross-validation scores vary so much between folds (forest F1 0.36, 0.79 and 0.82 at threshold 0.5): a few
+big domains and platforms end up together in one fold. Because of this, differences of a few points between models on one
+split, like the keyword ablation, shouldn't be trusted.
 
 ### The blend model
 
 The forest looked good here but flagged 477 of 500 emails in a real mailbox, and on public link lists it caught only
-28% of phishing at 1% false alarms. That's why we trained the blend. It has its own split (newer PhishTank file), so
-don't compare these numbers one to one with the table above.
+28% of phishing at 1% false alarms. That's why we trained the blend. It is scored on the same test set as the table above (same data and split), after
+training on the same training partition plus extra links from other sources (only from domains that are not in the
+validation or test partition). So these numbers can be compared directly with the table above.
 
 | Blend | Precision | Recall | F1 | FPR | PR-AUC | ROC-AUC |
 |:--|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -201,12 +229,13 @@ two numbers should not be compared directly.
 
 ### Errors
 
-* **False negative:** `hxxps://www[.]formtools[.]com/f/info-1240`. A phishing form on a normal form builder. Nothing in
-  the URL is suspicious (forest score 0.035), so the user gets no warning and might fill it in.
-* **False positive:** `hxxps://www[.]6[.]us[.]archive[.]org/stream/1913DesM…/1913cd_djvu.txt`. Just a file on
-  archive.org, but the path is long and full of digits (LR score 0.934). The user gets warned about a safe link.
+* **False negative:** `hxxps://exploreuphold[.]zapier[.]app/`. A phishing page on a builder platform. The URL is short
+  and clean (forest score 0.095, threshold 0.32), so the user gets no warning and might fill it in. Builder and hosting
+  platforms are where our models miss the most.
+* **False positive:** `hxxps://www[.]berlin-north-dakota[.]apartmenthomeliving[.]com/`. A normal home page, but the host
+  has a long hyphenated subdomain (forest score 0.395, LR 0.555). The user gets warned about a safe link.
 
-In total the forest misses 1,061 of 4,638 phishing URLs and gives 952 false alarms on 51,836 benign ones.
+In total the forest misses 1,894 of 4,633 phishing URLs and gives 806 false alarms on 51,835 benign ones.
 
 ### Speed
 
@@ -223,23 +252,29 @@ Then we tried two defences: normalising the URL first (norm-1) and adding synthe
 
 | Model | Clean F1 | Structure | Keywords | Encoding |
 |:--|:-:|:-:|:-:|:-:|
-| LR | 0.658 | 0 / 48 | 56 / 56 | 16 / 32 |
-| LR + norm-1 | 0.604 | 0 / 48 | 56 / 56 | 0 / 32 |
-| LR + augmentation | 0.656 | 0 / 48 | 56 / 56 | 0 / 32 |
-| RF | 0.780 | 0 / 48 | 56 / 56 | 0 / 32 |
-| RF + norm-1 | 0.762 | 8 / 48 | 49 / 49 | 0 / 32 |
-| RF + augmentation | 0.776 | 5 / 47 | 52 / 52 | 3 / 32 |
+| LR | 0.590 | 0 / 48 | 56 / 56 | 16 / 32 |
+| LR + norm-1 | 0.551 | 1 / 48 | 56 / 56 | 0 / 32 |
+| LR + augmentation | 0.588 | 0 / 48 | 56 / 56 | 16 / 32 |
+| RF | 0.670 | 15 / 48 | 21 / 21 | 7 / 32 |
+| RF + norm-1 | 0.669 | 7 / 48 | 42 / 42 | 0 / 32 |
+| RF + augmentation | 0.711 | 2 / 48 | 51 / 51 | 0 / 32 |
 
-In plain words: without a defence no model is fooled by structure changes, every model is fooled by keyword swaps, and
-the encoding trick mainly works on plain logistic regression, where both defences stop it.
+The numbers are "got past / detected before the change", so the bottom of the fraction differs: the forest only detects
+21 of the 56 keyword originals to start with.
+
+In plain words: without a defence structure changes only fool the forest (15 of 48), every model is fooled by keyword
+swaps, and encoding fools logistic regression half of the time and the forest a bit (7 of 32). Both defences fix the
+encoding problem of the forest, but augmentation doesn't help logistic regression.
 
 ![Attack success rate per suite, baseline against defended models](docs/figures/lab_asr.png)
 
-* Encoding one character was enough to get half of the detected URLs past LR. norm-1 fixes that, but LR's F1 drops from
-  0.658 to 0.604.
+* Encoding one character was enough to get half of the detected URLs past LR. norm-1 fixes that (0 of 32), but LR's F1
+  drops from 0.590 to 0.551. For the forest norm-1 costs nothing (0.670 to 0.669) and stops all encoding tricks.
 * Swapping the keywords beats every model, with or without a defence. These synthetic URLs are short, so the keywords
   are most of what the model has to go on.
-* The defences aren't free. Both defended forests can be evaded with structure changes, and the normal forest couldn't.
+* Augmentation helps the forest most: structure evasions go from 15 to 2 of 48 and the clean F1 even goes up to 0.711.
+  It does nothing for logistic regression's encoding problem.
+* The defences aren't free for logistic regression: norm-1 loses 0.039 F1 and lets one structure variant through.
 
 ## 7. Limitations
 
@@ -252,13 +287,16 @@ the encoding trick mainly works on plain logistic regression, where both defence
 * **Small test behind the blend numbers.** The 82.5% comes from 2,879 phishing and 5,420 legitimate links. Most of the
   phishing is from JPCERT/CC (mostly Japanese brands), only about 130 links are from OpenPhish, and the legitimate side
   is only Wikipedia citations, not email links. Differences of a point or two between models are noise there.
+* **One split decides a lot.** The main split gives the forest F1 0.670 and the other three give 0.72 to 0.75
+  (Section 5.1). We report the main seed because we fixed it before looking at any result, not because it is typical.
 * **No time split,** because the Kaggle URLs have no dates. Newer campaigns might score worse.
 * **Clean-looking hosts.** Phishing on a normal-looking or hacked site can't be caught from the URL.
 * **Synthetic evasion tests.** The lab uses synthetic URLs and an attacker that doesn't adapt.
 
 ## 8. Conclusion and Future Work
 
-A Random Forest on 45 URL features gets an F1 of 0.780 without any leakage, but that didn't carry over to real emails.
+A Random Forest on 45 URL features gets an F1 of 0.670 on our main split (0.722 ± 0.036 over four splits) without any
+leakage, but that didn't carry over to real emails.
 More varied data and the n-gram model helped a lot. Keyword swaps are still an open problem.
 
 With six more months we would collect benign links with dates from real emails, add WHOIS and DNS features and test
@@ -331,12 +369,29 @@ make lab                   # Section 6 -> artifacts/lab/summary.json (about 6 mi
 make figures               # -> docs/figures/
 ```
 
-**Numbers you will get from the zip.** The zip only has the 9 Dec 2026 PhishTank file (the 4 Dec file we used for the
-tables above is gone, and PhishTank only gives out the current feed). We ran the commands above on a clean copy of the
-zip: all of them work, the tests pass, and the backend answers. With the 9 Dec file the data has 41,616 phishing URLs
-and the test set 56,468 URLs (4,633 phishing). The results are then lower than in Section 5: the Random Forest gets
-F1 0.670 (precision 0.773, recall 0.591) and logistic regression 0.590, the baseline is the same. The forest still
-wins, but the 0.780 in this README can't be reproduced from the zip. It does match the 4 Dec data we ran it on.
+**What you should see.** The zip has the 9 Dec 2026 PhishTank file (`data/raw/phishtank/`, sha256 starts with
+`a1d17c8152a0`) and you add the Kaggle file (sha256 starts with `e40f2383fb35`). With these files and the commands above,
+the numbers are the ones in this README. We ran everything on a clean copy of the zip, trained the models twice and got
+files with the same SHA-256, so the results don't depend on luck. These are the checks:
+
+* `ml.acquire verify` prints `OK` for both sources, `ml.prepare` prints `ds-6ccd706250e1: retained 387189 of 492338
+  rows (benign 345573, phishing 41616)`, and `ml.split` prints `split-b1ad49843d6a: train 274250, val 56471, test 56468`
+  with all overlaps 0.
+* `artifacts/results/results_table.md` has the table of Section 5. The committed copy of it is in git, so you can
+  compare.
+* The trained `rf-full` model has SHA-256 `b46a2876528c…` and `lr-full` has `a6443fc8bc8d…` (also in their
+  `manifest.json`). This is with the pinned versions in `requirements.txt`; another CPU or Python version can move the
+  last digits of a score.
+
+The numbers of the older runs in `artifacts/runs/` from 4 and 5 Dec used a PhishTank file we no longer have, so they
+can't be rerun. If you download a new PhishTank feed instead, the numbers will be different again.
+
+**Split seeds (Section 5.1).** This trains the full-feature models on three more splits, about 10 minutes per seed. The
+output is `artifacts/results/repeats.md`:
+
+```bash
+python -m ml.repeats --seeds 1 2 3
+```
 
 ### The app model
 

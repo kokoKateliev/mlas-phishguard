@@ -1,0 +1,14 @@
+{
+  "extends": "C:\\Users\\Wouter\\AppData\\Local\\Temp\\claude\\s\\271718764894\\scratchpad\\teacher\\configs\\experiment.json",
+  "seed": 1,
+  "paths": {
+    "raw_dir": "data/raw",
+    "processed_dir": "data/processed-repeats/seed-1",
+    "artifacts_dir": "artifacts/repeats/seed-1"
+  },
+  "evaluation": {
+    "feature_set_runs": [
+      "full"
+    ]
+  }
+}

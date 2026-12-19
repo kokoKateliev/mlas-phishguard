@@ -1,0 +1,110 @@
+{
+  "run_id": "run-20261219T050003Z-baseline-5682e7",
+  "kind": "baseline",
+  "model": {
+    "id": "majority-class",
+    "family": "majority",
+    "majority_class": 0,
+    "training_phishing_rate": 0.117951,
+    "tie_rule": "ties go to benign (0)"
+  },
+  "dataset_id": "ds-6ccd706250e1",
+  "split_id": "split-b1ad49843d6a",
+  "protocol": "grouped (registrable domain) 70/15/15",
+  "positive_class": 1,
+  "seed": 20261204,
+  "config_hash": "8d84b0a83be7",
+  "created_at_utc": "2026-12-19T05:00:03Z",
+  "train_counts": {
+    "urls": 274250,
+    "benign": 241902,
+    "phishing": 32348
+  },
+  "metrics": {
+    "test": {
+      "n": 56468,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 51835,
+        "fn": 4633
+      },
+      "accuracy": {
+        "value": 0.917954,
+        "reason": null
+      },
+      "precision": {
+        "value": null,
+        "reason": "no positive predictions (TP + FP = 0)"
+      },
+      "recall": {
+        "value": 0.0,
+        "reason": null
+      },
+      "f1": {
+        "value": null,
+        "reason": "precision or recall undefined"
+      },
+      "mcc": {
+        "value": null,
+        "reason": "a confusion-matrix row or column sums to zero"
+      },
+      "fpr": {
+        "value": 0.0,
+        "reason": null
+      },
+      "roc_auc": {
+        "value": 0.5,
+        "reason": null
+      },
+      "average_precision": {
+        "value": 0.082046,
+        "reason": null
+      }
+    },
+    "val": {
+      "n": 56471,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 51836,
+        "fn": 4635
+      },
+      "accuracy": {
+        "value": 0.917922,
+        "reason": null
+      },
+      "precision": {
+        "value": null,
+        "reason": "no positive predictions (TP + FP = 0)"
+      },
+      "recall": {
+        "value": 0.0,
+        "reason": null
+      },
+      "f1": {
+        "value": null,
+        "reason": "precision or recall undefined"
+      },
+      "mcc": {
+        "value": null,
+        "reason": "a confusion-matrix row or column sums to zero"
+      },
+      "fpr": {
+        "value": 0.0,
+        "reason": null
+      },
+      "roc_auc": {
+        "value": 0.5,
+        "reason": null
+      },
+      "average_precision": {
+        "value": 0.082078,
+        "reason": null
+      }
+    }
+  },
+  "predictions_file": "predictions.csv.gz",
+  "predictions_sha256": "d80a31a5b4feb91482ed0395ef14d4db631398438624f87ab0ffe1d767feb167",
+  "measured": true
+}
