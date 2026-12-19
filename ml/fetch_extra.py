@@ -7,7 +7,7 @@ Every source is pinned so that a rebuild downloads the same lists: fixed commits
 revision (PhreshPhish), a fixed end date (Hacker News) and seeded page IDs
 (Wikipedia). Hacker News and Wikipedia can still drift a little as points and
 pages are edited; `python -m ml.fetch_extra --check` compares the files with the
-hashes in configs/extra_data.json. Sources are listed in dataset_links.md.
+hashes in configs/extra_data.json. Sources are listed in the README (Section 4).
 Nothing in the lists is visited.
 """
 

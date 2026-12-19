@@ -114,7 +114,7 @@ def verify_snapshot(cfg: dict, source: str) -> dict:
         raise SystemExit(
             f"{source}: {file} changed since it was frozen (sha256 {actual[:12]} != {snap['sha256'][:12]}). "
             "Re-run `python -m ml.acquire snapshot` only if you intend to replace the snapshot, "
-            "and record the change in docs/experiment_log.md."
+            "and explain the change in the README."
         )
     return snap
 

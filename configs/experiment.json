@@ -1,5 +1,5 @@
 {
-  "_comment": "Frozen experiment settings. Only change before final evaluation and log any edits in docs/experiment_log.md.",
+  "_comment": "Frozen experiment settings. Only change before final evaluation and explain any edits in the README.",
   "seed": 20261204,
   "paths": {
     "raw_dir": "data/raw",
