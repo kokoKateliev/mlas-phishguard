@@ -206,7 +206,7 @@ Scored all 10 pre-registered configs once. Full tables are in `artifacts/results
 ## 2026-12-19 · Rerun on the data the teacher gets
 
 - **Why:** the main results of 5 Dec used a PhishTank file from 4 Dec that we no longer have, so nobody could rerun them.
-- **Setup:** same code, config and seed 20261204, but with the 9 Dec PhishTank file that is in the zip (`ds-6ccd706250e1`,
+- **Setup:** same code, config and seed 20261204, but with the 9 Dec PhishTank download (`ds-6ccd706250e1`,
   `split-b1ad49843d6a`, the same dataset and split as the blend). Run `run-20261219T052813Z-eval-570b27`.
 - **Result:** Random Forest F1 0.780 → 0.670, logistic regression 0.658 → 0.590. Training `lr-full` and `rf-full` twice
   gave files with the same SHA-256.

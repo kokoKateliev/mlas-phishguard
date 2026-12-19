@@ -15,4 +15,4 @@ Committed outputs from our runs. Nothing in this folder contains raw source URLs
 
 Raw and prepared datasets live in `data/` (git-ignored). Dev-fixture outputs go to `data/dev/` so they don't mix with real benchmark runs.
 
-**Which files are current?** The runs, lab runs and the dataset `ds-b7710492a262` from 4 and 5 Dec 2026 used the 4 Dec PhishTank file, which we no longer have, so nobody can rerun them. They stay because `docs/experiment_log.md` talks about them. The README results come from the runs of 19 Dec 2026 (dataset `ds-6ccd706250e1`, the 9 Dec PhishTank file that is in the zip). `repeats/` has the extra split seeds (`python -m ml.repeats`).
+**Which files are current?** The runs, lab runs and the dataset `ds-b7710492a262` from 4 and 5 Dec 2026 used the 4 Dec PhishTank file, which we no longer have, so they can't be rerun. They stay because `docs/experiment_log.md` talks about them. The README results come from the runs of 19 Dec 2026 (dataset `ds-6ccd706250e1`, our 9 Dec PhishTank download). `repeats/` has the extra split seeds (`python -m ml.repeats`).

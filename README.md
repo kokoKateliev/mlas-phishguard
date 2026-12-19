@@ -91,8 +91,8 @@ false positives at 1%, both picked on validation.
 | Source | Used for | Size | Date of the data |
 |:--|:--|--:|:--|
 | [Kaggle](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls) | benign URLs | 345,573 | downloaded 4 Dec 2026, the file has no dates itself |
-| [PhishTank](https://phishtank.org/) (live feed) | phishing, main results and blend model | 41,616 | feed of 9 Dec 2026 (the file is in the zip) |
-| [OpenPhish](https://openphish.com/) | external check only, not in the zip | 29 usable | feed of 5 Dec 2026 |
+| [PhishTank](https://phishtank.org/) (live feed) | phishing, main results and blend model | 41,616 | feed of 9 Dec 2026 (the feed changes daily, see Usage) |
+| [OpenPhish](https://openphish.com/) | external check only | 29 usable | feed of 5 Dec 2026 |
 | [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) | phishing, blend model | see [dataset_links.md](dataset_links.md) | file last changed 22 Dec 2025 |
 | [JPCERT/CC phishurl-list](https://github.com/JPCERTCC/phishurl-list) | phishing, blend model | see [dataset_links.md](dataset_links.md) | monthly files, Jan 2025 to Jun 2026 for training |
 | [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) | phishing and benign, blend model | see [dataset_links.md](dataset_links.md) | Jul 2024 to Sep 2025 |
@@ -304,17 +304,16 @@ against an attacker that searches for evasions.
 
 ## Quick start
 
-Short version, the details are in the sections below. You need Python 3.12+ and a Kaggle login.
+Short version, the details are in the sections below. There is no data in this repository: you download it yourself
+(links in [dataset_links.md](dataset_links.md)). You need Python 3.12+, Node 20.9+ and a Kaggle login.
 
-1. **Install:** make a venv and run `pip install -r requirements.txt`.
-2. **Get the data:** put Kaggle's `urldata.csv` in `data/raw/kaggle/` and run `python -m ml.acquire fetch phishtank`
-   for the phishing URLs (links for everything are in [dataset_links.md](dataset_links.md)).
-3. **Train the models:** run the main results commands below (`ml.prepare`, `ml.split`, `make train-all`). It takes
-   about 2 minutes per feature set. For the blend model, run `python -m ml.fetch_extra` and then `make blend`
-   (about an hour in total).
-4. **Use it:** start the backend with `uvicorn backend.app.main:app --port 8000` and the frontend with
-   `cd frontend && npm run dev`, then open http://localhost:3000 and paste a link into the Scanner. The Inbox page
-   scans the links in your emails (see [SETUP.md](SETUP.md)).
+1. **Install:** make a venv, run `pip install -r requirements.txt`, and run `npm ci` in `frontend/`.
+2. **Get the data:** download Kaggle's `urldata.csv` by hand into `data/raw/kaggle/`, then run
+   `python -m ml.acquire fetch phishtank` for the phishing URLs.
+3. **Train the models:** run `ml.acquire snapshot kaggle`, `ml.prepare`, `ml.split` and `python -m ml.train
+   --feature-set full` (about 10 minutes). The other feature sets and the blend model are only needed for the tables.
+4. **Use it:** start the backend and the frontend (see "Running the app"), open http://localhost:3000 and paste a link
+   into the Scanner.
 
 ## Installation
 
@@ -337,10 +336,11 @@ short, all data goes under `data/` (ignored by git):
 1. **Kaggle (required):** sign in to Kaggle, download the
    [dataset](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls), unzip it and put
    `urldata.csv` in `data/raw/kaggle/`.
-2. **PhishTank (required):** the zip already has our 9 Dec feed in `data/raw/phishtank/`. To start from a fresh one,
-   `python -m ml.acquire fetch phishtank` downloads the current feed into `data/raw/phishtank/`; to retrain the blend, copy the file to `data/raw/phishtank-2026-12-09/` as well. PhishTank only
-   serves today's feed, so a fresh download gives **different numbers again**.
-3. **OpenPhish (optional, we can't redistribute it):** `python -m ml.acquire fetch openphish` saves it to
+2. **PhishTank (required):** `python -m ml.acquire fetch phishtank` downloads the current feed into
+   `data/raw/phishtank/` and records its hash. PhishTank only serves today's feed and its terms don't allow us to
+   share a copy, so every download is a bit different (see "What you should see" below). To retrain the blend, copy the
+   file to `data/raw/phishtank-2026-12-09/` as well.
+3. **OpenPhish (optional):** `python -m ml.acquire fetch openphish` saves it to
    `data/raw/openphish/feed.txt`.
 4. **Extra lists (only to retrain the blend):** `python -m ml.fetch_extra` downloads them into `data/extra/` and checks
    their hashes.
@@ -369,22 +369,22 @@ make lab                   # Section 6 -> artifacts/lab/summary.json (about 6 mi
 make figures               # -> docs/figures/
 ```
 
-**What you should see.** The zip has the 9 Dec 2026 PhishTank file (`data/raw/phishtank/`, sha256 starts with
-`a1d17c8152a0`) and you add the Kaggle file (sha256 starts with `e40f2383fb35`). With these files and the commands above,
-the numbers are the ones in this README. We ran everything on a clean copy of the zip, trained the models twice and got
-files with the same SHA-256, so the results don't depend on luck. These are the checks:
+**What you should see.** The Kaggle file is fixed (sha256 starts with `e40f2383fb35`, `ml.acquire verify` checks it).
+PhishTank is not: it is a live feed, so a new download has different phishing URLs (today's feed shares about 96% of
+its URLs with our 9 Dec file), a different split and different numbers. Section 5 is from our 9 Dec download. We ran the
+same commands from a fresh clone on three different downloads, full features, max-F1 threshold, test partition:
 
-* `ml.acquire verify` prints `OK` for both sources, `ml.prepare` prints `ds-6ccd706250e1: retained 387189 of 492338
-  rows (benign 345573, phishing 41616)`, and `ml.split` prints `split-b1ad49843d6a: train 274250, val 56471, test 56468`
-  with all overlaps 0.
-* `artifacts/results/results_table.md` has the table of Section 5. The committed copy of it is in git, so you can
-  compare.
-* The trained `rf-full` model has SHA-256 `b46a2876528c…` and `lr-full` has `a6443fc8bc8d…` (also in their
-  `manifest.json`). This is with the pinned versions in `requirements.txt`; another CPU or Python version can move the
-  last digits of a score.
+| PhishTank feed | Phishing URLs kept | RF F1 | LR F1 |
+|:--|--:|:-:|:-:|
+| 4 Dec 2026 | 41,689 | 0.780 | 0.658 |
+| 9 Dec 2026 (Section 5) | 41,616 | 0.670 | 0.590 |
+| 19 Dec 2026 | 41,034 | 0.771 | 0.623 |
 
-The numbers of the older runs in `artifacts/runs/` from 4 and 5 Dec used a PhishTank file we no longer have, so they
-can't be rerun. If you download a new PhishTank feed instead, the numbers will be different again.
+So with a new download expect a forest F1 between about 0.67 and 0.78 and logistic regression between 0.59 and 0.66,
+with the forest ahead, which is the same spread as in Section 5.1. With the same input files the pipeline gives the
+same output: we trained the models twice on the 9 Dec data and got files with the same SHA-256, and the pinned versions
+are in `requirements.txt` (another CPU or Python version can move the last digits of a score). `artifacts/` has the
+results of our run for comparison.
 
 **Split seeds (Section 5.1).** This trains the full-feature models on three more splits, about 10 minutes per seed. The
 output is `artifacts/results/repeats.md`:
@@ -408,20 +408,31 @@ sources, so the threshold can move slightly.
 
 ### Running the app
 
-Backend:
+The app is the main part of the project: you paste a link and it scores it with the trained models. Do this from the
+repository root, with the venv active and `npm ci` done in `frontend/`.
+
+1. **Train at least the full-feature models** (see above), otherwise the app only shows demo scores. For a quick look
+   without training you can start the backend in demo mode: `PHISHGUARD_ENABLE_MOCK=1` (PowerShell:
+   `$env:PHISHGUARD_ENABLE_MOCK = "1"`). Demo scores are fake and only show the interface.
+2. **Backend:**
 
 ```bash
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Frontend, in a second terminal:
+3. **Frontend,** in a second terminal:
 
 ```bash
 cd frontend && npm run dev
 ```
 
-Open http://localhost:3000. If port 8000 is taken, use another `--port` and set `NEXT_PUBLIC_API_BASE` to that address
-before starting the frontend. Gmail, Outlook and the Chrome extension are explained in [SETUP.md](SETUP.md).
+4. Open http://localhost:3000, type a link in the **Scanner** (for example `https://example.com`) and press **Analyze**.
+   You get a verdict and the score of every model that is trained. The **Inbox** page scans the links in an email
+   (upload a `.eml` file) or in a mailbox you connect, and the **Extension** page explains the Chrome extension that
+   warns about suspicious emails. Gmail, Outlook and the extension are explained in [SETUP.md](SETUP.md).
+
+If port 8000 is taken, use another `--port` and set `NEXT_PUBLIC_API_BASE` to that address before starting the
+frontend. Keep the frontend on port 3000, because the backend only allows that address.
 
 Tests: `pytest`
 
