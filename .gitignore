@@ -253,3 +253,6 @@ npm-debug.log*
 
 # Inbox models trained on the user's own link labels stay on their machine
 /artifacts/models/*-inbox/
+
+# Written by next dev
+frontend/AGENTS.md

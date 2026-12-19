@@ -50,7 +50,7 @@ data/
 
 OpenPhish allows academic use but **not redistribution**, so leave it out of the submission ZIP.
 
-## Used for exploratory experiments (not in the reported results)
+## Used for the blend model and for experiments
 
 | Dataset | Contains | Link | Used for | Local file (in `data/scratch/external/`) |
 |---|---|---|---|---|
@@ -65,6 +65,22 @@ OpenPhish allows academic use but **not redistribution**, so leave it out of the
 | TweetFeed / Phishunt | Community phishing IOCs (CC0) | https://github.com/0xDanielLopez/TweetFeed, https://phishunt.io/feed.txt | Tested, not used (no gain) | `data/scratch/external2/` |
 | GDELT 2.0 events | News article links | http://data.gdeltproject.org/gdeltv2/masterfilelist.txt | Tested as legitimate training data, not used (no gain) | `data/scratch/external2/gdelt/` |
 | Wikipedia external links (API) | Links cited on random articles in en, de, fr, es, pt, ja, nl | https://en.wikipedia.org/w/api.php (same path on each language's site) | Held-out legitimate test; setting the blend's served threshold | `wikipedia/urls.txt`, `data/scratch/bench/wiki_*.txt`, `data/extra/wikipedia_links.txt` |
+
+## What date is the data from?
+
+| Dataset | Date of the data |
+|---|---|
+| Kaggle | downloaded 4 Dec 2026, no dates inside the file |
+| PhishTank | feeds of 4 Dec 2026 (main results) and 9 Dec 2026 (blend) |
+| OpenPhish | feed of 5 Dec 2026 |
+| Phishing.Database | commit `bd042b7`, file last changed 22 Dec 2025 |
+| JPCERT/CC | commit `e19b194`; 2025-01 to 2026-06 for training, 2026-07 to 2026-09 as held-out test |
+| PhreshPhish | revision `eca603e`, URLs from Jul 2024 to Sep 2025 |
+| Hacker News | links submitted before 10 Dec 2026 |
+| Wikipedia links | fetched in Dec 2026 (live) |
+| Tranco | list `GQ5JK`, downloaded 9 Dec 2026 |
+| PhiUSIIL | downloaded 9 Dec 2026 (the dataset has no dates) |
+| Common Crawl | crawl `CC-MAIN-2026-47`, sampled 9 Dec 2026 |
 
 ## Notes
 
