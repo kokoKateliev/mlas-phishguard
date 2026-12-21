@@ -65,7 +65,7 @@ false positives at 1%, both picked on validation.
 ### Data
 
 All data is downloaded by the person running the project, nothing is stored in the repository. Sizes are what we used,
-dates are when we downloaded or what the data covers.
+dates are when we downloaded or what the data covers. In section Dataset Setup you can see what is the data folder structure.
 
 | Source and link | Used for | Size | Date | Note |
 |:--|:--|:--|:--|:--|
