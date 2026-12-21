@@ -74,7 +74,8 @@ false positives at 1%, both picked on validation.
 
 ### Data
 
-All data is downloaded by the person running the project, nothing is stored in the repository. Sizes are what we used,
+All data is downloaded by the person running the project. The submission contains no data files, only links and
+download scripts. Sizes are what we used,
 dates are when we downloaded or what the data covers.
 
 | Source and link | Used for | Size | Date | Note |
@@ -128,7 +129,7 @@ domain looks like real words. It also reads the URL as character 3–5-grams (TF
 ### Models
 
 * **Baseline:** always predict benign.
-* **Logistic regression:** simple and easy to interpret. `C = 1`, picked with 3-fold grouped CV.
+* **Logistic regression:** simple and easy to interpret. `C = 10`, picked with 3-fold grouped CV (C = 1 scores the same within 0.0003 F1).
 * **Random forest:** can combine features, like a long path *and* a login word. 200 trees, no depth limit, same CV.
 * **Blend (optional in the app):** a Random Forest (150 trees) on the 66 features and a logistic regression on the
   n-grams, with their log-odds averaged, trained on the main data plus the extra sources in the data table.
@@ -262,6 +263,9 @@ The numbers are "got past / detected before the change", so the denominator diff
 * **Small test behind the blend numbers.** The 82.5% comes from 2,879 phishing links (mostly JPCERT/CC, so mostly
   Japanese brands) and 5,420 legitimate ones (only Wikipedia citations, not email links). Differences of a point or two
   between models are noise there.
+* **Popularity can act as a shortcut.** The blend uses the Tranco rank of the domain as a feature. Popular domains are
+  almost all benign, and the benign training and test URLs come from popular sites, so the rank may stand in for the
+  data source. We did not test the blend without it, so its F1 of 0.848 may be too high.
 * **One split decides a lot.** The main split gives the forest F1 0.670 and the other three give 0.72 to 0.75
   (Section 5.1). We report the main seed because we fixed it before looking at any result, not because it is typical.
 * **No time split,** because the Kaggle URLs have no dates. Newer campaigns might score worse.
@@ -310,12 +314,15 @@ Everything goes under `data/`, which git ignores. The links and notes are in the
 
 ### Main results
 
-Seed `20261204`. Training takes about 5 minutes per feature set (25 minutes for all five), evaluation about 25 s. On
+Seed `20261204`. Training takes about 5 minutes per feature set (25 minutes for all five), evaluation about 25 s.
+`ml.evaluate` needs all five feature sets trained, not only `full`. On
 Windows, run `set PYTHONIOENCODING=utf-8` first, otherwise `ml.evaluate` crashes while printing the Δ sign. Without
 `make`, run the Python commands from the `Makefile`.
 
 ```bash
 python -m ml.acquire snapshot kaggle --retrieved-at 2026-12-04T17:18:50Z
+# the PhishTank snapshot is written by `python -m ml.acquire fetch phishtank` (Dataset Setup, step 2); if you
+# placed the file by hand, run `python -m ml.acquire snapshot phishtank` first
 python -m ml.acquire verify
 python -m ml.prepare
 python -m ml.split
