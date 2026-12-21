@@ -128,7 +128,7 @@ domain looks like real words. It also reads the URL as character 3–5-grams (TF
 ### Models
 
 * **Baseline:** always predict benign.
-* **Logistic regression:** simple and easy to interpret. `C = 1`, picked with 3-fold grouped CV.
+* **Logistic regression:** simple and easy to interpret. `C = 10`, picked with 3-fold grouped CV.
 * **Random forest:** can combine features, like a long path *and* a login word. 200 trees, no depth limit, same CV.
 * **Blend (optional in the app):** a Random Forest (150 trees) on the 66 features and a logistic regression on the
   n-grams, with their log-odds averaged, trained on the main data plus the extra sources in the data table.
@@ -329,6 +329,27 @@ Everything goes under `data/`, which git ignores. The links and notes are in the
 4. **Extra lists (only to retrain the blend):** `python -m ml.fetch_extra` (about 30 minutes, 130 MB) downloads them
    into `data/extra/` and compares each with the hashes in `configs/extra_data.json`. Hacker News and Wikipedia are live,
    so those two may print `DIFFERENT`; the others must print `same`.
+
+**If the Wikipedia list doesn't download.** Wikipedia sometimes blocks you for asking too often (rate limiting, it
+answers "429 Too Many Requests"). When we retrained everything on 21 Dec 2026 on a cloud machine, this happened every
+time, so we had no `data/extra/wikipedia_links.txt`. `make blend` still works without it, but then it can't set the
+strict threshold from Wikipedia links and uses the max-F1 threshold from validation instead (0.388 instead of 0.666).
+That retrain also used a new PhishTank download (40,702 phishing URLs instead of 41,616). What we got on the test set:
+
+| Blend | Precision | Recall | F1 | FPR |
+|:--|:-:|:-:|:-:|:-:|
+| max F1 threshold, our model (9 Dec data) | 0.900 | 0.802 | 0.848 | 0.79% |
+| max F1 threshold, retrain without Wikipedia | 0.875 | 0.780 | 0.825 | 0.95% |
+| 1% validation FPR threshold, our model (9 Dec data) | 0.950 | 0.729 | 0.825 | 0.34% |
+| 1% validation FPR threshold, retrain without Wikipedia | 0.943 | 0.683 | 0.792 | 0.36% |
+
+We think the differences are small and come mostly from the data, not from a bug. Wikipedia isn't used for training
+at all, only for picking the threshold, so the model itself shouldn't really get worse without it, it just ends up on a
+looser threshold that flags more links. The PhishTank feed changes every day, so the test set is not the same URLs
+anymore and some phishing sites are just easier or harder than others. Hacker News is also live, so the benign extra
+links were a bit different too. We're honestly not completely sure how much each of these counts, but together they
+seem to explain a drop of about 0.02 F1. If you can, wait a while and run `python -m ml.fetch_extra` again, and then
+`make blend`, so the app gets its normal strict threshold back.
 
 ## Usage and Reproducing the Results
 
