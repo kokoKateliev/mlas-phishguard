@@ -156,16 +156,26 @@ In plain words: at its best threshold the forest finds 59% of phishing URLs whil
 ahead of logistic regression. With the strict 1% FPR threshold (picked on validation, so the test FPR is 0.4% and 0.8%)
 both models miss about two thirds of the phishing.
 
-![Confusion matrices of the random forest on the test partition](docs/figures/confusion_matrix.png)
+**Confusion matrices of the forest (test partition, 56,468 URLs).** At the max-F1 threshold (0.320) the forest
+correctly passes 51,029 benign URLs (98.4%) and flags 806 by mistake (1.6%); of the 4,633 phishing URLs it catches 2,739
+(59.1%) and misses 1,894 (40.9%). At the 1% FPR threshold (0.645) it passes 51,640 benign URLs (99.6%) and flags only
+195 (0.4%), but catches just 1,470 phishing URLs (31.7%) and misses 3,163 (68.3%).
 
-![Precision-recall curves on the test partition](docs/figures/pr_curves.png)
+**Precision-recall curves (test partition).** The forest's curve (AP 0.742) lies above logistic regression's (AP 0.618)
+almost everywhere: at the same recall the forest flags fewer benign URLs. Both start near precision 1.0 at very low
+recall. The forest stays around 0.8 precision up to about 0.6 recall and then drops sharply after about 0.85 recall,
+while logistic regression falls more steadily. The marked operating points are the F1 points (forest recall 0.591 at
+precision 0.773, LR 0.554 at 0.630) and the 1% FPR points (forest 0.317 at 0.883, LR 0.334 at 0.797).
+The majority-class baseline is a flat line at precision 0.082, the share of phishing in the test set.
 
 We also removed feature groups one at a time. Using only the host, so without path and query, hurts most (−0.223 F1 for
 the forest, −0.247 for logistic regression), so most of the signal is not in the domain. Removing the structure features
 costs −0.103 (forest), removing the entropy features −0.024. Removing the keywords changes the forest by +0.019 and
 logistic regression by −0.021, which is inside the noise of Section 5.1, so we can't say the keywords help.
 
-![Change in test F1 when one feature group is removed](docs/figures/ablation.png)
+**Feature-group ablation (change in test F1 against all features, max-F1 threshold).** Host only: −0.247 for
+logistic regression and −0.223 for the forest, by far the largest drop. No structure features: −0.061 and −0.103. No
+entropy: −0.007 and −0.024. No keywords: −0.021 for logistic regression and +0.019 for the forest.
 
 ### 5.1 How much does the split matter?
 
@@ -242,7 +252,11 @@ Then we tried two defences: normalising the URL first (norm-1) and adding synthe
 The numbers are "got past / detected before the change", so the denominator differs: the forest only detects 21 of the
 56 keyword originals to start with.
 
-![Attack success rate per suite, baseline against defended models](docs/figures/lab_asr.png)
+**Attack success rate per suite (synthetic URLs, evaded / detected before the change).** In the structure suite only
+the forest is evaded noticeably: 15/48 without a defence (31%), 7/48 with norm-1 and 2/48 with augmentation, against
+0/48, 1/48 and 0/48 for logistic regression. In the keyword suite every bar is at 100% for both models and all three
+versions. In the encoding suite logistic regression is evaded 16/32 (50%) without a defence and with augmentation, and
+0/32 with norm-1; the forest is evaded 7/32 (22%) without a defence and 0/32 with either defence.
 
 * Structure changes only fool the forest (15 of 48). Augmentation helps it most (2 of 48, and the clean F1 goes up to
   0.711).
