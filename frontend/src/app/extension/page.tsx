@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const metadata = { title: "Chrome extension · PhishGuard" };
 
-const API = "http://127.0.0.1:8000";
+const API = "http://127.0.0.1:18742";
 
 export default function ExtensionPage() {
   return (

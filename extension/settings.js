@@ -1,7 +1,7 @@
 // Shared by the background worker, the popup and the options page.
 
 export const DEFAULTS = {
-  apiUrl: "http://127.0.0.1:8000",   // the PhishGuard backend (make api)
+  apiUrl: "http://127.0.0.1:18742",   // the PhishGuard backend (make api)
   appUrl: "http://localhost:3000",   // the PhishGuard web app, opened when a notification is clicked
   intervalSeconds: 30,               // Chrome runs alarms at most every 30 seconds
   notifyAll: true,                   // false: only suspicious (flagged) email

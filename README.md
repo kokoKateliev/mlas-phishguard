@@ -531,7 +531,7 @@ repository root, with the venv active and `npm ci` done in `frontend/`.
 2. **Backend:**
 
 ```bash
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
 ```
 
 3. **Frontend,** in a second terminal:
@@ -542,7 +542,7 @@ cd frontend && npm run dev
 
 4. Open http://localhost:3000, type a link in the **Scanner** (for example `https://example.com`) and press
    **Analyze**. You get a verdict and the score of every model that is trained. Keep the frontend on port 3000, the
-   backend only allows that address. If port 8000 is taken, use another `--port` and set `NEXT_PUBLIC_API_BASE` to that
+   backend only allows that address. If port 18742 is taken (on some Windows PCs the old default 8000 is reserved), use another `--port` and set `NEXT_PUBLIC_API_BASE` to that
    address before starting the frontend. Restart the backend after you train or replace models.
 
 **Inbox.** The Inbox page scans the links in an email: upload an exported `.eml` file, or connect a mailbox (read-only,
@@ -563,8 +563,8 @@ sender, a lookalike brand, a URL shortener or pressure wording. They explain, th
 PhishGuard flags it. It asks the local backend every 30 seconds, so nothing leaves your machine. Turn on automatic
 checks, open `chrome://extensions`, switch on **Developer mode**, choose **Load unpacked** and select `extension/`.
 
-**Troubleshooting.** If models don't load, check http://localhost:8000/api/v1/health (is the backend running, did you
-open `http://localhost:3000`?) and http://localhost:8000/api/v1/models (why a model is missing). For another web port,
+**Troubleshooting.** If models don't load, check http://localhost:18742/api/v1/health (is the backend running, did you
+open `http://localhost:3000`?) and http://localhost:18742/api/v1/models (why a model is missing). For another web port,
 set `PHISHGUARD_FRONTEND_ORIGIN` for the backend. Automatic checks stop when the backend stops.
 
 **Tests and the rest of the repository.** `pytest` runs the tests. `fixtures/` has small made-up files (only `.example`

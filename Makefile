@@ -4,7 +4,7 @@ CONFIG ?= configs/experiment.json
 DEV := configs/dev_fixtures.json
 
 api-mock:         ## start API with mock models only (no trained artifacts needed)
-	PHISHGUARD_ENABLE_MOCK=1 $(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+	PHISHGUARD_ENABLE_MOCK=1 $(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
 
 .PHONY: train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses trusted-fetch trusted blend-fetch blend api web openapi test lint dev-pipeline fixtures
 
@@ -73,8 +73,8 @@ blend:             ## blend v3: dataset from the 9 Dec PhishTank snapshot, then 
 	$(PY) -m ml.fetch_extra --check
 	$(PY) -m ml.train_blend --config $(BLEND) --out artifacts/models/blend
 
-api:              ## start FastAPI on http://127.0.0.1:8000
-	$(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+api:              ## start FastAPI on http://127.0.0.1:18742
+	$(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
 
 web:              ## start Next.js frontend on http://localhost:3000
 	cd frontend && npm run dev

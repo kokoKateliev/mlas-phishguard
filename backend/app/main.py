@@ -1,6 +1,6 @@
 """PhishGuard API (FastAPI). Run from the repository root:
 
-    uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+    uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
 
 Binds to localhost by default and only allows the configured frontend origin.
 Submitted URLs are parsed as text: no DNS lookups, no fetching, and they are

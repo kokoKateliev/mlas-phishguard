@@ -26,7 +26,7 @@ export type LinkLabels = components["schemas"]["LinkLabels"];
 export type LinkLabel = components["schemas"]["LinkLabelItem"]["label"];
 export type InboxModelJob = components["schemas"]["InboxModelJob"];
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
+export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:18742";
 
 export type ApiFailure =
   | { kind: "backend_unavailable" }
