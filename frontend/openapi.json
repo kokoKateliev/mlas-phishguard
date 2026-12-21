@@ -3909,6 +3909,11 @@
             ],
             "title": "Max Score"
           },
+          "links_total": {
+            "type": "integer",
+            "title": "Links Total",
+            "default": 0
+          },
           "links_scored": {
             "type": "integer",
             "title": "Links Scored",
@@ -4155,6 +4160,11 @@
             ],
             "title": "Max Score"
           },
+          "links_total": {
+            "type": "integer",
+            "title": "Links Total",
+            "default": 0
+          },
           "links_scored": {
             "type": "integer",
             "title": "Links Scored",
@@ -4312,7 +4322,8 @@
           },
           "flagged": {
             "type": "integer",
-            "title": "Flagged"
+            "title": "Flagged",
+            "description": "Emails with at least one suspicious link."
           },
           "not_flagged": {
             "type": "integer",
@@ -4325,6 +4336,18 @@
           "unreadable": {
             "type": "integer",
             "title": "Unreadable"
+          },
+          "links_total": {
+            "type": "integer",
+            "title": "Links Total",
+            "description": "Links found in the emails checked so far.",
+            "default": 0
+          },
+          "links_flagged": {
+            "type": "integer",
+            "title": "Links Flagged",
+            "description": "Suspicious links in the emails checked so far.",
+            "default": 0
           },
           "flagged_raw": {
             "type": "integer",

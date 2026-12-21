@@ -6,7 +6,7 @@ DEV := configs/dev_fixtures.json
 api-mock:         ## start API with mock models only (no trained artifacts needed)
 	PHISHGUARD_ENABLE_MOCK=1 $(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
-.PHONY: figures train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses trusted-fetch trusted blend-fetch blend api web openapi test lint dev-pipeline fixtures
+.PHONY: train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses trusted-fetch trusted blend-fetch blend api web openapi test lint dev-pipeline fixtures
 
 setup:            ## install Python and Node dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -47,8 +47,6 @@ defenses:         ## train norm-1 normalization and augmentation defenses
 lab: defenses     ## run defenses and all lab suites -> artifacts/lab/summary.json
 	$(PY) -m ml.lab --config $(CONFIG) summary
 
-figures:          ## regenerate report plots into docs/figures (needs requirements-figures.txt)
-	$(PY) -m ml.figures
 
 TRUSTED := configs/experiment-trusted.json
 
