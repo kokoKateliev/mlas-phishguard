@@ -299,10 +299,20 @@ Python 3.12 or higher, and Node 20.9+ for the web interface.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pip install -r requirements-blend.txt     # only for the blend
-pip install -r requirements-figures.txt   # only for the figures
+pip install -r requirements-blend.txt     # optional, only to retrain the blend (see below)
 cd frontend && npm ci && cd ..     # only for the web interface
 ```
+
+**Do you need the blend?** No. `requirements.txt` is enough to reproduce Sections 5 and 6 and to run the app with the
+45-feature models. `requirements-blend.txt` adds only three packages (pyarrow, fsspec, aiohttp), which
+`python -m ml.fetch_extra` uses to download PhreshPhish. Install it only if you want to retrain the blend
+(["The app model (blend)"](#the-app-model-blend), about an hour). What changes if you do:
+
+* Nothing in the results of Sections 5 and 6, which don't use the blend.
+* `ml.fetch_extra` also downloads PhreshPhish. Without these packages it skips PhreshPhish, reports those two files as
+  `DIFFERENT`, and `make blend` would train a model without its 160,000 PhreshPhish rows, which isn't our blend.
+* After `make blend`, the app has one more model, the blend: the Scanner shows its score next to the others and you can pick it. The Scanner verdict and the Inbox
+  default stay on the forests (Section 4). The blend takes about 29 s to load when the backend starts.
 
 ## Dataset Setup
 
@@ -340,7 +350,6 @@ make train-all                 # without make: python -m ml.train --feature-set 
 python -m ml.evaluate          # -> artifacts/results/results_table.md
 make lab                       # Section 6 -> artifacts/lab/summary.json (about 6 minutes more; needs make, or
                                # run python -m ml.defenses and python -m ml.lab summary)
-make figures                   # -> docs/figures/
 ```
 
 **What you should see.** The Kaggle file is fixed (sha256 starts with `e40f2383fb35`, `ml.acquire verify` checks it).
@@ -429,7 +438,7 @@ set `PHISHGUARD_FRONTEND_ORIGIN` for the backend. Automatic checks stop when the
 **Tests and the rest of the repository.** `pytest` runs the tests. `fixtures/` has small made-up files (only `.example`
 and `.test` hosts) that the tests and the offline lab use. `experiments/external_benchmark/` has the exploratory
 scripts behind the blend numbers (they read live feeds, so reruns differ, and none of them is needed for the results
-above). `docs/figures/` has the figures of this report.
+above).
 
 ## Use of AI Assistants and References
 
@@ -453,4 +462,4 @@ PhreshPhish, Hacker News (Algolia API), Wikipedia external links and Tranco, all
 * V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński, W. Joosen. *Tranco: A Research-Oriented Top Sites
   Ranking Hardened Against Manipulation.* NDSS 2019.
 
-**Tools:** scikit-learn, pandas, NumPy, tldextract, SHAP, FastAPI, Next.js, matplotlib.
+**Tools:** scikit-learn, pandas, NumPy, tldextract, SHAP, FastAPI, Next.js.
