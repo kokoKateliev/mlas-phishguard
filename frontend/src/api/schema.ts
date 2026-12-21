@@ -1369,6 +1369,11 @@ export interface components {
             /** Max Score */
             max_score?: number | null;
             /**
+             * Links Total
+             * @default 0
+             */
+            links_total: number;
+            /**
              * Links Scored
              * @default 0
              */
@@ -1478,6 +1483,11 @@ export interface components {
             /** Max Score */
             max_score?: number | null;
             /**
+             * Links Total
+             * @default 0
+             */
+            links_total: number;
+            /**
              * Links Scored
              * @default 0
              */
@@ -1543,7 +1553,10 @@ export interface components {
             total: number;
             /** Done */
             done: number;
-            /** Flagged */
+            /**
+             * Flagged
+             * @description Emails with at least one suspicious link.
+             */
             flagged: number;
             /** Not Flagged */
             not_flagged: number;
@@ -1551,6 +1564,18 @@ export interface components {
             no_links: number;
             /** Unreadable */
             unreadable: number;
+            /**
+             * Links Total
+             * @description Links found in the emails checked so far.
+             * @default 0
+             */
+            links_total: number;
+            /**
+             * Links Flagged
+             * @description Suspicious links in the emails checked so far.
+             * @default 0
+             */
+            links_flagged: number;
             /**
              * Flagged Raw
              * @description Emails the raw model (every link, max-F1 threshold) would flag.

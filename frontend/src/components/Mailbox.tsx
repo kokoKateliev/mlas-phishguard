@@ -517,7 +517,10 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
                   {running && <progress className="w-full" aria-label="Emails checked" value={job.done} max={Math.max(1, job.total)} />}
                   <p className="text-sm text-slate-400" role="status">
                     {job.status === "complete" ? "Done" : job.status === "running" ? (job.cancel_requested ? "Stopping" : "Checking") : job.status === "cancelled" ? "Cancelled" : "Check stopped"}
-                    {" · "}{job.done.toLocaleString()} of {job.total.toLocaleString()} emails checked · {job.flagged} suspicious
+                    {" · "}{job.done.toLocaleString()} of {job.total.toLocaleString()} emails checked
+                    {" · "}{(job.links_total ?? 0).toLocaleString()} {job.links_total === 1 ? "link" : "links"} in total
+                    {" · "}{job.flagged.toLocaleString()} suspicious {job.flagged === 1 ? "email" : "emails"}
+                    {" "}({(job.links_flagged ?? 0).toLocaleString()} suspicious {job.links_flagged === 1 ? "link" : "links"})
                   </p>
                   {job.error && <Alert>{job.error}</Alert>}
                 </div>
@@ -579,6 +582,7 @@ export function Mailbox({ models, loadingModels, alerts, reviewed, onAlerts, onR
             {inline && lastPage > 1 && (
               <div className="flex flex-wrap gap-4">
                 {shownPages < lastPage && <button ref={showMore} className={secondary} type="button" onClick={() => changeAlertPages(shownPages + 1)}>Show more alerts</button>}
+                {shownPages < lastPage && <button className={secondary} type="button" onClick={() => changeAlertPages(lastPage)}>Show all {filteredAlerts.length.toLocaleString()} alerts</button>}
                 {shownPages > 1 && <button ref={showLess} className={secondary} type="button" onClick={() => changeAlertPages(shownPages - 1)}>Show less</button>}
               </div>
             )}

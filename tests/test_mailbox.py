@@ -143,6 +143,9 @@ def test_full_scan_flags_and_alerts(api_client, fake):
     assert j["no_links"] == 1 and j["flagged"] + j["not_flagged"] == 2
     alerts = api_client.get("/api/v1/mailbox/alerts").json()["alerts"]
     assert len(alerts) == j["flagged"] and all(a["source"] == "full_scan" for a in alerts)
+    # link counters: every link in the checked emails, and the suspicious ones among them
+    assert j["links_total"] >= j["links_flagged"] == sum(a["links_flagged"] for a in alerts)
+    assert j["links_total"] > 0
     # a second scan does not duplicate alerts
     api_client.post("/api/v1/mailbox/scan", json={"configuration_id": "rf-full", "limit": 3})
     _wait_job(api_client)
