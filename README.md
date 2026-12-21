@@ -394,6 +394,46 @@ Everything goes under `data/`, which git ignores. The links and notes are in the
    into `data/extra/` and compares each with the hashes in `configs/extra_data.json`. Hacker News and Wikipedia are live,
    so those two may print `DIFFERENT`; the others must print `same`.
 
+**What `data/` should look like.** After the steps above, the folder should look like this. The paths are the ones in
+`configs/experiment.json`, `configs/experiment-blend.json` and `ml/fetch_extra.py`, so the file names must match
+exactly. You only place `urldata.csv` and the copy in `phishtank-2026-12-09/` yourself; the commands make the rest,
+including each `snapshot.json` (the file's hash, which `ml.acquire verify` checks). For Kaggle that file comes from
+`python -m ml.acquire snapshot kaggle`, the first command under "Main results".
+
+```
+data/
+├── raw/
+│   ├── kaggle/
+│   │   ├── urldata.csv                  step 1, required (you put it here)
+│   │   └── snapshot.json                made by `ml.acquire snapshot kaggle`
+│   ├── phishtank/
+│   │   ├── verified_online.csv          step 2, required
+│   │   └── snapshot.json
+│   ├── phishtank-2026-12-09/            blend only
+│   │   └── verified_online.csv          a copy of the file in phishtank/
+│   └── openphish/                       step 3, optional (external check only)
+│       ├── feed.txt
+│       └── snapshot.json
+├── extra/                               step 4, blend only
+│   ├── phishing_database.txt
+│   ├── tranco.csv
+│   ├── hackernews.txt
+│   ├── jpcert.txt
+│   ├── phreshphish_phish.txt
+│   ├── phreshphish_legit.txt
+│   └── wikipedia_links.txt              optional, see below
+│
+│   made later by the pipeline, don't create these yourself:
+├── processed/                           ml.prepare and ml.split (main results)
+├── processed-repeats/                   ml.repeats (split seeds)
+├── blend/processed/                     make blend
+└── mailbox/                             the app's email check (settings, state, your labels)
+```
+
+The trusted-data experiment (`configs/experiment-trusted.json`) also adds `raw/tranco/`, `raw/phiusiil/`,
+`raw/commoncrawl/` and `processed-trusted/`, and the scripts in `experiments/` write to `data/scratch/`. Neither is
+needed to reproduce the report.
+
 **If the Wikipedia list doesn't download.** Wikipedia sometimes blocks you for asking too often (rate limiting, it
 answers "429 Too Many Requests"). When we retrained everything on 21 Dec 2026 on a cloud machine, this happened every
 time, so we had no `data/extra/wikipedia_links.txt`. `make blend` still works without it, but then it can't set the
