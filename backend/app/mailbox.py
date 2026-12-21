@@ -53,7 +53,6 @@ PARTIAL_BYTES = 1024 * 1024
 SOCKET_TIMEOUT = 120
 RETRIES = 4                        # reconnects per batch before a message is counted as unreadable
 MIN_INTERVAL = 30
-MAX_ALERTS = 500
 RECENT_MAX = 100  # emails kept in memory for GET /api/v1/mailbox/recent
 _UID = re.compile(r"UID (\d+)")
 def _sleep(seconds: float, stop: threading.Event | None = None) -> None:
@@ -310,7 +309,6 @@ class Mailbox:
 
     def _save_state(self, st: dict) -> None:
         _dir().mkdir(parents=True, exist_ok=True)
-        st["alerts"] = st["alerts"][-MAX_ALERTS:]
         tmp = self._state_path().with_suffix(".tmp")
         tmp.write_text(json.dumps(st, indent=1), encoding="utf-8")
         tmp.replace(self._state_path())
@@ -387,12 +385,13 @@ class Mailbox:
         return {"uid": uid, "subject": res.subject, "sender": res.sender, "date": res.date, "verdict": res.verdict,
                 "verdict_raw": res.verdict_raw, "links_flagged_raw": res.links_flagged_raw,
                 "links_not_assessed": res.links_not_assessed,
-                "max_score": res.max_score, "links_scored": res.links_scored, "links_flagged": res.links_flagged,
+                "max_score": res.max_score, "links_total": res.links_total, "links_scored": res.links_scored,
+                "links_flagged": res.links_flagged,
                 "anchor_mismatches": res.anchor_mismatches, "reasons": [r.model_dump() for r in res.reasons],
                 "flagged_links": [{"url": lnk.url, "positive_score": lnk.positive_score, "anchor_text": lnk.anchor_text,
                                    "anchor_mismatch": lnk.anchor_mismatch, "destination": lnk.destination,
                                    "reasons": [r.model_dump() for r in lnk.reasons]}
-                                  for lnk in res.links if lnk.predicted_class == "phishing"][:10]}
+                                  for lnk in res.links if lnk.predicted_class == "phishing"]}
 
     @staticmethod
     def _diagnose_alert_links(rows: list[dict]) -> None:
@@ -483,12 +482,14 @@ class Mailbox:
             if prev:
                 uids = [u for u in uids if u > prev["last_uid"] and (prev.get("first_uid") is None or u >= prev["first_uid"])]
             self._cancel.clear()
-            base = {k: prev.get(k, 0) for k in ("done", "flagged", "flagged_raw", "not_flagged", "no_links", "unreadable", "reconnects")} \
+            base = {k: prev.get(k, 0) for k in ("done", "flagged", "flagged_raw", "not_flagged", "no_links", "unreadable", "reconnects",
+                                         "links_total", "links_flagged")} \
                 if prev else {}
             self._job = {"status": "running", "configuration_id": configuration_id, "model_version": model.version,
                          "started_at_utc": prev["started_at_utc"] if prev else _now(), "finished_at_utc": None,
                          "total": (prev["done"] if prev else 0) + len(uids), "done": 0, "flagged": 0, "not_flagged": 0,
-                         "no_links": 0, "unreadable": 0, "reconnects": 0, "flagged_raw": 0, "error": None,
+                         "no_links": 0, "unreadable": 0, "reconnects": 0, "flagged_raw": 0, "links_total": 0, "links_flagged": 0,
+                         "error": None,
                          "policy": inbox.POLICY_VERSION, "threshold": inbox.policy_threshold(model), "threshold_raw": model.threshold,
                          "results": list(prev["results"]) if prev else [], "cancel_requested": False, "last_uid": prev["last_uid"] if prev else None,
                          "first_uid": prev.get("first_uid") if prev else (uids[0] if uids else None), "resumed": bool(prev),
@@ -541,6 +542,8 @@ class Mailbox:
                     row = self._score(uid, raw, model) if raw is not None else {"uid": uid, "verdict": "unreadable"}
                     job[row["verdict"]] = job.get(row["verdict"], 0) + 1
                     job["flagged_raw"] = job.get("flagged_raw", 0) + int(row.get("verdict_raw") == "flagged")
+                    job["links_total"] = job.get("links_total", 0) + row.get("links_total", 0)
+                    job["links_flagged"] = job.get("links_flagged", 0) + row.get("links_flagged", 0)
                     if row["verdict"] == "flagged":
                         job["results"].append(row)
                         rows.append(row)

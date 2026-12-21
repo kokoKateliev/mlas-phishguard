@@ -231,6 +231,80 @@ In total the forest misses 1,894 of 4,633 phishing URLs and gives 806 false alar
 
 On a Ryzen 5 PRO 7535U the blend takes 29 s to load, then 60 ms for a single URL or 1.0 ms per URL in batches of 2,000.
 
+### Email check: suspicious links in a personal mailbox
+
+We ran **Check emails already in your inbox** on Koko's personal mailbox with the default Inbox model. The result was:
+
+> **4,837 of 4,837 emails checked · 595 suspicious**
+
+The 595 are **emails**, not links: an email counts as suspicious when at least one of its links is flagged, so 12.3% of
+the mailbox raised an alert. The app now also shows the total number of links in the checked emails and how many of
+them were suspicious, next to this line.
+
+**Which models are used.** The verdict comes from one model, the Random Forest retrained with the user's own Safe and
+Phishing labels (`rf-full-inbox`, shown as "Random Forest (full features, your inbox labels)"), at its strict threshold
+of 0.266 (1% false alarms on the validation set) instead of the max-F1 threshold. Links that carry a long
+machine-generated token, and links to the sender's own DKIM-verified domain, are judged by the host-only version of
+the same model (`rf-host-only-inbox`, threshold 0.356), which looks at the domain only. Under every flagged link the
+**Phishing model results** table shows the score of every other trained model (the logistic regressions and forests
+with full, host-only, popularity and platform features, and the trusted-data thresholds). That table is a second
+opinion for comparison: "Suspicious" means the score reached the model's threshold, "Not flagged" means it was below,
+and none of these rows changes the verdict.
+
+**How a link becomes suspicious** (email policy `email-2`, `ml/email_policy.py`):
+
+1. The links are read from the email as text. Nothing is opened or fetched.
+2. Known redirect wrappers (such as `google.com/url?q=` or Outlook Safe Links) are unwrapped and the destination is
+   scored instead.
+3. Click-tracking links on the known tracking domains of email services (SendGrid, Mailchimp, HubSpot, Amazon SES,
+   Mailjet and others) are not scored and are shown as "destination hidden".
+4. Links to trusted domains are skipped, and a link the user already marked Safe or Phishing keeps that label.
+5. Links with a long token, or to the sender's verified domain, go to the host-only model; all other links go to the
+   full model.
+6. A link with a score at or above its model's threshold is suspicious, and one suspicious link makes the email
+   suspicious.
+
+Each flagged link then lists its reasons: first the three URL features that pushed the model's score up the most
+(SHAP), then warning signs about the email itself (`ml/email_rules.py`), such as a link to another domain than the
+sender's or link text that shows a different address. Warning signs explain, they never change the verdict.
+
+**Examples from the run** (links shortened):
+
+| Link | Why it was flagged (SHAP) | Warning signs in the email | Verdict score / threshold | Other models |
+|:--|:--|:--|:-:|:-:|
+| `https://station.railway.com` | no path after the domain; 1 subdomain level; 3 dot-separated parts | goes to railway.com, sender is railway.app | 0.916 / 0.266 | – |
+| `https://x.com/duolingo` | domain has 4 letters; domain is 5 characters long; 1 symbol in the path | goes to x.com, sender is duolingo.com | 0.726 / 0.266 | 10 of 10 flag it |
+| `https://x.com/claudeai?#footerX` | same three as above | goes to x.com, sender is anthropic.com | 0.726 / 0.266 | 10 of 10 flag it |
+| `https://x.com/HeyGen?utm_campaign=…` | domain has 4 letters; domain is 5 characters long; one part is 3 characters | goes to x.com, sender is heygen.com; link text shows app.heygen.com but goes to email.heygen.com | 0.700–0.705 / 0.266 | 7 of 10 (the three full-feature LRs: 0.02–0.07) |
+| `https://merch.mobbin.com/?utm_campaign=…` | domain looks random (3.2 bits per character); one part is 6 characters; 1 subdomain level | – | 0.839 / 0.356 (host-only) | 1 of 10 (all others under 0.09) |
+| `https://docs.google.com/document/d/…](https://click.skillshare.com/track?uid=…&redir=…` | one part is 6 characters; 13% of the domain is symbols; 1 subdomain level | goes to google.com, sender is skillshare.com; link text shows docs.google.com but goes to click.skillshare.com | 0.950 / 0.266 | 10 of 10 |
+| `https://fk08h.r.a.d.sendibm1.com/mk/cl/f/sh/…` (5 links in one Fanvue email) | 4 subdomain levels; 5 symbols in the domain; random path (5.0–5.1 bits per character) | goes to sendibm1.com, sender is fanvue.com | 0.695–0.725 / 0.266 | 10 of 10 (LRs 0.99+) |
+| `http://url4113.base44.com/ls/click?upn=…` and `/asm/unsubscribe/?user_id=…` | 6 digits in the domain; 33% of the domain is digits; 1 subdomain level | – | 0.720–0.735 / 0.266 | 10 of 10 (LRs 1.000) |
+
+What the examples show:
+
+* **Short domains.** `x.com` is flagged in footers of many newsletters (Duolingo, Anthropic, HeyGen) because the
+  forest learned that very short domain names are rare among the benign training URLs. The reasons are all about
+  length, not about the account in the path.
+* **Sister domains.** railway.app linking to railway.com is a real company with two domains; the model only sees an
+  unusual URL with no path, and the warning sign only notes the mismatch.
+* **The host-only fallback can raise alarms of its own.** The Mobbin link was sent to the host-only model because of
+  its long `utm_` query; only that model flagged it.
+* **Glued links.** The Skillshare link is the Google Docs address and Skillshare's tracking URL joined by `](`, as
+  written in a plain-text part of the email, so it was read as one strange URL.
+
+**Marketing click-tracking links are flagged as suspicious.** Newsletters wrap their links in tracking URLs that let
+the sender count who opened the email and which user clicked which link. Each such URL carries an encoded user,
+campaign and link id (`user_id=…`, `upn=…`, `uid=…&txnid=…&eid=…`, or the long token path on sendibm1.com). Step 3
+above skips these only when they are on a known tracking domain. When a provider uses a domain that is not on the
+list (sendibm1.com, used by Brevo, formerly Sendinblue) or a branded subdomain of the sender's own domain
+(`url4113.base44.com`, SendGrid link branding), the link is scored, and to the model it looks just like phishing:
+random tokens, digits in the host and many subdomain levels. In the examples we looked at, these tracking links and
+the short `x.com` footer links made up most of the alerts, so the 595 should be read as "emails worth a look", not
+as 595 phishing emails. Marking such links **Safe** clears them from the next scan and gives
+`python -m ml.email_adapt` labels to retrain the inbox model with, and their domains can be added under **Trusted
+domains**.
+
 ## 6. Attack or Defence
 
 We generated synthetic phishing URLs on `.test` and `.example` domains, made 5 variants of each and checked whether a

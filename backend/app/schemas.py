@@ -658,6 +658,7 @@ class MailboxEmail(BaseModel):
     verdict: Literal["flagged", "not_flagged", "no_links", "unreadable"]
     verdict_raw: Literal["flagged", "not_flagged", "no_links", "unreadable"] | None = None
     max_score: float | None = None
+    links_total: int = 0
     links_scored: int = 0
     links_flagged: int = 0
     links_flagged_raw: int = 0
@@ -675,10 +676,12 @@ class MailboxJob(BaseModel):
     finished_at_utc: str | None = None
     total: int
     done: int
-    flagged: int
+    flagged: int = Field(description="Emails with at least one suspicious link.")
     not_flagged: int
     no_links: int
     unreadable: int
+    links_total: int = Field(default=0, description="Links found in the emails checked so far.")
+    links_flagged: int = Field(default=0, description="Suspicious links in the emails checked so far.")
     flagged_raw: int = Field(default=0, description="Emails the raw model (every link, max-F1 threshold) would flag.")
     policy: str | None = None
     threshold: float | None = None
