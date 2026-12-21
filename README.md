@@ -60,17 +60,7 @@ false positives at 1%, both picked on validation.
 * An evasion test with two defences
 * A web scanner, an inbox scanner for Gmail and Outlook, and a Chrome extension for alerts
 
-## 3. Related Work
-
-* **Ma et al. (KDD 2009)** were among the first to classify URLs without looking at the page, using words in the URL
-  and host information. We use the same idea but only lexical features, since we don't want to do WHOIS or DNS lookups
-  for every link.
-* **URLNet (Le et al., 2018)** learns the URL straight from its characters and words with a neural network. We didn't
-  train a neural network, but our blend has a similar part: a model on character n-grams.
-* **Kapoor and Narayanan (2023)** show how leakage makes ML results look better than they are. That's why we split by
-  domain and strip `https://www.` before looking at any feature.
-
-## 4. Data and Method
+## 3. Data and Method
 
 ### Data
 
@@ -137,7 +127,7 @@ domain looks like real words. It also reads the URL as character 3–5-grams (TF
 45-feature forest (`rf-full`). The Inbox uses `rf-full-inbox` (the forest retrained with the user's own labels) if it
 exists, otherwise `rf-full-platform`, otherwise `rf-full`. The blend is only used when it is picked.
 
-## 5. Results
+## 4. Results
 
 Test set of the split above (seed 20261204), scored once, thresholds picked on validation. Section 5.1 shows how much
 these numbers move with other splits.
@@ -177,7 +167,7 @@ logistic regression by −0.021, which is inside the noise of Section 5.1, so we
 logistic regression and −0.223 for the forest, by far the largest drop. No structure features: −0.061 and −0.103. No
 entropy: −0.007 and −0.024. No keywords: −0.021 for logistic regression and +0.019 for the forest.
 
-### 5.1 How much does the split matter?
+### 4.1 How much does the split matter?
 
 The main split gives the forest F1 0.670, but that is one draw. We repeated split, training and evaluation with three
 more seeds (`python -m ml.repeats`, full features, max-F1 threshold, test partition):
@@ -305,7 +295,7 @@ as 595 phishing emails. Marking such links **Safe** clears them from the next sc
 `python -m ml.email_adapt` labels to retrain the inbox model with, and their domains can be added under **Trusted
 domains**.
 
-## 6. Attack or Defence
+## 5. Attack or Defence
 
 We generated synthetic phishing URLs on `.test` and `.example` domains, made 5 variants of each and checked whether a
 variant gets past a model that caught the original. We tried three kinds of changes: structure (extra subdomains, other
@@ -339,7 +329,7 @@ versions. In the encoding suite logistic regression is evaded 16/32 (50%) withou
 * Swapping the keywords beats every model, with or without a defence. These synthetic URLs are short, so the keywords
   are most of what the model has to go on.
 
-## 7. Limitations
+## 6. Limitations
 
 * **Dataset bias.** Benign and phishing URLs come from different sources, so the model might partly learn the source
   instead of phishing. Kaggle's benign URLs are short and clean, unlike real email links with long tracking tokens,
@@ -356,7 +346,7 @@ versions. In the encoding suite logistic regression is evaded 16/32 (50%) withou
 * **Clean-looking hosts.** Phishing on a normal-looking or hacked site can't be caught from the URL.
 * **Synthetic evasion tests.** The lab uses synthetic URLs and an attacker that doesn't adapt.
 
-## 8. Conclusion and Future Work
+## 7. Conclusion and Future Work
 
 A Random Forest on 45 URL features gets an F1 of 0.670 on our main split (0.722 ± 0.036 over four splits) without any
 leakage, but that didn't carry over to real emails.
@@ -537,11 +527,10 @@ above).
 
 ## Use of AI Assistants and References
 
-We used an AI assistant (Claude Code) for a lot of the code: the data pipeline, the training and evaluation scripts, the
-backend, the web interface, the Chrome extension and the tests, and it helped with drafting this README. We chose the
-topic, the split, the models and the experiments ourselves, ran everything, and checked the numbers in this README
-against the files in `artifacts/`. Roughly: Kaloyan did the data acquisition, the split and the evaluation, and the
-Inbox, mailbox and extension work; Oliver did the baseline, the features, the training and the robustness lab; Wouter
+We used an AI assistant (Claude Code) for a lot of the code.
+We chose the topic, the split, the models and the experiments ourselves, ran everything, and checked the numbers in this README
+against the files in `artifacts/`. Roughly: We did the data acquisition, the split and the evaluation, and the
+Inbox, mailbox and extension work; We did the baseline, the features, the training and the robustness lab; We
 did the API, the Scanner page, the blend model and the report.
 
 **Datasets:** Kaggle Malicious And Benign URLs, PhishTank, OpenPhish, Phishing.Database, JPCERT/CC phishing URL list,
@@ -556,5 +545,15 @@ PhreshPhish, Hacker News (Algolia API), Wikipedia external links and Tranco, all
 * S. Kapoor, A. Narayanan. *Leakage and the reproducibility crisis in machine-learning-based science.* Patterns 4(9), 2023.
 * V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński, W. Joosen. *Tranco: A Research-Oriented Top Sites
   Ranking Hardened Against Manipulation.* NDSS 2019.
+
+  **Related Work**
+
+* **Ma et al. (KDD 2009)** were among the first to classify URLs without looking at the page, using words in the URL
+  and host information. We use the same idea but only lexical features, since we don't want to do WHOIS or DNS lookups
+  for every link.
+* **URLNet (Le et al., 2018)** learns the URL straight from its characters and words with a neural network. We didn't
+  train a neural network, but our blend has a similar part: a model on character n-grams.
+* **Kapoor and Narayanan (2023)** show how leakage makes ML results look better than they are. That's why we split by
+  domain and strip `https://www.` before looking at any feature.
 
 **Tools:** scikit-learn, pandas, NumPy, tldextract, SHAP, FastAPI, Next.js.
