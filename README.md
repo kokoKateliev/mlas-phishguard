@@ -574,11 +574,7 @@ above).
 
 ## Use of AI Assistants and References
 
-We used an AI assistant (Claude Code) for a lot of the code.
-We chose the topic, the split, the models and the experiments ourselves, ran everything, and checked the numbers in this README
-against the files in `artifacts/`. Roughly: We did the data acquisition, the split and the evaluation, and the
-Inbox, mailbox and extension work; We did the baseline, the features, the training and the robustness lab; We
-did the API, the Scanner page, the blend model and the report.
+We used an AI assistant (Claude Code).
 
 **Datasets:** Kaggle Malicious And Benign URLs, PhishTank, OpenPhish, Phishing.Database, JPCERT/CC phishing URL list,
 PhreshPhish, Hacker News (Algolia API), Wikipedia external links and Tranco, all linked in the table in Section 4.
@@ -593,7 +589,7 @@ PhreshPhish, Hacker News (Algolia API), Wikipedia external links and Tranco, all
 * V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński, W. Joosen. *Tranco: A Research-Oriented Top Sites
   Ranking Hardened Against Manipulation.* NDSS 2019.
 
-  **Related Work**
+**Related Work**
 
 * **Ma et al. (KDD 2009)** were among the first to classify URLs without looking at the page, using words in the URL
   and host information. We use the same idea but only lexical features, since we don't want to do WHOIS or DNS lookups
