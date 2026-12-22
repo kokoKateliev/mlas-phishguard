@@ -73,8 +73,8 @@ download scripts. Sizes are what we used, dates are when we downloaded or what t
 | [Kaggle: Malicious and Benign URLs](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls) | benign URLs (main) | 345,573 benign URLs kept, 35 MB file | downloaded 4 Dec 2026, no dates inside | Fixed file. Our script gets it without an account, the website may ask you to sign in. We drop its "malicious" rows, they mix phishing, malware and defacement. |
 | [PhishTank](https://phishtank.org/) ([feed](https://data.phishtank.com/data/online-valid.csv)) | phishing URLs (main) | 41,616 kept, 8 MB | feed of 9 Dec 2026 | **Updates all the time** and only the current feed is served, so every download is different. No account needed. |
 | [OpenPhish](https://openphish.com/) ([feed](https://openphish.com/feed.txt)) | external check only | 300 URLs, 29 usable | feed of 5 Dec 2026 | **Updates daily**, 300 entries at a time. Not allowed to be redistributed. |
-| [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) | phishing, blend | 789,054 URLs, 66 MB (60,000 used) | file last changed 22 Dec 2025 | Git repository, we pin commit `bd042bb`. |
-| [JPCERT/CC phishurl-list](https://github.com/JPCERTCC/phishurl-list) | phishing, blend | 62,283 URLs, 3 MB | monthly files, Jan 2025 to Sep 2026 | New month added every month, we pin commit `e19b194`. Mostly Japanese brands. |
+| [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) | phishing, blend | 789,054 URLs, 66 MB (60,000 used) | file last changed 22 Dec 2025 | We always download the same fixed version (`bd042bb`). |
+| [JPCERT/CC phishurl-list](https://github.com/JPCERTCC/phishurl-list) | phishing, blend | 62,283 URLs, 3 MB | monthly files, Jan 2025 to Sep 2026 | New month added every month, we always download the same fixed version (`e19b194`). Mostly Japanese brands. |
 | [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) | phishing and benign, blend | 298,322 phishing and 362,247 benign URLs, 160,000 used | Jul 2024 to Sep 2025 | We pin revision `eca603e`. |
 | [Hacker News API](https://hn.algolia.com/api) | benign, blend | 107,954 links, 8 MB | submitted before 10 Dec 2026 | **Live API**, new links every day, so a rerun gives other links. |
 | [Wikipedia API](https://en.wikipedia.org/w/api.php) | benign, blend threshold and test | 15,763 links | fetched Dec 2026 | **Live**, we sample random pages with a fixed seed but the articles change. |
@@ -205,7 +205,7 @@ uses the strict one, set to flag 1% of links cited on Wikipedia (they look more 
 
 On a separate benchmark of 2,879 phishing and 5,420 legitimate links from sites it had never seen, it catches 82.5% of
 phishing at 1% false alarms, against 28% for the forest. Two caveats: that was measured on the 12 December build of the
-blend, while the committed model is a pinned rebuild from 13 December that wasn't rerun on it, and the forest's 28% comes
+blend, while the model in this project is a pinned rebuild from 13 December that wasn't rerun on it, and the forest's 28% comes
 from a different benchmark (Tranco homepages as well as Wikipedia links), so the two numbers show direction, not size.
 
 ### Errors
@@ -361,16 +361,70 @@ against an attacker that searches for evasions.
 
 ## Installation
 
-Python 3.12 or higher, and Node 20.9+ for the web interface.
+You need Python 3.12 or higher, and Node 20.9 or higher for the web interface. Everything else is in `phishguard.zip`,
+except the datasets, which a script downloads (we may not share them). The commands are for Windows PowerShell. Run
+them one by one, starting in the folder where you saved the zip.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-pip install -r requirements-blend.txt     # optional, only to retrain the blend (see below)
-cd frontend && npm ci && cd ..     # only for the web interface
-python -m ml.download_data         # create data/ and download the datasets, asks which ones (see Dataset Setup)
+**1. Unzip the project and go into the folder.** All later commands run from this folder, the one with `README.md` in it.
+
+```powershell
+Expand-Archive phishguard.zip -DestinationPath phishguard
+cd phishguard
 ```
+
+**2. Install the Python packages.**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+If PowerShell says that running scripts is disabled, run `Set-ExecutionPolicy -Scope Process Bypass` and activate again.
+
+**3. Download the datasets.** The script asks which ones you want; type `1` (main only), that is enough for the app and
+the main results. More about the choice is in [Dataset Setup](#dataset-setup).
+
+```powershell
+python -m ml.download_data
+```
+
+**4. Prepare the data and train the models** (about 5 minutes). The zip has our results but not the trained models,
+because the files are too big. This trains the two models the app needs; for all results of the report see
+[Main results](#main-results).
+
+```powershell
+python -m ml.prepare
+python -m ml.split
+python -m ml.train
+```
+
+**5. Install the web interface.**
+
+```powershell
+cd frontend
+npm ci
+cd ..
+```
+
+**6. Start the backend** and leave this window open.
+
+```powershell
+uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
+```
+
+**7. Start the web interface** in a second PowerShell window, opened in the `phishguard` folder.
+
+```powershell
+cd frontend
+npm run dev
+```
+
+**8. Open http://localhost:3000** and scan a link, for example `https://example.com`. More in
+[Running the app](#running-the-app).
+
+On Linux or macOS, use `unzip phishguard.zip -d phishguard` in step 1 and `source .venv/bin/activate` in step 2. The rest
+is the same.
 
 **Do you need the blend?** No. `requirements.txt` is enough to reproduce Sections 5 and 6 and to run the app with the
 45-feature models. `requirements-blend.txt` adds only three packages (pyarrow, fsspec, aiohttp), which
@@ -385,7 +439,7 @@ python -m ml.download_data         # create data/ and download the datasets, ask
 
 ## Dataset Setup
 
-Everything goes under `data/`, which git ignores. The links are also in [`datalinks.md`](datalinks.md),
+Everything goes under `data/`, which is not in the zip. The links are also in [`datalinks.md`](datalinks.md),
 with the Kaggle login and API key steps in case you need them. One command creates the folders and downloads the
 datasets:
 
@@ -400,7 +454,7 @@ It asks which datasets you want. Type 1 or 2:
 | **1) Main only** | Kaggle, PhishTank, OpenPhish | you want to reproduce the main results or run the app | about a minute, 45 MB | `--main-only` |
 | **2) Everything** | those three plus Phishing.Database, JPCERT/CC, Tranco, Hacker News, PhreshPhish and Wikipedia | you also want to retrain the blend | 10 to 30 minutes, 200 MB | `--all` |
 
-Everything also needs `requirements-blend.txt`. To skip the question, add the flag from the last column, for example
+Choice 2 also needs `pip install -r requirements-blend.txt`. To skip the question, add the flag from the last column, for example
 `python -m ml.download_data --main-only`.
 
 Files that are already there are kept, so run it again if something fails. To do it by hand instead:
@@ -410,8 +464,8 @@ Files that are already there are kept, so run it again if something fails. To do
 2. **PhishTank (required):** `python -m ml.acquire fetch phishtank` downloads the current feed into
    `data/raw/phishtank/` and records its hash. PhishTank's terms don't allow us to share a copy, so every download is a
    bit different (see "What you should see" below). To retrain the blend, copy the file to
-   `data/raw/phishtank-2026-12-09/` as well. The command also overwrites the files in `artifacts/snapshots/`, so run
-   `git restore artifacts/snapshots` afterwards if you want ours back.
+   `data/raw/phishtank-2026-12-09/` as well. The command also overwrites the files in `artifacts/snapshots/`. If
+   you want ours back, copy that folder from the zip again.
 3. **OpenPhish (optional):** `python -m ml.acquire fetch openphish` saves it to `data/raw/openphish/feed.txt`.
 4. **Extra lists (only to retrain the blend):** `python -m ml.fetch_extra` (about 30 minutes, 130 MB) downloads them
    into `data/extra/` and compares each with the hashes in `configs/extra_data.json`. Hacker News and Wikipedia are live,
@@ -484,8 +538,8 @@ seem to explain a drop of about 0.02 F1. If you can, wait a while and run `pytho
 
 Seed `20261204`. Training takes about 5 minutes per feature set (25 minutes for all five), evaluation about 25 s.
 `ml.evaluate` needs all five feature sets trained, not only `full`. On
-Windows, run `set PYTHONIOENCODING=utf-8` first, otherwise `ml.evaluate` crashes while printing the Δ sign. Without
-`make`, run the Python commands from the `Makefile`.
+Windows, run `$env:PYTHONIOENCODING = "utf-8"` first, otherwise `ml.evaluate` crashes while printing the Δ sign.
+`make` is not needed, Windows doesn't have it.
 
 ```bash
 # skip this first command if you used `python -m ml.download_data`, it already recorded the hashes
@@ -497,17 +551,16 @@ python -m ml.prepare
 python -m ml.split
 python -m ml.audit
 python -m ml.baseline
-make train-all                 # without make: python -m ml.train --feature-set full (then host_only, no_keywords,
-                               # no_entropy, no_structure)
+python -m ml.train --feature-set full host_only no_keywords no_entropy no_structure    # or: make train-all
 python -m ml.evaluate          # -> artifacts/results/results_table.md
-make lab                       # Section 6 -> artifacts/lab/summary.json (about 6 minutes more; needs make, or
-                               # run python -m ml.defenses and python -m ml.lab summary)
+python -m ml.defenses          # Section 6, about 6 minutes more for this and the next command (or: make lab)
+python -m ml.lab summary       # -> artifacts/lab/summary.json
 ```
 
 **What you should see.** The Kaggle file is fixed (sha256 starts with `e40f2383fb35`, `ml.acquire verify` checks it).
 PhishTank is not: it is a live feed, so a new download has different phishing URLs (today's feed shares about 96% of
 its URLs with our 9 Dec file), a different split and different numbers. Section 5 is from our 9 Dec download. We ran the
-same commands from a fresh clone on three different downloads, full features, max-F1 threshold, test partition:
+same commands from a clean copy of the project on three different downloads, full features, max-F1 threshold, test partition:
 
 | PhishTank feed | Phishing URLs kept | RF F1 | LR F1 |
 |:--|--:|:-:|:-:|
@@ -532,9 +585,15 @@ python -m ml.repeats --seeds 1 2 3
 
 About 30 minutes of downloading and 30 minutes of training.
 
-```bash
+```powershell
+pip install -r requirements-blend.txt
 python -m ml.fetch_extra
-make blend
+# the next five commands are what `make blend` runs, for Windows without make
+python -m ml.acquire --config configs/experiment-blend.json verify
+python -m ml.prepare --config configs/experiment-blend.json
+python -m ml.split --config configs/experiment-blend.json
+python -m ml.fetch_extra --check
+python -m ml.train_blend --config configs/experiment-blend.json --out artifacts/models/blend
 ```
 
 With our 9 December PhishTank file the test fingerprint it printed was `75b2d6f9a86253d9`; with a newly downloaded file
@@ -543,7 +602,7 @@ it will differ. Hacker News and Wikipedia are live, so the threshold can move sl
 ### Running the app
 
 The app is the main part of the project: you paste a link and it scores it with the trained models. Do this from the
-repository root, with the venv active and `npm ci` done in `frontend/`.
+project folder, with the venv active and `npm ci` done in `frontend/`.
 
 1. **Train at least the full-feature models** (see above), otherwise the app only shows demo scores. For a quick look
    without training you can start the backend in demo mode with `PHISHGUARD_ENABLE_MOCK=1` (PowerShell:
@@ -556,8 +615,9 @@ uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
 
 3. **Frontend,** in a second terminal:
 
-```bash
-cd frontend && npm run dev
+```powershell
+cd frontend
+npm run dev
 ```
 
 4. Open http://localhost:3000, type a link in the **Scanner** (for example `https://example.com`) and press
@@ -587,7 +647,7 @@ checks, open `chrome://extensions`, switch on **Developer mode**, choose **Load 
 open `http://localhost:3000`?) and http://localhost:18742/api/v1/models (why a model is missing). For another web port,
 set `PHISHGUARD_FRONTEND_ORIGIN` for the backend. Automatic checks stop when the backend stops.
 
-**Tests and the rest of the repository.** `pytest` runs the tests. `fixtures/` has small made-up files (only `.example`
+**Tests and the rest of the project.** `pytest` runs the tests. `fixtures/` has small made-up files (only `.example`
 and `.test` hosts) that the tests and the offline lab use. `experiments/external_benchmark/` has the exploratory
 scripts behind the blend numbers (they read live feeds, so reruns differ, and none of them is needed for the results
 above).

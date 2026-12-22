@@ -1,7 +1,7 @@
 # Data links and download
 
-All datasets PhishGuard uses, where to get them, and one command that downloads them. We don't include data files
-in the repository, only these links and the scripts.
+All datasets PhishGuard uses, where to get them, and one command that downloads them. The zip has no data
+files, only these links and the scripts.
 
 ## 1. Links
 
@@ -12,8 +12,8 @@ This is the same table as in the [README](README.md) (Data and Method). *Blend* 
 | [Kaggle: Malicious and Benign URLs](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls) | benign URLs (main) | 345,573 benign URLs kept, 35 MB file | downloaded 4 Dec 2026, no dates inside | Fixed file. Our script gets it without an account, the website may ask you to sign in. We drop its "malicious" rows, they mix phishing, malware and defacement. |
 | [PhishTank](https://phishtank.org/) ([feed](https://data.phishtank.com/data/online-valid.csv)) | phishing URLs (main) | 41,616 kept, 8 MB | feed of 9 Dec 2026 | **Updates all the time** and only the current feed is served, so every download is different. No account needed. |
 | [OpenPhish](https://openphish.com/) ([feed](https://openphish.com/feed.txt)) | external check only | 300 URLs, 29 usable | feed of 5 Dec 2026 | **Updates daily**, 300 entries at a time. Not allowed to be redistributed. |
-| [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) | phishing, blend | 789,054 URLs, 66 MB (60,000 used) | file last changed 22 Dec 2025 | Git repository, we pin commit `bd042bb`. |
-| [JPCERT/CC phishurl-list](https://github.com/JPCERTCC/phishurl-list) | phishing, blend | 62,283 URLs, 3 MB | monthly files, Jan 2025 to Sep 2026 | New month added every month, we pin commit `e19b194`. Mostly Japanese brands. |
+| [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) | phishing, blend | 789,054 URLs, 66 MB (60,000 used) | file last changed 22 Dec 2025 | We always download the same fixed version (`bd042bb`). |
+| [JPCERT/CC phishurl-list](https://github.com/JPCERTCC/phishurl-list) | phishing, blend | 62,283 URLs, 3 MB | monthly files, Jan 2025 to Sep 2026 | New month added every month, we always download the same fixed version (`e19b194`). Mostly Japanese brands. |
 | [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) | phishing and benign, blend | 298,322 phishing and 362,247 benign URLs, 160,000 used | Jul 2024 to Sep 2025 | We pin revision `eca603e`. |
 | [Hacker News API](https://hn.algolia.com/api) | benign, blend | 107,954 links, 8 MB | submitted before 10 Dec 2026 | **Live API**, new links every day, so a rerun gives other links. |
 | [Wikipedia API](https://en.wikipedia.org/w/api.php) | benign, blend threshold and test | 15,763 links | fetched Dec 2026 | **Live**, we sample random pages with a fixed seed but the articles change. |
@@ -21,11 +21,12 @@ This is the same table as in the [README](README.md) (Data and Method). *Blend* 
 
 ## 2. Download with one command
 
-You need Python 3.12 or higher. Run this from the root of the repository:
+You need Python 3.12 or higher. Run this in the unzipped project folder, the one with `README.md` in it
+(PowerShell):
 
-```bash
+```powershell
 python -m venv .venv
-source .venv/bin/activate                 # Windows: .venv\Scripts\activate
+.venv\Scripts\activate                    # Linux, macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pip install -r requirements-blend.txt     # only for choice 2 below
 
@@ -65,7 +66,7 @@ If the script says that Kaggle refused, do **one** of the two options below. Opt
 
 1. Sign in at <https://www.kaggle.com> (register first if you have no account, it is free).
 2. Open <https://www.kaggle.com/settings/api> and press **Generate New Token**.
-3. Copy the token. It starts with `KGAT_`. Treat it like a password and never commit it.
+3. Copy the token. It starts with `KGAT_`. Treat it like a password and don't share it.
 4. Give it to the script, in the same terminal you run the script in:
 
    ```bash
@@ -110,6 +111,6 @@ The three main folders also get a `snapshot.json` with the hash of the file, whi
   live and may say `DIFFERENT`. The others must say `same`.
 * **"429 Too Many Requests" from Wikipedia** means it is rate-limiting you. Wait a while and run the command again. The
   blend also trains without this list, but then uses a looser threshold (see the README).
-* **Tracked files change.** The script writes the new hashes to `artifacts/snapshots/`. To get ours back, run
-  `git restore artifacts/snapshots`.
+* **`artifacts/snapshots/` changes.** The script writes the new hashes there. To get ours back, copy that folder from
+  the zip again.
 * **Don't share the data.** OpenPhish doesn't allow redistribution, so leave `data/` out of any zip you send.

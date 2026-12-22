@@ -215,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
 
             print("\nExtra lists compared with the ones we used:")
             check(out)
-    print("\nThe new hashes replaced ours in artifacts/snapshots/. To get ours back: git restore artifacts/snapshots")
+    print("\nThe new hashes replaced ours in artifacts/snapshots/. The zip still has ours.")
     if failed:
         print(f"Not downloaded: {', '.join(failed)}. Run the same command again to retry only these.")
         return 1
