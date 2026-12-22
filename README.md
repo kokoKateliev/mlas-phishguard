@@ -369,6 +369,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -r requirements-blend.txt     # optional, only to retrain the blend (see below)
 cd frontend && npm ci && cd ..     # only for the web interface
+python -m ml.download_data --main-only    # create data/ and download the main datasets (all of them: leave out --main-only)
 ```
 
 **Do you need the blend?** No. `requirements.txt` is enough to reproduce Sections 5 and 6 and to run the app with the
