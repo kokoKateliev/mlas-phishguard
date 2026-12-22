@@ -412,6 +412,7 @@ uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
 
 ```powershell
 cd frontend
+npm install              # (if the node_packages are not installed)
 npm run dev
 ```
 
