@@ -5,7 +5,7 @@ files, only these links and the scripts.
 
 ## 1. Links
 
-This is the same table as in the [README](README.md) (Data and Method). *Blend* is the optional second model.
+This is the same table as in the [README](README.md) (Section 3.1). *Blend* is the optional second model.
 
 | Source and link | Used for | Size | Date | Note |
 |:--|:--|:--|:--|:--|
@@ -100,7 +100,7 @@ data/
 ```
 
 The three main folders also get a `snapshot.json` with the hash of the file, which the next steps check. Continue with
-`python -m ml.acquire verify` and `python -m ml.prepare` ("Main results" in the README).
+`python -m ml.acquire verify` and `python -m ml.prepare` (Section 5.3 in the README).
 
 ## 5. Good to know
 
@@ -115,5 +115,5 @@ The three main folders also get a `snapshot.json` with the hash of the file, whi
   the zip again.
 * **Don't share the data.** OpenPhish doesn't allow redistribution, so leave `data/` out of any zip you send.
 
-**Next steps:** open the [README](README.md) and continue with the train model step (Installation, step 4: "Prepare the data and
-train the models").
+**Next steps:** open the [README](README.md) and continue with the train model step (Section 5.3, "Rebuild
+the results table", or Section 7.1 if you only want to run the app).
