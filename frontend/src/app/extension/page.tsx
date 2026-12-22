@@ -49,7 +49,7 @@ export default function ExtensionPage() {
           </li>
           <li>
             The PhishGuard backend running, with <code>make api</code>, and the web app running, with <code>make web</code>. The{" "}
-            <a href="https://github.com/kokoKateliev/mlas-phishguard#running-the-app">README</a> has the details.
+            <a href="https://github.com/kokoKateliev/mlas-phishguard#71-running-the-app">README</a> has the details.
           </li>
           <li>
             Your mailbox connected on the <Link href="/inbox">Inbox page</Link>, with <strong>Turn on automatic checks</strong> selected.
