@@ -361,16 +361,11 @@ against an attacker that searches for evasions.
 
 ## Installation
 
-You need Python 3.12 or higher, and Node 20.9 or higher for the web interface. Everything else is in `phishguard.zip`,
-except the datasets, which a script downloads (we may not share them). The commands are for Windows PowerShell. Run
-them one by one, starting in the folder where you saved the zip.
+You need Python 3.12 or higher, and Node 20.9 or higher for the web interface. Everything else is in this
+folder, except the datasets, which a script downloads (we may not share them). The commands are for Windows PowerShell.
 
-**1. Unzip the project and go into the folder.** All later commands run from this folder, the one with `README.md` in it.
-
-```powershell
-Expand-Archive phishguard.zip -DestinationPath phishguard
-cd phishguard
-```
+**1. Open a terminal in the unzipped project folder,** the one with this `README.md` in it. In File Explorer, open the
+folder, type `powershell` in the address bar and press Enter. Run the commands below one by one.
 
 **2. Install the Python packages.**
 
@@ -413,18 +408,17 @@ cd ..
 uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
 ```
 
-**7. Start the web interface** in a second PowerShell window, opened in the `phishguard` folder.
+**7. Start the web interface** in a second PowerShell window, opened in the same project folder.
 
 ```powershell
 cd frontend
 npm run dev
 ```
 
-**8. Open http://localhost:3000** and scan a link, for example `https://example.com`. More in
-[Running the app](#running-the-app).
+**8. Open http://localhost:3000** and scan a link, for example `https://example.com`. The other models
+show "Model file missing" until you train them too, that is normal. More in [Running the app](#running-the-app).
 
-On Linux or macOS, use `unzip phishguard.zip -d phishguard` in step 1 and `source .venv/bin/activate` in step 2. The rest
-is the same.
+On Linux or macOS, use `source .venv/bin/activate` in step 2. The rest is the same.
 
 **Do you need the blend?** No. `requirements.txt` is enough to reproduce Sections 5 and 6 and to run the app with the
 45-feature models. `requirements-blend.txt` adds only three packages (pyarrow, fsspec, aiohttp), which
