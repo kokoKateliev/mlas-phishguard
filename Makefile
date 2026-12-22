@@ -6,11 +6,14 @@ DEV := configs/dev_fixtures.json
 api-mock:         ## start API with mock models only (no trained artifacts needed)
 	PHISHGUARD_ENABLE_MOCK=1 $(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port 18742
 
-.PHONY: train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses trusted-fetch trusted blend-fetch blend api web openapi test lint dev-pipeline fixtures
+.PHONY: download train-all api-mock setup data snapshot split audit baseline train evaluate lab lab-fixtures defenses trusted-fetch trusted blend-fetch blend api web openapi test lint dev-pipeline fixtures
 
 setup:            ## install Python and Node dependencies
 	$(PY) -m pip install -r requirements.txt
 	cd frontend && npm ci
+
+download:         ## create data/ and download every dataset (needs requirements-blend.txt; see datalinks.md)
+	$(PY) -m ml.download_data
 
 snapshot:         ## freeze downloaded Kaggle and PhishTank files
 	$(PY) -m ml.acquire --config $(CONFIG) snapshot kaggle

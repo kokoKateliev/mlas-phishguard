@@ -70,11 +70,11 @@ download scripts. Sizes are what we used, dates are when we downloaded or what t
 
 | Source and link | Used for | Size | Date | Note |
 |:--|:--|:--|:--|:--|
-| [Kaggle: Malicious and Benign URLs](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls) | benign URLs (main) | 345,573 benign URLs kept, 35 MB file | downloaded 4 Dec 2026, no dates inside | Fixed file, needs a Kaggle login. We drop its "malicious" rows, they mix phishing, malware and defacement. |
+| [Kaggle: Malicious and Benign URLs](https://www.kaggle.com/datasets/siddharthkumar25/malicious-and-benign-urls) | benign URLs (main) | 345,573 benign URLs kept, 35 MB file | downloaded 4 Dec 2026, no dates inside | Fixed file. Our script gets it without an account, the website may ask you to sign in. We drop its "malicious" rows, they mix phishing, malware and defacement. |
 | [PhishTank](https://phishtank.org/) ([feed](https://data.phishtank.com/data/online-valid.csv)) | phishing URLs (main) | 41,616 kept, 8 MB | feed of 9 Dec 2026 | **Updates all the time** and only the current feed is served, so every download is different. No account needed. |
 | [OpenPhish](https://openphish.com/) ([feed](https://openphish.com/feed.txt)) | external check only | 300 URLs, 29 usable | feed of 5 Dec 2026 | **Updates daily**, 300 entries at a time. Not allowed to be redistributed. |
 | [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) | phishing, blend | 789,054 URLs, 66 MB (60,000 used) | file last changed 22 Dec 2025 | Git repository, we pin commit `bd042bb`. |
-| [JPCERT/CC phishurl-list](https://github.com/JPCERTCC/phishurl-list) | phishing, blend | 62,283 URLs, 3 MB | monthly files, Jan 2025 to Jun 2026 | New month added every month, we pin commit `e19b194`. Mostly Japanese brands. |
+| [JPCERT/CC phishurl-list](https://github.com/JPCERTCC/phishurl-list) | phishing, blend | 62,283 URLs, 3 MB | monthly files, Jan 2025 to Sep 2026 | New month added every month, we pin commit `e19b194`. Mostly Japanese brands. |
 | [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) | phishing and benign, blend | 298,322 phishing and 362,247 benign URLs, 160,000 used | Jul 2024 to Sep 2025 | We pin revision `eca603e`. |
 | [Hacker News API](https://hn.algolia.com/api) | benign, blend | 107,954 links, 8 MB | submitted before 10 Dec 2026 | **Live API**, new links every day, so a rerun gives other links. |
 | [Wikipedia API](https://en.wikipedia.org/w/api.php) | benign, blend threshold and test | 15,763 links | fetched Dec 2026 | **Live**, we sample random pages with a fixed seed but the articles change. |
@@ -384,10 +384,19 @@ cd frontend && npm ci && cd ..     # only for the web interface
 
 ## Dataset Setup
 
-Everything goes under `data/`, which git ignores. The links and notes are in the table in Section 4.
+Everything goes under `data/`, which git ignores. The links are also in [`datalinks.md`](datalinks.md),
+with the Kaggle login and API key steps in case you need them. One command creates the folders and downloads every
+dataset:
+
+```bash
+python -m ml.download_data               # everything (10 to 30 minutes, 200 MB); needs requirements-blend.txt too
+python -m ml.download_data --main-only   # only steps 1 to 3 below, enough for the main results
+```
+
+Files that are already there are kept, so run it again if something fails. To do it by hand instead:
 
 1. **Kaggle (required):** sign in to Kaggle, download the dataset, unzip it and put `urldata.csv` in
-   `data/raw/kaggle/`. It can't be scripted because Kaggle needs a login.
+   `data/raw/kaggle/`.
 2. **PhishTank (required):** `python -m ml.acquire fetch phishtank` downloads the current feed into
    `data/raw/phishtank/` and records its hash. PhishTank's terms don't allow us to share a copy, so every download is a
    bit different (see "What you should see" below). To retrain the blend, copy the file to
@@ -400,7 +409,7 @@ Everything goes under `data/`, which git ignores. The links and notes are in the
 
 **What `data/` should look like.** After the steps above, the folder should look like this. The paths are the ones in
 `configs/experiment.json`, `configs/experiment-blend.json` and `ml/fetch_extra.py`, so the file names must match
-exactly. You only place `urldata.csv` and the copy in `phishtank-2026-12-09/` yourself; the commands make the rest,
+exactly. By hand you only place `urldata.csv` and the copy in `phishtank-2026-12-09/`; the commands make the rest,
 including each `snapshot.json` (the file's hash, which `ml.acquire verify` checks). For Kaggle that file comes from
 `python -m ml.acquire snapshot kaggle`, the first command under "Main results".
 
@@ -408,8 +417,8 @@ including each `snapshot.json` (the file's hash, which `ml.acquire verify` check
 data/
 ├── raw/
 │   ├── kaggle/
-│   │   ├── urldata.csv                  step 1, required (you put it here)
-│   │   └── snapshot.json                made by `ml.acquire snapshot kaggle`
+│   │   ├── urldata.csv                  step 1, required
+│   │   └── snapshot.json                made by `ml.download_data` or `ml.acquire snapshot kaggle`
 │   ├── phishtank/
 │   │   ├── verified_online.csv          step 2, required
 │   │   └── snapshot.json
@@ -469,6 +478,7 @@ Windows, run `set PYTHONIOENCODING=utf-8` first, otherwise `ml.evaluate` crashes
 `make`, run the Python commands from the `Makefile`.
 
 ```bash
+# skip this first command if you used `python -m ml.download_data`, it already recorded the hashes
 python -m ml.acquire snapshot kaggle --retrieved-at 2026-12-04T17:18:50Z
 # the PhishTank snapshot is written by `python -m ml.acquire fetch phishtank` (Dataset Setup, step 2); if you
 # placed the file by hand, run `python -m ml.acquire snapshot phishtank` first
