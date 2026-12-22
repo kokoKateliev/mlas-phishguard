@@ -83,7 +83,8 @@ def phreshphish() -> tuple[list[str], list[str]]:
     import fsspec
     import pyarrow.parquet as pq
 
-    fs = fsspec.filesystem("https", headers={"User-Agent": "link-list-client/1.0"}, block_size=2**20)
+    fs = fsspec.filesystem("https", headers={"User-Agent": "link-list-client/1.0"}, block_size=2**20,
+                           client_kwargs={"trust_env": True})  # use HTTPS_PROXY if set, like urllib does
     tree = json.loads(_get(f"https://huggingface.co/api/datasets/phreshphish/phreshphish/tree/{PHRESHPHISH_REVISION}/data"))
     phish: dict[str, None] = {}
     legit: dict[str, None] = {}
