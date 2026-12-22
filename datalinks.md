@@ -19,20 +19,27 @@ This is the same table as in the [README](README.md) (Data and Method). *Blend* 
 | [Wikipedia API](https://en.wikipedia.org/w/api.php) | benign, blend threshold and test | 15,763 links | fetched Dec 2026 | **Live**, we sample random pages with a fixed seed but the articles change. |
 | [Tranco](https://tranco-list.eu/list/GQ5JK) ([file](https://tranco-list.eu/top-1m.csv.zip)) | popularity feature | 1,000,000 domains, 22 MB | list `GQ5JK`, 9 Dec 2026 | A new list every day, we pin the list ID. |
 
-## 2. Download everything with one command
+## 2. Download with one command
 
 You need Python 3.12 or higher. Run this from the root of the repository:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate                 # Windows: .venv\Scripts\activate
-pip install -r requirements.txt -r requirements-blend.txt
+pip install -r requirements.txt
+pip install -r requirements-blend.txt     # only for choice 2 below
 
-python -m ml.download_data                # everything, 10 to 30 minutes and 200 MB
-python -m ml.download_data --main-only    # only Kaggle, PhishTank and OpenPhish, about a minute
+python -m ml.download_data
 ```
 
-`--main-only` is enough for the main results in the report. The other lists are only needed to retrain the blend.
+The script asks which datasets you want. Type 1 or 2:
+
+| Choice | Downloads | Use it when | Time and size | Without the question |
+|:--|:--|:--|:--|:--|
+| **1) Main only** | Kaggle, PhishTank, OpenPhish | you want to reproduce the main results or run the app | about a minute, 45 MB | `--main-only` |
+| **2) Everything** | those three plus Phishing.Database, JPCERT/CC, Tranco, Hacker News, PhreshPhish and Wikipedia | you also want to retrain the blend | 10 to 30 minutes, 200 MB | `--all` |
+
+To skip the question, add the flag from the last column, for example `python -m ml.download_data --main-only`.
 `python -m ml.download_data --folders-only` creates the empty folders, if you want to place the files by hand.
 
 The command keeps files that are already there. If a source fails, the others still download, and running the same

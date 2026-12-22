@@ -369,7 +369,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -r requirements-blend.txt     # optional, only to retrain the blend (see below)
 cd frontend && npm ci && cd ..     # only for the web interface
-python -m ml.download_data --main-only    # create data/ and download the main datasets (all of them: leave out --main-only)
+python -m ml.download_data         # create data/ and download the datasets, asks which ones (see Dataset Setup)
 ```
 
 **Do you need the blend?** No. `requirements.txt` is enough to reproduce Sections 5 and 6 and to run the app with the
@@ -386,13 +386,22 @@ python -m ml.download_data --main-only    # create data/ and download the main d
 ## Dataset Setup
 
 Everything goes under `data/`, which git ignores. The links are also in [`datalinks.md`](datalinks.md),
-with the Kaggle login and API key steps in case you need them. One command creates the folders and downloads every
-dataset:
+with the Kaggle login and API key steps in case you need them. One command creates the folders and downloads the
+datasets:
 
 ```bash
-python -m ml.download_data               # everything (10 to 30 minutes, 200 MB); needs requirements-blend.txt too
-python -m ml.download_data --main-only   # only steps 1 to 3 below, enough for the main results
+python -m ml.download_data
 ```
+
+It asks which datasets you want. Type 1 or 2:
+
+| Choice | Downloads | Use it when | Time and size | Without the question |
+|:--|:--|:--|:--|:--|
+| **1) Main only** | Kaggle, PhishTank, OpenPhish | you want to reproduce the main results or run the app | about a minute, 45 MB | `--main-only` |
+| **2) Everything** | those three plus Phishing.Database, JPCERT/CC, Tranco, Hacker News, PhreshPhish and Wikipedia | you also want to retrain the blend | 10 to 30 minutes, 200 MB | `--all` |
+
+Everything also needs `requirements-blend.txt`. To skip the question, add the flag from the last column, for example
+`python -m ml.download_data --main-only`.
 
 Files that are already there are kept, so run it again if something fails. To do it by hand instead:
 

@@ -12,7 +12,7 @@ setup:            ## install Python and Node dependencies
 	$(PY) -m pip install -r requirements.txt
 	cd frontend && npm ci
 
-download:         ## create data/ and download every dataset (needs requirements-blend.txt; see datalinks.md)
+download:         ## create data/ and download the datasets, asks which ones (see datalinks.md)
 	$(PY) -m ml.download_data
 
 snapshot:         ## freeze downloaded Kaggle and PhishTank files

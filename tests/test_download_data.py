@@ -123,3 +123,10 @@ def test_datalinks_table_matches_readme():
         return text[text.index("| Source and link |"):].split("\n\n")[0]
 
     assert table("datalinks.md") == table("README.md")
+
+
+def test_asks_until_the_answer_is_1_or_2(monkeypatch):
+    for typed, main_only in ((["", "x", "1"], True), (["2"], False)):
+        answers = iter(typed)
+        monkeypatch.setattr("builtins.input", lambda _, a=answers: next(a))
+        assert dd.ask_main_only() is main_only

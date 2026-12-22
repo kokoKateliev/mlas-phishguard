@@ -1,9 +1,11 @@
 """Create the data/ folders and download every dataset in the README's data table.
 
-    python -m ml.download_data                  # everything (10 to 30 minutes, 200 MB)
-    python -m ml.download_data --main-only      # only Kaggle, PhishTank and OpenPhish (a minute)
+    python -m ml.download_data                  # asks which datasets you want
+    python -m ml.download_data --main-only      # no question: only Kaggle, PhishTank and OpenPhish (a minute)
+    python -m ml.download_data --all            # no question: all nine (10 to 30 minutes, 200 MB)
     python -m ml.download_data --folders-only   # only create the folders
 
+Without a terminal to ask in (a script, CI) it downloads everything.
 Files that are already there are kept, so the command can be run again after a
 failed download and only fetches what is missing. One failing source doesn't stop
 the others. The links and the step-by-step Kaggle instructions are in datalinks.md.
@@ -165,21 +167,43 @@ def run(steps: dict[str, Callable[[], str]]) -> list[str]:
     return failed
 
 
+def ask_main_only() -> bool:
+    """Ask in the terminal which datasets to download; True means only the main ones."""
+    print("""Which datasets do you want to download?
+  1) Main only: Kaggle, PhishTank and OpenPhish. Enough for the main results. About a minute, 45 MB.
+  2) Everything: the main ones plus the six extra lists that only the blend model needs (Phishing.Database,
+     JPCERT/CC, Tranco, Hacker News, PhreshPhish, Wikipedia). 10 to 30 minutes, 200 MB.""")
+    while True:
+        answer = input("Type 1 or 2 and press Enter: ").strip()
+        if answer in ("1", "2"):
+            return answer == "1"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--main-only", action="store_true", help="skip the extra lists, which only the blend model needs")
-    ap.add_argument("--folders-only", action="store_true", help="create the folders and download nothing")
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--main-only", action="store_true",
+                       help="don't ask; only Kaggle, PhishTank and OpenPhish, without the six extra blend lists")
+    group.add_argument("--all", action="store_true", help="don't ask; download all nine datasets")
+    group.add_argument("--folders-only", action="store_true", help="create the folders and download nothing")
     args = ap.parse_args(argv)
     for folder in FOLDERS:
         repo_path(folder).mkdir(parents=True, exist_ok=True)
     print("Folders ready: " + ", ".join(FOLDERS))
     if args.folders_only:
         return 0
+    main_only = args.main_only
+    if not (main_only or args.all) and sys.stdin.isatty():
+        try:
+            main_only = ask_main_only()
+        except (EOFError, KeyboardInterrupt):
+            print("\nStopped, nothing was downloaded.")
+            return 1
 
     cfg = load_config()
     failed = run({"Kaggle": lambda: get_kaggle(cfg), "PhishTank": lambda: get_phishtank(cfg),
                   "OpenPhish": lambda: get_feed(cfg, "openphish")})
-    if not args.main_only:
+    if not main_only:
         out = repo_path("data/extra")
         try:
             failed += run(extra_steps(out))
