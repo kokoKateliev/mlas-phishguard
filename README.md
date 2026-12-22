@@ -420,6 +420,7 @@ show "Model file missing" until you train them too, that is normal. More in [Run
 
 On Linux or macOS, use `source .venv/bin/activate` in step 2. The rest is the same.
 
+**For better results with more data** You can use the blend model. It combines a Random Forest (150 trees) with a logistic regression, and it looks at 66 URL features instead of 45. It trains on more data, from the six extra phishing and legitimate lists. It caught 82.5% of phishing at a 1% false-alarm rate on its own test set in the latest retrain.
 **Do you need the blend?** No. `requirements.txt` is enough to reproduce Sections 5 and 6 and to run the app with the
 45-feature models. `requirements-blend.txt` adds only three packages (pyarrow, fsspec, aiohttp), which
 `python -m ml.fetch_extra` uses to download PhreshPhish. Install it only if you want to retrain the blend
