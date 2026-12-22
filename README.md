@@ -384,7 +384,7 @@ the main results. More about the choice is in [Dataset Setup](#dataset-setup).
 python -m ml.download_data
 ```
 
-**4. Prepare the data and train the models** (about 5 minutes). The zip has our results but not the trained models,
+**4. Prepare the data and train the models** The zip has our results but not the trained models,
 because the files are too big. This trains the two models the app needs; for all results of the report see
 [Main results](#main-results).
 
