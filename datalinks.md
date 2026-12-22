@@ -114,3 +114,6 @@ The three main folders also get a `snapshot.json` with the hash of the file, whi
 * **`artifacts/snapshots/` changes.** The script writes the new hashes there. To get ours back, copy that folder from
   the zip again.
 * **Don't share the data.** OpenPhish doesn't allow redistribution, so leave `data/` out of any zip you send.
+
+**Next steps:** open the [README](README.md) and continue with the train model step (Installation, step 4: "Prepare the data and
+train the models").
