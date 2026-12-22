@@ -791,17 +791,7 @@ More varied data and the n-gram model helped a lot. Keyword swaps are still an o
 
 We used an AI assistant (Claude Code).
 
-### 7.7 Related work
-
-* **Ma et al. (KDD 2009)** were among the first to classify URLs without looking at the page, using words in the URL
-  and host information. We use the same idea but only lexical features, since we don't want to do WHOIS or DNS lookups
-  for every link.
-* **URLNet (Le et al., 2018)** learns the URL straight from its characters and words with a neural network. We didn't
-  train a neural network, but our blend has a similar part: a model on character n-grams.
-* **Kapoor and Narayanan (2023)** show how leakage makes ML results look better than they are. That's why we split by
-  domain and strip `https://www.` before looking at any feature.
-
-### 7.8 References
+### 7.7 References
 
 **Datasets:** Kaggle Malicious And Benign URLs, PhishTank, OpenPhish, Phishing.Database, JPCERT/CC phishing URL list,
 PhreshPhish, Hacker News (Algolia API), Wikipedia external links and Tranco, all linked in the table in Section 3.1.
